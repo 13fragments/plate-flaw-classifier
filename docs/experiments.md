@@ -334,10 +334,10 @@ Hypothesis: fixing preprocessing parity, label contamination, isolation mismatch
    - Require `>= 10` screened reference plates covering each detection.
    - Stream each FITS scan in memory; save compact `uint16` cutouts only for labeled isolated flaws, a matched sample of isolated stars, and a diagnostic random sample of `OPEN` detections, while also computing and storing each detection's inference-available local-PSF tabular residuals and subpixel-registered 24-neighbor stellar-locus reference cutout in RAM for Phase 2 so no FITS scan needs a second download.
 3. **Single-cutout model repair (fixed CNN backbone, 3 seeds):**
-   - Replace batch-dependent `normalize()` with deterministic per-cutout border-annulus normalization (`floor = 1.0`, verified bit-identical between singleton and batch inference).
-   - Train strictly on `60"`-isolated stars matched explicitly to `60"`-isolated flaws within each `0.5`-magnitude bin (eliminating the `20"` neighbor shortcut).
-   - Resample stars across epochs (using the full star pool rather than one fixed draw) and apply independent per-sample D4 flips/rotations, keeping the 26,273-parameter backbone and step budget comparable.
-   - Record a preprocessing-only replay on existing `train_a..h` to separate pipeline repair from data expansion.
+   - Replace batch-dependent `normalize()` with deterministic per-cutout full-patch arcsinh normalization (`floor = 1.0`, stored as `int8` at `16x` scale, verified bit-identical between singleton and batch inference). A 1-seed replay diagnostic on `train_a..h` showed full-patch deterministic MAD beat border-annulus MAD (`0.1631`/`0.1219` vs `0.1717`/`0.1258` on `development` `iso60`/`iso20`) and `20"`-isolated training beat `60"`-only training because `60"` removes 60%–70% of real clustered scratches and halves gradient steps.
+   - Train strictly on `20"`-isolated stars matched explicitly to `20"`-isolated flaws within each `0.5`-magnitude bin, while still reporting both `20"` and `60"` isolation plus the `r <= 9` center-mask check.
+   - Resample stars across epochs (using the full star pool rather than one fixed draw) and apply independent per-sample D4 flips/rotations, keeping the 26,273-parameter backbone and 12-epoch schedule fixed.
+   - Record a preprocessing-only replay (`phase1_replay`) on existing `train_a..h` to separate pipeline repair from data expansion.
 4. **Evaluate on `dev_expanded`** (plus legacy retired fields for continuity) against APPLAUSE (`0.9` and dev-90%), frozen `second`, and `gbdt_local_psf`, reporting both `20"` and `60"` isolation, `90%` and `95%` star recall, field-clustered 95% confidence intervals, and seed spread.
 
 Decision rule (evaluated on `dev_expanded` at dev-calibrated 90% star recall):
@@ -347,6 +347,62 @@ Decision rule (evaluated on `dev_expanded` at dev-calibrated 90% star recall):
 - **Stop rule:** no follow-up sweep of losses, augmentations, or samplers on Phase 1.
 
 Cost cap: no cash, existing Hetzner server CPU (or owner Mac MPS for the 3 training seeds), and at most `1.5 GB` of new disk storage.
+
+### Phase 1 result
+
+Run on 2026-12-17 on the Hetzner server (`spike/build_phase1_data.py`, `spike/train_phase1.py`, and `spike/eval_phase1.py`). Cost: no cash. Disk used: `395 MB` (`legacy` repacked to `int8`) plus `~370 MB` (`dev_expanded` and `round1_train_add`).
+
+**Reading: clear improvement over `frozen_second`, just below the preregistered 15% single-cutout bar (`-13.92%` at `iso20`, `-9.49%` at `iso60`).** Per the Phase 1 stop rule, we run no follow-up single-cutout tuning and move to Phase 2 (plate-aware local optical context), tracking comparisons against both `frozen_second` and `phase1_full`.
+
+#### 1. Main comparison on `dev_expanded` (12 fresh fields, 90 plates)
+
+All models scored on identical rows using 12-fold leave-one-field-out (LOFO) calibration at 90% weighted isolated-star recall (and pooled exact 95% recall):
+
+| Classifier | `iso20` LOFO fpr (`76,359` flaws) | `iso20` exact 95% fpr | `iso60` LOFO fpr (`37,666` flaws) | Two-plate faint real kept (of 480) |
+|---|---|---|---|---|
+| APPLAUSE at `0.9` | `34.43%` (`75.7%` stars kept) | — | `56.53%` (`79.1%` stars kept) | `75.4%` |
+| APPLAUSE at dev-90% | `51.34%` (`39,203`) | `62.98%` | `69.48%` (`26,170`) | — |
+| `gbdt_raw` (`iso20`, 22 fields) | `23.25%` (`17,750`) | `32.87%` | `31.52%` (`11,874`) | — |
+| `gbdt_local_psf` (zero pixels, 22 fields) | `13.33%` (`10,175`) | `18.91%` | `18.06%` (`6,804`) | — |
+| `frozen_first` | `13.08%` (`9,990`) | `17.69%` | `18.82%` (`7,089`) | — |
+| `frozen_second` | `11.57%` (`8,836`) | `15.85%` | `17.37%` (`6,541`) | `90.0%` (`90.6%` at `0.283`) |
+| `phase1_replay` (clean pipeline, 8 fields) | `10.92%` (`8,338`) | `15.12%` | `16.93%` (`6,375`) | `86.7%` |
+| `phase1_full` (clean pipeline, 22 fields) | `9.96%` (`7,606`) | `13.94%` | `15.72%` (`5,920`) | `91.0%` |
+
+- **Paired field-clustered LOFO ratios (`phase1_full` vs `frozen_second`):**
+  - `iso20`: ratio `0.8608` (`-13.92%`), 95% field CI `[0.8119, 0.9037]`. Against APPLAUSE dev-90%: ratio `0.1940` (`-80.60%`, CI `[0.1789, 0.2046]`).
+  - `iso60`: ratio `0.9051` (`-9.49%`), 95% field CI `[0.8460, 0.9596]`. Against APPLAUSE dev-90%: ratio `0.2262` (`-77.38%`, CI `[0.2113, 0.2379]`).
+- **Pipeline repair vs data expansion (`phase1_replay` vs `phase1_full`):**
+  - Pipeline repair alone (`phase1_replay` on the original 8 fields) gave `-5.64%` (`iso20`, CI `[0.9225, 0.9602]`) and `-2.54%` (`iso60`, CI `[0.9538, 0.9908]`).
+  - Expanding from `67` to `161` training plates (`99,533` flaws/epoch, `408,039` unique stars, `29,133` Argentina flaws) added another `-8.3%` (`iso20`) and `-7.0%` (`iso60`), led by Argentina (`205`: `-21.1%` at `iso20`, `-20.2%` at `iso60`) and New Zealand (`204`: `-14.9%` at `iso20`), while South Africa (`203`) moved only `-4.1%` at `iso20` (`+3.7%` at `iso60`).
+- **Noise floor, parity, shortcut, and speed:**
+  - Single-seed relative spread on `dev_expanded` fell to `0.54%` (`0.1677` to `0.1686` on `iso60`; `0.1069` to `0.1080` on `iso20`), so the expanded dev set resolves changes well below `2%`.
+  - Center-mask probe (`r <= 9`) on `dev_expanded`: `iso60` AUC `0.5177` (near chance), `iso20` AUC `0.6170` (reflecting 20" to 60" outer neighbors and scratch clusters).
+  - End-to-end single-core CPU speed (including deterministic `normalize_patch_i8()`): `1,865` cutouts per second for the 3-seed ensemble (`78,819` parameters).
+- **What this shows:** Single-cutout Bamberg performance is nearing its information ceiling on well-represented stations (`203`), while local plate morphology (`gbdt_local_psf`) still cuts GBDT flaw pass rate by `42.7%` (`23.25% -> 13.33%` at `iso20`; `31.52% -> 18.06%` at `iso60`) using zero pixels. Phase 2 tests whether giving the CNN local optical context breaks through that ceiling.
+
+Files: `spike/preprocessing.py`, `spike/build_phase1_data.py`, `spike/train_phase1.py`, `spike/eval_phase1.py`, and `spike/results/phase1_dev_eval.json`.
+
+## Phase 2 plan — plate-aware local optical context
+
+Written on 2026-12-17, before training any Phase 2 model.
+
+Hypothesis: giving the CNN local optical PSF context from clean detections on the same plate cuts surviving isolated flaws on `dev_expanded` by at least another `15%` relative to `phase1_full` (and at least `20%` relative to `frozen_second`) at 90% weighted star recall, while keeping static real-object retention within `3` percentage points of `frozen_second` and running at least `1,000` cutouts per second on one CPU core.
+
+1. **Architecture (`phase2_plate_aware`, 3 seeds, `82,707` total parameters):**
+   - Keep the exact depthwise-separable CNN backbone from Phase 1 (`128`-dim output), widening only the first convolution from 1 to 3 input channels: `[cutout, local_psf_template, cutout - local_psf_template]`, where `local_psf_template` is the subpixel-registered `6x6x5` local stellar-locus median cutout built strictly from clean (`sextractor_flags == 0`) detections on the same plate. Apply identical joint D4 rotations and flips to all three channels.
+   - Add a small two-layer MLP (`9 -> 24 -> 24`, `840` parameters) on the `9` dimensionless plate-relative local-PSF z-scores (`elongation`, `flux_radius`, `a_source`, `b_source`, `isoarea`, `flux_max`, `background`, concentration, and SNR proxy relative to 24 local neighbors of similar brightness). Exclude all raw survey-specific units (`mag_auto`, `background`, `annular_bin`, `sextractor_flags`) so the representation transfers zero-shot to external archives such as Hamburg `110/111`.
+   - Concatenate the `128`-dim image vector and `24`-dim residual vector into `Dropout(0.2) -> Linear(152, 1)` (`27,569` parameters per network, `82,707` across 3 seeds).
+2. **Training and evaluation:**
+   - Train 3 seeds on the exact same 22-field `iso20` matched pool, epoch star resampling, 12-epoch `AdamW`/`OneCycleLR` schedule, and deterministic normalization used in Phase 1 (zero new downloads).
+   - Evaluate on `dev_expanded` (12 fresh fields, 12-fold LOFO at 90% star recall, plus 95% recall, `iso20` and `iso60`, station and density slices, seed spread, end-to-end single-core CPU speed, and inference-authentic two-plate faint real-object retention).
+
+Decision rule (evaluated on `dev_expanded` at 12-fold LOFO dev-90% recall):
+
+- **Advance `phase2_plate_aware` to Phase 3 sealed confirmation** if paired flaw pass rate drops at least `15%` relative to `phase1_full` and at least `20%` relative to `frozen_second` (exceeding twice the measured seed spread), keeps two-plate faint real-object retention within `3` percentage points of `frozen_second`, and runs at least `1,000` cutouts per second on one CPU core end-to-end.
+- **Stop rule:** if Phase 2 fails this bar, stop model development and proceed directly to Phase 3 sealed confirmation with the best incumbent; do not run architecture sweeps or GPU migrations.
+
+Cost cap: no cash, existing Hetzner CPU server, zero new disk downloads.
 
 ## Sources
 
@@ -365,3 +421,4 @@ Cost cap: no cash, existing Hetzner server CPU (or owner Mac MPS for the 3 train
 - 2026-12-17: The project moved from the incubator to its own private repository in the 13fragments organization. Reason: owner decision.
 - 2026-12-17: Marked `~/incubator-spikes/plate-flaws` spun out and locked the scope for the improvement program: static point-source transients first, `-3` percentage point lower bound on real-object retention vs `second`, plate-aware demonstrator allowed if Round 2 adds at least 15% reduction, CC BY-NC release with Gaia DR3 attribution, and zero-cost physical audit (simultaneous exposures and deep proper-motion Gaia) instead of upfront paid human review. Reason: owner decisions after reading `uqbar-model` retrospective and brainstorming experiment design.
 - 2026-12-17: Round 0 diagnostics complete; decision rule says proceed to Phase 1. Froze mutually disjoint (`>= 14°`) partitions in `spike/inputs/round0_partitions.json` (`14` train expansion fields, `12` `dev_expanded` fields, `12` sealed Confirmation A fields). Reason: deep proper-motion Gaia DR3 confirmed under ~10% catalog contamination in passed flaws, local-PSF GBDT cut flaw pass rate by 36%–48% and beat `second` on `test_cen`, and archive inventory supports full power.
+- 2026-12-17: Phase 1 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase1_full` cut surviving flaws by `13.92%` (`iso20`, CI `[0.812, 0.904]`) and `9.49%` (`iso60`, CI `[0.846, 0.960]`) vs `frozen_second` (Argentina `-21.1%`), improved two-plate faint retention (`91.0%` vs `90.0%`), fixed normalization parity, and ran at `1,865` cutouts/s/core, just below the preregistered `15%` single-cutout bar. Reason: single-cutout data is saturating on well-covered stations (`203`: `-4.1%`); per stop rule, run no single-cutout micro-tuning and advance to Phase 2 (plate-aware local optical context).
