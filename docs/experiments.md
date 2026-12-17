@@ -228,6 +228,126 @@ The 240 plates gave 203 images of 109 known asteroids, on 110 of the plates. The
 
 Files: `spike/results/limits.json` and `test_asteroids.json`.
 
+## Improvement program and Round 0 plan
+
+Written on 2026-12-17, before running any new diagnostics or training.
+
+### Scope and target claim
+
+Focus the next classifier on static point-source transients (novae, stellar eruptions, and uncataloged stars). Leave trailed moving objects for a separate classifier later.
+
+Target claim: on unseen Bamberg Southern Sky Patrol fields, a classifier with fewer than 100,000 parameters running at least 1,000 cutouts per second on one processor core (including preprocessing) cuts total isolated candidate-inspection workload by at least 50% compared with the APPLAUSE filter (at 0.9 and at its development-90% limit) and by at least 20% compared with `second`, while keeping static real-object retention within 3 percentage points of `second` (lower one-sided 95% confidence bound above -3 percentage points). Zero-shot transfer to Hamburg 110/111 direct-imaging plates is evaluated separately as a secondary claim.
+
+Program cap: run Round 0 diagnostics first, then at most two training phases with the existing CNN backbone family (Phase 1: training-pipeline and label repair; Phase 2: plate-aware local optical context, only if earlier phases justify it and it cuts workload by at least another 15%), followed by one sealed confirmation test (Phase 3). Release weights under CC BY-NC with Gaia DR3 attribution.
+
+### Retired fields
+
+The spent test fields (`test_cen`, `test_pole`, `test_dense`, and `test_sparse`) and the 240 asteroid plates in `spike/inputs/asteroids_round_three.json` are permanently retired from confirmation use. Round 0 uses `development` and the retired fields only for diagnostics, error analysis, and noise-floor estimation.
+
+### Round 0 steps (no new CNN training)
+
+1. **Preprocessing, shortcut, and label-pipeline audit** on existing fields:
+   - Measure score drift of frozen `second` under singleton, random-batch, and plate-batch calls to `normalize()`.
+   - Run a center-mask shortcut probe on `development` and retired fields (mask the central pixels of each cutout and score with frozen `second`) to test whether neighbors outside 20 arcseconds still leak class information.
+   - Audit `archive.py`, `label_detections.py`, `screen_plates.py`, `select_plates.py`, and `data_set.py` for TAP `OVERFLOW` truncation, image-plate coupling inside the reference pool, rectangular coverage artifacts, unscreened reference plates, and dropped or `NaN` magnitude bins.
+2. **Zero-cost physical audit of errors:**
+   - Query Gaia DR3 down to magnitude 21 with proper motion propagated back from J2016.0 to plate epoch for a stratified sample of `second`'s passed flaws, rejected flaws, and lost stars, and run local astrometric-shift offset checks (20 to 90 arcseconds).
+   - Query APPLAUSE DR4 for simultaneous glass-plate pairs (overlapping sky and exposure time on independent plates) in Bamberg South and Hamburg 110/111 to measure how many passed flaws and lost stars have physical counterparts on a second simultaneous plate.
+3. **Partition inventory, noise floor, and upgraded baselines:**
+   - Inventory all unused Bamberg Southern Sky Patrol fields, unused near-ecliptic plates (recording SkyBoT angular velocity to separate slow/untrailed from trailed asteroids), and Hamburg 110/111 direct-imaging plates.
+   - Measure field-, plate-, and seed-level uncertainty on available dev/retired fields for frozen `first` and `second`, tracking both labeled isolated flaws and total surviving isolated candidate workload (including unlabeled detections).
+   - Run upgraded baselines on identical rows: APPLAUSE (`0.9` and dev-90%), frozen `second` (and its three seeds), the existing histogram gradient boosting model, and a local-PSF-relative gradient boosting baseline using deviations of shape and size features from nearby detections of similar brightness on the same plate.
+   - Freeze the manifests for the expanded `development` set and the three sealed confirmation sets (Confirmation A: fresh Bamberg fields; Confirmation B: fresh moving objects; Confirmation C: Hamburg 110/111 zero-shot) before any Round 1 training.
+
+### Round 0 decision rule
+
+- **Proceed to Round 1** if: (a) the physical audit shows that true flaws leave headroom for at least a 20% relative reduction in surviving candidates, (b) the expanded development set resolves a 15% relative workload change above twice the measured noise floor, and (c) fresh confirmation fields and physical validation pairs exist with sufficient sample size.
+- **Stop or narrow the claim** if label contamination explains the remaining error rate or the archive cannot support the planned statistical power.
+
+Cost cap: no cash, existing Hetzner CPU server, and at most 2 GB of new disk storage on `/mnt/data`.
+
+### Round 0 result
+
+Run on 2026-12-17 on the Hetzner server (`spike/audit_round_zero_local.py`, `spike/audit_round_zero_physical.py`, and `spike/audit_simultaneous_and_inventory.py`). Cost: no cash.
+
+**Reading: proceed to Phase 1.** All three decision criteria pass. True flaws make up the large majority of `second`'s surviving errors, local optical morphology shows a strong signal on existing fields before any neural-network change, the noise floor is small relative to our 15% gate, and 41 mutually disjoint Bamberg fields remain unused.
+
+#### 1. Preprocessing, shortcut, and label-pipeline findings
+
+- **Normalization drift (`normalize()`):** Out of 1,125,062 checked cutouts across `development`, `test_cen`, `test_dense`, and `test_sparse`, 3 cutouts have zero median absolute deviation (MAD), which causes invalid division on singleton inference. Batch-dependent noise floors shift `second`'s logit by up to `6.84` (plate chunk vs singleton) and `7.37` (mixed batch of 203 vs singleton), flipping `0.31%` to `0.39%` of decisions at `0.283`. Full-patch MAD also inflates the noise estimate on bright objects (`mag_auto < 8.5`) by `1.66x` median (`2.06x` at the 90th percentile) relative to the outer 6-pixel border.
+- **Outer-cutout neighbor shortcut (center-mask probe):** Masking the central radius `r <= 9` pixels (leaving only pixels 9 to 16 pixels from the center) still separates stars from flaws on `second` under the 20-arcsecond (`5.6`-pixel) isolation rule: ROC-AUC is `0.598` (`development`), `0.541` (`test_cen`), `0.557` (`test_dense`), and `0.624` (`test_sparse`). Tightening isolation to 60 arcseconds (`17` pixels, outside the cutout) drops the masked-center AUC to random chance or below (`0.500`, `0.465`, `0.449`, `0.482`), while raw AUC drops by `0.008` to `0.025`.
+- **Label-pipeline defects:**
+  - Largest fetched detection table has `99,082` rows (near typical 100,000 TAP caps), confirming that callers must reject TAP `OVERFLOW`.
+  - Screening each reference plate inside its own footprint shows `4` to `8` of `30` reference plates per field have fewer than `80%` good astrometric cells (down to `7%` to `30%` on the worst reference plates).
+  - Removing image plates from the reference pool changes `1,186` to `7,452` flaw labels on `test_cen` and `test_sparse` because reference plates excluded Argentina plates while image plates included them.
+  - Zero `NaN` values appeared in `mag_auto`, but the `< 20 stars` bin rule in `star_weights()` dropped `6,486` labeled flaws.
+- **Unlabeled `OPEN` detections:** Splitting isolated detections with no Gaia star (`G < 15.5`) within 20 arcseconds shows that unlabeled `OPEN` rows come from screened bad-astrometry regions, low-coverage plate edges (`cover < 10`), and real faint stars repeating on reference plates (`near >= 1`). On repeating faint stars, `second` retains more than APPLAUSE at `0.9` on every field (`295` vs `277` on `development`, `2,038` vs `1,985` on `test_cen`, `3,353` vs `2,906` on `test_dense`, and `1,605` vs `1,207` on `test_sparse`).
+
+#### 2. Zero-cost physical audit findings
+
+- **Deep Gaia DR3 (`G < 21`, proper motion propagated from J2016.0 to plate epoch) on 400 stratified cutouts (`200` passed flaws, `100` rejected flaws, `100` lost stars):**
+  - High-proper-motion bright stars (`G < 15.5` within `12"` at plate epoch): `0/200` (`0.0%`) of passed flaws.
+  - Faint stars (`15.5 <= G < 17.5` within `8"`): `6.5%` vs `5.25%` shifted control (`+1.25%` excess).
+  - Bright stars in the exact `20"` to `35"` ring: `25.5%` vs `19.25%` shifted control (`+6.25%` excess on passed flaws; identical `+6.0%` excess on rejected flaws).
+  - Conclusion: catalog and astrometric contamination accounts for under ~10% of `second`'s passed flaws; roughly 90% are true non-catalog artifacts, leaving large headroom.
+- **Simultaneous and back-to-back glass-plate pairs:**
+  - APPLAUSE DR4 yields `153` short-interval pairs in Bamberg South and `577` in Hamburg `110/111`, but only `7` in Bamberg South (`0` in Hamburg) use distinct cameras with the same emulsion. Half of the audited Bamberg pairs paired blue (`Kodak 103A-O`) and red (`Kodak 103A-E`) emulsions on the same camera.
+  - Because of emulsion differences and single-plate limiting-magnitude dropouts, `65.0%` (`G < 15.5`) to `72.5%` (`G < 17.5`) of Plate-A-only detections in an 8-pair sample were real Gaia stars. Single-pair absence therefore cannot define flaws on its own without matching emulsion and multi-plate/Gaia vetoes.
+  - Two-plate presence cleanly confirms faint physical sources without Gaia: across `480` faintest two-plate confirmed sources (chance rate `~0.1%`), frozen `second` kept `90.6%` (`435/480`), compared with `79.8%` for APPLAUSE at `0.9` and `88.8%` for APPLAUSE at dev-90%.
+
+#### 3. Noise floor and upgraded baselines
+
+Flaw pass rate at exact 90% weighted isolated-star recall (lower is better; dev-90% calibrated star recall in parentheses):
+
+| Field | APPLAUSE | `gbdt_raw_iso` | `gbdt_local_psf` (zero pixels) | Frozen `second` (78.8k CNN) | `second` single-seed rel. spread |
+|---|---|---|---|---|---|
+| `development` | `45.6%` (`90.0%`) | `25.2%` (`90.0%`) | `14.7%` (`90.0%`) | `13.1%` (`90.0%`) | `4.0%` |
+| `test_cen` | `56.5%` (`90.0%`) | `39.9%` (`89.7%`) | `22.9%` (`88.9%`) | `24.0%` (`88.9%`) | `5.0%` |
+| `test_dense` | `49.6%` (`87.6%`) | `18.6%` (`93.5%`) | `12.0%` (`92.1%`) | `7.1%` (`91.4%`) | `10.4%` |
+| `test_sparse` | `50.0%` (`82.8%`) | `27.8%` (`81.2%`) | `14.5%` (`91.0%`) | `9.2%` (`88.8%`) | `3.2%` |
+
+Adding strictly inference-available local plate morphology residuals (24 nearby detections of similar brightness on the same plate) cut GBDT flaw pass rate by `36%` to `48%` on every field, fixed GBDT's sparse-field calibration drift (`81.2% -> 91.0%`), and beat the 78,819-parameter CNN `second` on `test_cen` (`22.9%` vs `24.0%`). Three-seed ensembling also beat the mean single seed on all four fields (`-0.4` to `-1.2` percentage points).
+
+#### 4. Archive inventory and frozen partitions
+
+APPLAUSE DR4 has `18,566` direct single-exposure solved Bamberg South plates (`203`: `12,503`; `204`: `5,240`; `205`: `823`; median scale `3.52"` to `3.58"`/px, FOV ~`14°`), `1,385` direct single-exposure Hamburg `110/111` plates (`3.48"` to `3.51"`/px, FOV ~`8.2°`), and `815` unused near-ecliptic Bamberg plates (`26` from Argentina). Excluding all 13 used fields leaves `81` unused Bamberg fields (`>= 40` plates), of which `41` pack cleanly with at least `14.0°` mutual separation (`16` dense, `25` sparse, `33` with `>= 3` Argentina plates).
+
+Frozen deterministic split in `spike/inputs/round0_partitions.json` (seed `20261217`, every field `>= 14.0°` from all existing fields and from every other field):
+
+- **`round1_train_add`:** `14` fields (`6` dense, `8` sparse, `67` Argentina plates), added to `train_a..h` for Phase 1.
+- **`dev_expanded`:** `12` fresh fields (`5` dense, `7` sparse, `57` Argentina plates) for Phase 1 and Phase 2 tuning and threshold calibration.
+- **`sealed_confirm_a_bamberg`:** `12` fresh fields (`5` dense, `7` sparse, `52` Argentina plates), sealed until Phase 3.
+- **Sealed Confirmation B:** `450` fresh unused near-ecliptic plates (including all `26` unused Argentina ecliptic plates), recording SkyBoT angular velocity to separate static-like (`< 1.5` px trail) from trailed asteroids.
+- **Sealed Confirmation C:** Hamburg `110/111` direct-imaging plates, untouched until Phase 3.
+
+Files: `spike/results/audit_round_zero_local.json`, `audit_round_zero_gaia.json`, `audit_round_zero_inventory_and_sim.json`, and `spike/inputs/round0_partitions.json`.
+
+## Phase 1 plan — training-pipeline and label repair
+
+Written on 2026-12-17, before downloading new fields or training any new network.
+
+Hypothesis: fixing preprocessing parity, label contamination, isolation mismatch, star sampling, and Bamberg field diversity reduces surviving isolated flaws on `dev_expanded` by `15%` to `35%` relative to frozen `second` at matched 90% star recall, without changing the CNN backbone (`26,273` parameters x 3 seeds).
+
+1. **Build compact, disk-safe datasets (`< 1.5 GB` total new storage)** for `dev_expanded` (`12` fields, up to `10` image plates per field balanced across stations `203`, `204`, `205` plus `30` astrometrically screened reference plates) and `round1_train_add` (`14` fields, prioritizing Argentina `205` plus balanced `203`/`204`), rejecting TAP `OVERFLOW`.
+2. **Clean labeling and storage:**
+   - Screen every reference plate inside its own footprint (`>= 80%` good 1.5° cells) and exclude other image plates from the reference pool.
+   - Require `>= 10` screened reference plates covering each detection.
+   - Stream each FITS scan in memory; save compact `uint16` cutouts only for labeled isolated flaws, a matched sample of isolated stars, and a diagnostic random sample of `OPEN` detections, while also computing and storing each detection's inference-available local-PSF tabular residuals and subpixel-registered 24-neighbor stellar-locus reference cutout in RAM for Phase 2 so no FITS scan needs a second download.
+3. **Single-cutout model repair (fixed CNN backbone, 3 seeds):**
+   - Replace batch-dependent `normalize()` with deterministic per-cutout border-annulus normalization (`floor = 1.0`, verified bit-identical between singleton and batch inference).
+   - Train strictly on `60"`-isolated stars matched explicitly to `60"`-isolated flaws within each `0.5`-magnitude bin (eliminating the `20"` neighbor shortcut).
+   - Resample stars across epochs (using the full star pool rather than one fixed draw) and apply independent per-sample D4 flips/rotations, keeping the 26,273-parameter backbone and step budget comparable.
+   - Record a preprocessing-only replay on existing `train_a..h` to separate pipeline repair from data expansion.
+4. **Evaluate on `dev_expanded`** (plus legacy retired fields for continuity) against APPLAUSE (`0.9` and dev-90%), frozen `second`, and `gbdt_local_psf`, reporting both `20"` and `60"` isolation, `90%` and `95%` star recall, field-clustered 95% confidence intervals, and seed spread.
+
+Decision rule (evaluated on `dev_expanded` at dev-calibrated 90% star recall):
+
+- **Advance Phase 1 model as incumbent** if paired flaw pass rate drops at least `15%` relative to frozen `second`, exceeds twice the measured seed spread, and keeps static-object recall on a clean two-plate faint-source check within `3` percentage points of `second`.
+- **Otherwise** retain `second` as incumbent before deciding on Phase 2.
+- **Stop rule:** no follow-up sweep of losses, augmentations, or samplers on Phase 1.
+
+Cost cap: no cash, existing Hetzner server CPU (or owner Mac MPS for the 3 training seeds), and at most `1.5 GB` of new disk storage.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -243,3 +363,5 @@ Files: `spike/results/limits.json` and `test_asteroids.json`.
 - 2026-12-17: The owner reopened the project for an asteroid test. Reason: four detections of one object were too few to measure the loss of real objects.
 - 2026-12-17: Asteroid test done. The model keeps 195 of 203 asteroids, and the filter keeps 175. The rule says continue with a public demonstration.
 - 2026-12-17: The project moved from the incubator to its own private repository in the 13fragments organization. Reason: owner decision.
+- 2026-12-17: Marked `~/incubator-spikes/plate-flaws` spun out and locked the scope for the improvement program: static point-source transients first, `-3` percentage point lower bound on real-object retention vs `second`, plate-aware demonstrator allowed if Round 2 adds at least 15% reduction, CC BY-NC release with Gaia DR3 attribution, and zero-cost physical audit (simultaneous exposures and deep proper-motion Gaia) instead of upfront paid human review. Reason: owner decisions after reading `uqbar-model` retrospective and brainstorming experiment design.
+- 2026-12-17: Round 0 diagnostics complete; decision rule says proceed to Phase 1. Froze mutually disjoint (`>= 14°`) partitions in `spike/inputs/round0_partitions.json` (`14` train expansion fields, `12` `dev_expanded` fields, `12` sealed Confirmation A fields). Reason: deep proper-motion Gaia DR3 confirmed under ~10% catalog contamination in passed flaws, local-PSF GBDT cut flaw pass rate by 36%–48% and beat `second` on `test_cen`, and archive inventory supports full power.

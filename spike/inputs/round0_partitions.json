@@ -1,0 +1,525 @@
+{
+ "seed": 20261217,
+ "min_mutual_separation_deg": 14.0,
+ "retired_spent_fields": [
+  "test_cen",
+  "test_pole",
+  "test_dense",
+  "test_sparse"
+ ],
+ "retired_original_dev": [
+  "development"
+ ],
+ "existing_train_fields": [
+  "train_a",
+  "train_b",
+  "train_c",
+  "train_d",
+  "train_e",
+  "train_f",
+  "train_g",
+  "train_h"
+ ],
+ "round1_train_add": [
+  {
+   "center": [
+    7,
+    -25
+   ],
+   "gal_b": -9.0,
+   "min_sep_used_deg": 18.2,
+   "total": 76,
+   "s203": 58,
+   "s204": 15,
+   "s205": 3
+  },
+  {
+   "center": [
+    10,
+    -38
+   ],
+   "gal_b": 13.7,
+   "min_sep_used_deg": 18.2,
+   "total": 45,
+   "s203": 28,
+   "s204": 14,
+   "s205": 3
+  },
+  {
+   "center": [
+    11,
+    -51
+   ],
+   "gal_b": 8.2,
+   "min_sep_used_deg": 20.4,
+   "total": 125,
+   "s203": 75,
+   "s204": 38,
+   "s205": 12
+  },
+  {
+   "center": [
+    15,
+    -77
+   ],
+   "gal_b": -16.0,
+   "min_sep_used_deg": 16.0,
+   "total": 68,
+   "s203": 28,
+   "s204": 37,
+   "s205": 3
+  },
+  {
+   "center": [
+    19,
+    -12
+   ],
+   "gal_b": -7.7,
+   "min_sep_used_deg": 26.0,
+   "total": 81,
+   "s203": 52,
+   "s204": 27,
+   "s205": 2
+  },
+  {
+   "center": [
+    8,
+    -38
+   ],
+   "gal_b": -4.0,
+   "min_sep_used_deg": 23.5,
+   "total": 67,
+   "s203": 56,
+   "s204": 10,
+   "s205": 1
+  },
+  {
+   "center": [
+    20,
+    -12
+   ],
+   "gal_b": -20.9,
+   "min_sep_used_deg": 29.2,
+   "total": 81,
+   "s203": 50,
+   "s204": 28,
+   "s205": 3
+  },
+  {
+   "center": [
+    3,
+    -64
+   ],
+   "gal_b": -47.6,
+   "min_sep_used_deg": 25.7,
+   "total": 61,
+   "s203": 47,
+   "s204": 8,
+   "s205": 6
+  },
+  {
+   "center": [
+    0,
+    -12
+   ],
+   "gal_b": -70.9,
+   "min_sep_used_deg": 37.3,
+   "total": 71,
+   "s203": 43,
+   "s204": 25,
+   "s205": 3
+  },
+  {
+   "center": [
+    6,
+    -64
+   ],
+   "gal_b": -29.6,
+   "min_sep_used_deg": 16.0,
+   "total": 75,
+   "s203": 60,
+   "s204": 5,
+   "s205": 10
+  },
+  {
+   "center": [
+    1,
+    -51
+   ],
+   "gal_b": -66.1,
+   "min_sep_used_deg": 16.8,
+   "total": 83,
+   "s203": 49,
+   "s204": 25,
+   "s205": 9
+  },
+  {
+   "center": [
+    23,
+    -51
+   ],
+   "gal_b": -58.4,
+   "min_sep_used_deg": 15.2,
+   "total": 89,
+   "s203": 42,
+   "s204": 41,
+   "s205": 6
+  },
+  {
+   "center": [
+    10,
+    -12
+   ],
+   "gal_b": 33.2,
+   "min_sep_used_deg": 19.2,
+   "total": 83,
+   "s203": 63,
+   "s204": 17,
+   "s205": 3
+  },
+  {
+   "center": [
+    21,
+    -51
+   ],
+   "gal_b": -41.0,
+   "min_sep_used_deg": 15.2,
+   "total": 116,
+   "s203": 54,
+   "s204": 59,
+   "s205": 3
+  }
+ ],
+ "dev_expanded": [
+  {
+   "center": [
+    9,
+    -25
+   ],
+   "gal_b": 14.0,
+   "min_sep_used_deg": 27.1,
+   "total": 76,
+   "s203": 50,
+   "s204": 22,
+   "s205": 4
+  },
+  {
+   "center": [
+    9,
+    -51
+   ],
+   "gal_b": -3.0,
+   "min_sep_used_deg": 26.6,
+   "total": 107,
+   "s203": 88,
+   "s204": 14,
+   "s205": 5
+  },
+  {
+   "center": [
+    17,
+    -51
+   ],
+   "gal_b": -5.5,
+   "min_sep_used_deg": 15.2,
+   "total": 144,
+   "s203": 69,
+   "s204": 72,
+   "s205": 3
+  },
+  {
+   "center": [
+    6,
+    -12
+   ],
+   "gal_b": -16.4,
+   "min_sep_used_deg": 26.0,
+   "total": 52,
+   "s203": 36,
+   "s204": 9,
+   "s205": 7
+  },
+  {
+   "center": [
+    8,
+    -12
+   ],
+   "gal_b": 9.6,
+   "min_sep_used_deg": 37.3,
+   "total": 54,
+   "s203": 46,
+   "s204": 7,
+   "s205": 1
+  },
+  {
+   "center": [
+    3,
+    -12
+   ],
+   "gal_b": -56.0,
+   "min_sep_used_deg": 19.2,
+   "total": 58,
+   "s203": 35,
+   "s204": 16,
+   "s205": 7
+  },
+  {
+   "center": [
+    4,
+    -51
+   ],
+   "gal_b": -47.1,
+   "min_sep_used_deg": 24.8,
+   "total": 68,
+   "s203": 42,
+   "s204": 17,
+   "s205": 9
+  },
+  {
+   "center": [
+    1,
+    -77
+   ],
+   "gal_b": -40.1,
+   "min_sep_used_deg": 19.0,
+   "total": 87,
+   "s203": 66,
+   "s204": 13,
+   "s205": 8
+  },
+  {
+   "center": [
+    22,
+    -12
+   ],
+   "gal_b": -47.5,
+   "min_sep_used_deg": 26.0,
+   "total": 69,
+   "s203": 41,
+   "s204": 25,
+   "s205": 3
+  },
+  {
+   "center": [
+    23,
+    -25
+   ],
+   "gal_b": -65.3,
+   "min_sep_used_deg": 18.2,
+   "total": 68,
+   "s203": 41,
+   "s204": 23,
+   "s205": 4
+  },
+  {
+   "center": [
+    2,
+    -12
+   ],
+   "gal_b": -67.6,
+   "min_sep_used_deg": 26.0,
+   "total": 73,
+   "s203": 49,
+   "s204": 21,
+   "s205": 3
+  },
+  {
+   "center": [
+    12,
+    -12
+   ],
+   "gal_b": 49.0,
+   "min_sep_used_deg": 19.2,
+   "total": 95,
+   "s203": 72,
+   "s204": 20,
+   "s205": 3
+  }
+ ],
+ "sealed_confirm_a_bamberg": [
+  {
+   "center": [
+    7,
+    -51
+   ],
+   "gal_b": -19.2,
+   "min_sep_used_deg": 16.8,
+   "total": 84,
+   "s203": 71,
+   "s204": 10,
+   "s205": 3
+  },
+  {
+   "center": [
+    14,
+    -51
+   ],
+   "gal_b": 10.4,
+   "min_sep_used_deg": 15.2,
+   "total": 114,
+   "s203": 51,
+   "s204": 58,
+   "s205": 5
+  },
+  {
+   "center": [
+    10,
+    -64
+   ],
+   "gal_b": -7.0,
+   "min_sep_used_deg": 16.0,
+   "total": 60,
+   "s203": 45,
+   "s204": 11,
+   "s205": 4
+  },
+  {
+   "center": [
+    16,
+    -26
+   ],
+   "gal_b": 19.9,
+   "min_sep_used_deg": 17.4,
+   "total": 51,
+   "s203": 51,
+   "s204": 0,
+   "s205": 0
+  },
+  {
+   "center": [
+    18,
+    -12
+   ],
+   "gal_b": 5.3,
+   "min_sep_used_deg": 14.7,
+   "total": 86,
+   "s203": 55,
+   "s204": 29,
+   "s205": 2
+  },
+  {
+   "center": [
+    14,
+    -12
+   ],
+   "gal_b": 47.3,
+   "min_sep_used_deg": 29.2,
+   "total": 93,
+   "s203": 66,
+   "s204": 22,
+   "s205": 5
+  },
+  {
+   "center": [
+    21,
+    -12
+   ],
+   "gal_b": -34.3,
+   "min_sep_used_deg": 29.2,
+   "total": 72,
+   "s203": 43,
+   "s204": 25,
+   "s205": 4
+  },
+  {
+   "center": [
+    5,
+    -12
+   ],
+   "gal_b": -29.8,
+   "min_sep_used_deg": 19.2,
+   "total": 54,
+   "s203": 35,
+   "s204": 11,
+   "s205": 8
+  },
+  {
+   "center": [
+    0,
+    -38
+   ],
+   "gal_b": -74.9,
+   "min_sep_used_deg": 23.5,
+   "total": 115,
+   "s203": 74,
+   "s204": 35,
+   "s205": 6
+  },
+  {
+   "center": [
+    13,
+    -12
+   ],
+   "gal_b": 50.8,
+   "min_sep_used_deg": 26.0,
+   "total": 88,
+   "s203": 63,
+   "s204": 20,
+   "s205": 5
+  },
+  {
+   "center": [
+    1,
+    -25
+   ],
+   "gal_b": -86.9,
+   "min_sep_used_deg": 18.2,
+   "total": 80,
+   "s203": 55,
+   "s204": 19,
+   "s205": 6
+  },
+  {
+   "center": [
+    15,
+    -12
+   ],
+   "gal_b": 39.7,
+   "min_sep_used_deg": 26.0,
+   "total": 110,
+   "s203": 72,
+   "s204": 34,
+   "s205": 4
+  }
+ ],
+ "reserve_spare": [
+  {
+   "center": [
+    20,
+    -77
+   ],
+   "gal_b": -30.3,
+   "min_sep_used_deg": 16.0,
+   "total": 118,
+   "s203": 70,
+   "s204": 47,
+   "s205": 1
+  },
+  {
+   "center": [
+    14,
+    -26
+   ],
+   "gal_b": 34.3,
+   "min_sep_used_deg": 17.4,
+   "total": 55,
+   "s203": 54,
+   "s204": 1,
+   "s205": 0
+  },
+  {
+   "center": [
+    16,
+    -12
+   ],
+   "gal_b": 29.5,
+   "min_sep_used_deg": 14.7,
+   "total": 106,
+   "s203": 72,
+   "s204": 32,
+   "s205": 2
+  }
+ ],
+ "sealed_confirm_b_policy": "450 fresh near-ecliptic Bamberg plates from the 815 unused ecliptic pool (all 26 unused Argentina + balanced 203/204), recording SkyBoT angular velocity for static-like (<1.5 px trail) vs trailed stratification.",
+ "sealed_confirm_c_policy": "Hamburg 110/111 direct-imaging plates (1,385 available, zero-shot transfer, untouched during dev/training)."
+}
