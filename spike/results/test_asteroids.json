@@ -1,0 +1,1912 @@
+{
+ "asteroids": 203,
+ "plates_with_asteroids": 110,
+ "known": 622,
+ "without_star": 497,
+ "chance_rate": 0.0,
+ "failed_plates": 0,
+ "kept": {
+  "filter_usual": 175,
+  "filter_90": 191,
+  "first": 191,
+  "second": 195
+ },
+ "second_minus_filter": {
+  "points": 9.9,
+  "interval": [
+   4.7,
+   15.4
+  ],
+  "only_model": 25,
+  "only_filter": 5
+ },
+ "first_minus_filter": {
+  "points": 7.9,
+  "interval": [
+   2.0,
+   14.0
+  ],
+  "only_model": 24,
+  "only_filter": 8
+ },
+ "filter_90_minus_filter": {
+  "points": 7.9,
+  "interval": [
+   4.3,
+   11.9
+  ],
+  "only_model": 16,
+  "only_filter": 0
+ },
+ "station_203": {
+  "asteroids": 132,
+  "filter_usual": 116,
+  "filter_90": 125,
+  "first": 127,
+  "second": 128
+ },
+ "station_204": {
+  "asteroids": 70,
+  "filter_usual": 58,
+  "filter_90": 65,
+  "first": 63,
+  "second": 66
+ },
+ "station_205": {
+  "asteroids": 1,
+  "filter_usual": 1,
+  "filter_90": 1,
+  "first": 1,
+  "second": 1
+ },
+ "V_0_to_12": {
+  "asteroids": 85,
+  "filter_usual": 73,
+  "filter_90": 80,
+  "first": 83,
+  "second": 85
+ },
+ "V_12_to_13": {
+  "asteroids": 78,
+  "filter_usual": 69,
+  "filter_90": 75,
+  "first": 75,
+  "second": 77
+ },
+ "V_13_to_14": {
+  "asteroids": 40,
+  "filter_usual": 33,
+  "filter_90": 36,
+  "first": 33,
+  "second": 33
+ },
+ "each": [
+  {
+   "asteroid": "Fides",
+   "V": 11.6,
+   "plate": "38344",
+   "source": 40224190009653,
+   "filter": 1.0,
+   "first": 2.23,
+   "second": 2.61
+  },
+  {
+   "asteroid": "Geometria",
+   "V": 12.0,
+   "plate": "43522",
+   "source": 40277020009042,
+   "filter": 1.0,
+   "first": 2.06,
+   "second": 1.94
+  },
+  {
+   "asteroid": "Niobe",
+   "V": 11.3,
+   "plate": "45158",
+   "source": 40293410016106,
+   "filter": 1.0,
+   "first": 3.87,
+   "second": 4.42
+  },
+  {
+   "asteroid": "Polyhymnia",
+   "V": 11.1,
+   "plate": "45158",
+   "source": 40293410015109,
+   "filter": 0.99923956,
+   "first": 3.59,
+   "second": 4.4
+  },
+  {
+   "asteroid": "Irmintraud",
+   "V": 13.3,
+   "plate": "36395",
+   "source": 40204870013408,
+   "filter": 0.9999999,
+   "first": 1.65,
+   "second": 1.13
+  },
+  {
+   "asteroid": "Anahita",
+   "V": 11.1,
+   "plate": "36395",
+   "source": 40204870016470,
+   "filter": 1.0,
+   "first": 2.89,
+   "second": 2.14
+  },
+  {
+   "asteroid": "Lumen",
+   "V": 11.8,
+   "plate": "33317",
+   "source": 40174170027020,
+   "filter": 1.0,
+   "first": 5.27,
+   "second": 5.85
+  },
+  {
+   "asteroid": "Crescentia",
+   "V": 12.6,
+   "plate": "38661",
+   "source": 40227350020368,
+   "filter": 1.0,
+   "first": 3.48,
+   "second": 4.59
+  },
+  {
+   "asteroid": "Photographica",
+   "V": 13.2,
+   "plate": "38661",
+   "source": 40227350018419,
+   "filter": 1.0,
+   "first": 2.69,
+   "second": 2.1
+  },
+  {
+   "asteroid": "Klotho",
+   "V": 11.7,
+   "plate": "38661",
+   "source": 40227350020613,
+   "filter": 0.99996907,
+   "first": 4.75,
+   "second": 5.01
+  },
+  {
+   "asteroid": "Niobe",
+   "V": 11.4,
+   "plate": "38661",
+   "source": 40227350020028,
+   "filter": 0.9680203,
+   "first": 3.95,
+   "second": 4.3
+  },
+  {
+   "asteroid": "Aegle",
+   "V": 12.7,
+   "plate": "38661",
+   "source": 40227350020420,
+   "filter": 0.96859545,
+   "first": 2.74,
+   "second": 2.73
+  },
+  {
+   "asteroid": "Hesperia",
+   "V": 12.4,
+   "plate": "38661",
+   "source": 40227350029737,
+   "filter": 1.0,
+   "first": 4.05,
+   "second": 3.5
+  },
+  {
+   "asteroid": "Lutetia",
+   "V": 11.4,
+   "plate": "35800",
+   "source": 40198920009340,
+   "filter": 1.0,
+   "first": 3.09,
+   "second": 2.69
+  },
+  {
+   "asteroid": "Alkeste",
+   "V": 12.1,
+   "plate": "35800",
+   "source": 40198920010382,
+   "filter": 1.0,
+   "first": 3.14,
+   "second": 2.92
+  },
+  {
+   "asteroid": "Fides",
+   "V": 12.6,
+   "plate": "35800",
+   "source": 40198920007394,
+   "filter": 0.9998144,
+   "first": 3.68,
+   "second": 2.2
+  },
+  {
+   "asteroid": "Frigga",
+   "V": 13.9,
+   "plate": "44697",
+   "source": 40288810067233,
+   "filter": 0.27137235,
+   "first": 0.43,
+   "second": -0.3
+  },
+  {
+   "asteroid": "Lutetia",
+   "V": 11.4,
+   "plate": "35770",
+   "source": 40198620008718,
+   "filter": 1.0,
+   "first": 3.94,
+   "second": 3.13
+  },
+  {
+   "asteroid": "Fides",
+   "V": 12.6,
+   "plate": "35770",
+   "source": 40198620006891,
+   "filter": 1.0,
+   "first": 2.77,
+   "second": 2.79
+  },
+  {
+   "asteroid": "Fortuna",
+   "V": 11.0,
+   "plate": "37858",
+   "source": 40219340048230,
+   "filter": 0.8628421,
+   "first": 2.27,
+   "second": 2.34
+  },
+  {
+   "asteroid": "Angelina",
+   "V": 12.5,
+   "plate": "43809",
+   "source": 40279900023538,
+   "filter": 1.0,
+   "first": 2.14,
+   "second": 1.79
+  },
+  {
+   "asteroid": "Eunomia",
+   "V": 9.6,
+   "plate": "27839",
+   "source": 40119550005223,
+   "filter": 1.0,
+   "first": 5.54,
+   "second": 6.26
+  },
+  {
+   "asteroid": "Sylvia",
+   "V": 12.8,
+   "plate": "31364",
+   "source": 40154650033977,
+   "filter": 1.0,
+   "first": 4.11,
+   "second": 2.91
+  },
+  {
+   "asteroid": "Pretoria",
+   "V": 13.2,
+   "plate": "31364",
+   "source": 40154650034396,
+   "filter": 1.0,
+   "first": 4.01,
+   "second": 2.81
+  },
+  {
+   "asteroid": "Vibilia",
+   "V": 12.1,
+   "plate": "38374",
+   "source": 40224490020984,
+   "filter": 0.9999952,
+   "first": 4.06,
+   "second": 4.8
+  },
+  {
+   "asteroid": "Thisbe",
+   "V": 11.1,
+   "plate": "43515",
+   "source": 40276950008112,
+   "filter": 0.9999994,
+   "first": 4.64,
+   "second": 5.13
+  },
+  {
+   "asteroid": "Hebe",
+   "V": 9.4,
+   "plate": "43515",
+   "source": 40276950017686,
+   "filter": 1.0,
+   "first": 4.3,
+   "second": 5.79
+  },
+  {
+   "asteroid": "Aegina",
+   "V": 13.5,
+   "plate": "44339",
+   "source": 40285210064787,
+   "filter": 0.06749025,
+   "first": 1.71,
+   "second": 2.25
+  },
+  {
+   "asteroid": "Ceres",
+   "V": 7.6,
+   "plate": "44339",
+   "source": 40285210088022,
+   "filter": 0.9820446,
+   "first": 2.24,
+   "second": 2.48
+  },
+  {
+   "asteroid": "Doris",
+   "V": 12.4,
+   "plate": "43846",
+   "source": 40280270010102,
+   "filter": 1.0,
+   "first": 2.05,
+   "second": 2.21
+  },
+  {
+   "asteroid": "Eunike",
+   "V": 11.0,
+   "plate": "45151",
+   "source": 40293340015426,
+   "filter": 0.015735298,
+   "first": 1.92,
+   "second": 5.22
+  },
+  {
+   "asteroid": "Massalia",
+   "V": 10.2,
+   "plate": "45151",
+   "source": 40293340007171,
+   "filter": 0.9999992,
+   "first": 0.59,
+   "second": 3.91
+  },
+  {
+   "asteroid": "Eos",
+   "V": 12.3,
+   "plate": "44338",
+   "source": 40285200038978,
+   "filter": 1.0,
+   "first": 3.38,
+   "second": 3.24
+  },
+  {
+   "asteroid": "Metis",
+   "V": 10.3,
+   "plate": "44892",
+   "source": 40290740013914,
+   "filter": 0.9999989,
+   "first": 3.97,
+   "second": 4.95
+  },
+  {
+   "asteroid": "Hecuba",
+   "V": 13.2,
+   "plate": "44892",
+   "source": 40290740023278,
+   "filter": 5.985719e-09,
+   "first": 0.93,
+   "second": 1.36
+  },
+  {
+   "asteroid": "Aschera",
+   "V": 13.3,
+   "plate": "44892",
+   "source": 40290740030174,
+   "filter": 0.9999995,
+   "first": -0.47,
+   "second": -0.21
+  },
+  {
+   "asteroid": "Bohemia",
+   "V": 12.6,
+   "plate": "44892",
+   "source": 40290740063504,
+   "filter": 0.9999998,
+   "first": 0.9,
+   "second": 0.87
+  },
+  {
+   "asteroid": "Flora",
+   "V": 10.1,
+   "plate": "33575",
+   "source": 40176750008309,
+   "filter": 0.9999994,
+   "first": 3.37,
+   "second": 4.44
+  },
+  {
+   "asteroid": "Eurydike",
+   "V": 12.7,
+   "plate": "45067",
+   "source": 40292490007211,
+   "filter": 1.0,
+   "first": 1.87,
+   "second": 1.64
+  },
+  {
+   "asteroid": "Tea",
+   "V": 12.7,
+   "plate": "35287",
+   "source": 40193790010773,
+   "filter": 0.9813956,
+   "first": 0.34,
+   "second": 1.62
+  },
+  {
+   "asteroid": "Aschera",
+   "V": 13.1,
+   "plate": "35287",
+   "source": 40193790015992,
+   "filter": 1.0,
+   "first": 2.37,
+   "second": 2.03
+  },
+  {
+   "asteroid": "Flora",
+   "V": 9.7,
+   "plate": "33227",
+   "source": 40173270006335,
+   "filter": 1.0,
+   "first": 5.01,
+   "second": 4.8
+  },
+  {
+   "asteroid": "Sirona",
+   "V": 11.5,
+   "plate": "37305",
+   "source": 40213820011378,
+   "filter": 0.99999964,
+   "first": 3.5,
+   "second": 2.51
+  },
+  {
+   "asteroid": "Johanna",
+   "V": 12.5,
+   "plate": "37305",
+   "source": 40213820013586,
+   "filter": 0.9964285,
+   "first": 1.29,
+   "second": 2.05
+  },
+  {
+   "asteroid": "Diotima",
+   "V": 12.6,
+   "plate": "31022",
+   "source": 40151240029126,
+   "filter": 1.0,
+   "first": 3.57,
+   "second": 3.13
+  },
+  {
+   "asteroid": "Vibilia",
+   "V": 13.2,
+   "plate": "44652",
+   "source": 40288360029464,
+   "filter": 1.0,
+   "first": 4.48,
+   "second": 4.23
+  },
+  {
+   "asteroid": "Carolina",
+   "V": 13.5,
+   "plate": "44652",
+   "source": 40288360039063,
+   "filter": 1.0,
+   "first": 3.59,
+   "second": 2.44
+  },
+  {
+   "asteroid": "Aglaja",
+   "V": 12.5,
+   "plate": "33455",
+   "source": 40175550014366,
+   "filter": 1.0,
+   "first": 3.09,
+   "second": 3.55
+  },
+  {
+   "asteroid": "Iva",
+   "V": 13.7,
+   "plate": "33455",
+   "source": 40175550013676,
+   "filter": 1.0,
+   "first": 0.07,
+   "second": -0.57
+  },
+  {
+   "asteroid": "Pierretta",
+   "V": 12.8,
+   "plate": "30817",
+   "source": 40149200013512,
+   "filter": 1.0,
+   "first": 3.52,
+   "second": 3.3
+  },
+  {
+   "asteroid": "Leukothea",
+   "V": 11.9,
+   "plate": "30817",
+   "source": 40149200013027,
+   "filter": 1.0,
+   "first": 2.55,
+   "second": 3.2
+  },
+  {
+   "asteroid": "Massalia",
+   "V": 10.5,
+   "plate": "27870",
+   "source": 40119860010476,
+   "filter": 1.0,
+   "first": 2.11,
+   "second": 3.2
+  },
+  {
+   "asteroid": "Venetia",
+   "V": 12.7,
+   "plate": "28543",
+   "source": 40126540014939,
+   "filter": 1.0,
+   "first": 2.8,
+   "second": 1.93
+  },
+  {
+   "asteroid": "Urania",
+   "V": 11.2,
+   "plate": "28543",
+   "source": 40126540015846,
+   "filter": 1.0,
+   "first": 2.14,
+   "second": 3.24
+  },
+  {
+   "asteroid": "Latona",
+   "V": 12.9,
+   "plate": "32310",
+   "source": 40164110015300,
+   "filter": 1.0,
+   "first": 3.43,
+   "second": 3.28
+  },
+  {
+   "asteroid": "Diotima",
+   "V": 11.8,
+   "plate": "32310",
+   "source": 40164110018721,
+   "filter": 1.0,
+   "first": 4.03,
+   "second": 4.81
+  },
+  {
+   "asteroid": "Vala",
+   "V": 13.3,
+   "plate": "32310",
+   "source": 40164110023945,
+   "filter": 4.916387e-10,
+   "first": 0.33,
+   "second": 1.73
+  },
+  {
+   "asteroid": "Hygiea",
+   "V": 10.6,
+   "plate": "44360",
+   "source": 40285420037101,
+   "filter": 0.99983305,
+   "first": 4.57,
+   "second": 3.72
+  },
+  {
+   "asteroid": "Nemesis",
+   "V": 13.0,
+   "plate": "45028",
+   "source": 40292100014166,
+   "filter": 1.0,
+   "first": 2.72,
+   "second": 1.68
+  },
+  {
+   "asteroid": "Sidonia",
+   "V": 12.5,
+   "plate": "38050",
+   "source": 40221260022335,
+   "filter": 1.0,
+   "first": 3.51,
+   "second": 2.12
+  },
+  {
+   "asteroid": "Berbericia",
+   "V": 12.7,
+   "plate": "38050",
+   "source": 40221260021366,
+   "filter": 1.0,
+   "first": 4.11,
+   "second": 2.62
+  },
+  {
+   "asteroid": "Tolosa",
+   "V": 11.9,
+   "plate": "38050",
+   "source": 40221260015335,
+   "filter": 1.0,
+   "first": 3.35,
+   "second": 2.5
+  },
+  {
+   "asteroid": "Rachele",
+   "V": 12.2,
+   "plate": "37696",
+   "source": 40217720015827,
+   "filter": 0.9999968,
+   "first": 1.62,
+   "second": 1.86
+  },
+  {
+   "asteroid": "Rachele",
+   "V": 12.5,
+   "plate": "37918",
+   "source": 40219940015839,
+   "filter": 1.0,
+   "first": 2.57,
+   "second": 1.61
+  },
+  {
+   "asteroid": "Latona",
+   "V": 12.6,
+   "plate": "31928",
+   "source": 40160290012448,
+   "filter": 1.0,
+   "first": 3.11,
+   "second": 3.01
+  },
+  {
+   "asteroid": "Vala",
+   "V": 12.7,
+   "plate": "31928",
+   "source": 40160290026881,
+   "filter": 0.99910265,
+   "first": 1.19,
+   "second": 2.55
+  },
+  {
+   "asteroid": "Egeria",
+   "V": 10.3,
+   "plate": "31291",
+   "source": 40153930007642,
+   "filter": 1.0,
+   "first": 2.07,
+   "second": 2.88
+  },
+  {
+   "asteroid": "Tolosa",
+   "V": 11.4,
+   "plate": "37804",
+   "source": 40218800021368,
+   "filter": 1.0,
+   "first": 3.28,
+   "second": 4.67
+  },
+  {
+   "asteroid": "Latona",
+   "V": 12.9,
+   "plate": "32286",
+   "source": 40163870015650,
+   "filter": 0.9999997,
+   "first": 1.95,
+   "second": 1.28
+  },
+  {
+   "asteroid": "Diotima",
+   "V": 11.8,
+   "plate": "32286",
+   "source": 40163870019206,
+   "filter": 1.0,
+   "first": 4.04,
+   "second": 4.45
+  },
+  {
+   "asteroid": "Echo",
+   "V": 11.9,
+   "plate": "37539",
+   "source": 40216150010689,
+   "filter": 7.757762e-07,
+   "first": 2.71,
+   "second": 1.97
+  },
+  {
+   "asteroid": "Nuwa",
+   "V": 13.3,
+   "plate": "37539",
+   "source": 40216150010641,
+   "filter": 4.808422e-09,
+   "first": 0.31,
+   "second": -0.5
+  },
+  {
+   "asteroid": "Latona",
+   "V": 12.7,
+   "plate": "32144",
+   "source": 40162450011584,
+   "filter": 1.0,
+   "first": 0.68,
+   "second": 2.3
+  },
+  {
+   "asteroid": "Vala",
+   "V": 13.0,
+   "plate": "32144",
+   "source": 40162450022595,
+   "filter": 0.9967333,
+   "first": 2.68,
+   "second": 2.55
+  },
+  {
+   "asteroid": "Metis",
+   "V": 10.9,
+   "plate": "44793",
+   "source": 40289770034649,
+   "filter": 1.0,
+   "first": 4.98,
+   "second": 5.95
+  },
+  {
+   "asteroid": "Hecuba",
+   "V": 13.6,
+   "plate": "44793",
+   "source": 40289770030749,
+   "filter": 1.0,
+   "first": 3.5,
+   "second": 3.61
+  },
+  {
+   "asteroid": "Bohemia",
+   "V": 13.2,
+   "plate": "44793",
+   "source": 40289770049410,
+   "filter": 0.99985707,
+   "first": 1.65,
+   "second": 3.27
+  },
+  {
+   "asteroid": "Eurynome",
+   "V": 11.0,
+   "plate": "38903",
+   "source": 40229770024598,
+   "filter": 1.0,
+   "first": 4.6,
+   "second": 4.14
+  },
+  {
+   "asteroid": "Aschera",
+   "V": 13.7,
+   "plate": "38903",
+   "source": 40229770020541,
+   "filter": 1.0,
+   "first": 2.6,
+   "second": 2.6
+  },
+  {
+   "asteroid": "Diotima",
+   "V": 12.0,
+   "plate": "32382",
+   "source": 40164830018838,
+   "filter": 1.0,
+   "first": 3.14,
+   "second": 3.61
+  },
+  {
+   "asteroid": "Lutetia",
+   "V": 9.8,
+   "plate": "44378",
+   "source": 40285600037930,
+   "filter": 0.9998088,
+   "first": 2.54,
+   "second": 1.59
+  },
+  {
+   "asteroid": "Daphne",
+   "V": 12.5,
+   "plate": "43930",
+   "source": 40281110011611,
+   "filter": 1.0,
+   "first": 4.1,
+   "second": 2.55
+  },
+  {
+   "asteroid": "Aegina",
+   "V": 13.5,
+   "plate": "44321",
+   "source": 40285030063807,
+   "filter": 1.0,
+   "first": 2.51,
+   "second": 2.91
+  },
+  {
+   "asteroid": "Atala",
+   "V": 13.7,
+   "plate": "44321",
+   "source": 40285030039397,
+   "filter": 1.0,
+   "first": 1.86,
+   "second": 1.89
+  },
+  {
+   "asteroid": "Sphinx",
+   "V": 14.0,
+   "plate": "44321",
+   "source": 40285030091659,
+   "filter": 1.0,
+   "first": 0.83,
+   "second": 0.28
+  },
+  {
+   "asteroid": "Ani",
+   "V": 13.4,
+   "plate": "32573",
+   "source": 40166740010010,
+   "filter": 1.0,
+   "first": 3.46,
+   "second": 3.49
+  },
+  {
+   "asteroid": "Cybele",
+   "V": 11.6,
+   "plate": "32573",
+   "source": 40166740008514,
+   "filter": 1.0,
+   "first": 2.06,
+   "second": 3.15
+  },
+  {
+   "asteroid": "Psyche",
+   "V": 10.5,
+   "plate": "32573",
+   "source": 40166740007565,
+   "filter": 0.87696,
+   "first": 2.08,
+   "second": 3.28
+  },
+  {
+   "asteroid": "Frigga",
+   "V": 12.7,
+   "plate": "38074",
+   "source": 40221500017639,
+   "filter": 1.0,
+   "first": 3.28,
+   "second": 4.34
+  },
+  {
+   "asteroid": "Alphonsina",
+   "V": 12.8,
+   "plate": "38074",
+   "source": 40221500021606,
+   "filter": 0.0010005236,
+   "first": -0.82,
+   "second": 0.42
+  },
+  {
+   "asteroid": "Fides",
+   "V": 11.6,
+   "plate": "38074",
+   "source": 40221500012623,
+   "filter": 1.0,
+   "first": 4.47,
+   "second": 5.49
+  },
+  {
+   "asteroid": "Venetia",
+   "V": 12.7,
+   "plate": "28681",
+   "source": 40127920012531,
+   "filter": 1.0,
+   "first": 1.53,
+   "second": 0.44
+  },
+  {
+   "asteroid": "Cybele",
+   "V": 12.0,
+   "plate": "32220",
+   "source": 40163210008030,
+   "filter": 1.0,
+   "first": 3.32,
+   "second": 2.56
+  },
+  {
+   "asteroid": "Psyche",
+   "V": 10.9,
+   "plate": "32220",
+   "source": 40163210007212,
+   "filter": 1.0,
+   "first": 4.3,
+   "second": 4.93
+  },
+  {
+   "asteroid": "Velleda",
+   "V": 13.2,
+   "plate": "44833",
+   "source": 40290170030154,
+   "filter": 1.0,
+   "first": 3.06,
+   "second": 2.98
+  },
+  {
+   "asteroid": "Aglaja",
+   "V": 12.5,
+   "plate": "33407",
+   "source": 40175070013212,
+   "filter": 1.0,
+   "first": 3.41,
+   "second": 3.39
+  },
+  {
+   "asteroid": "Flora",
+   "V": 9.9,
+   "plate": "33407",
+   "source": 40175070025648,
+   "filter": 1.0,
+   "first": 4.54,
+   "second": 5.58
+  },
+  {
+   "asteroid": "Frigga",
+   "V": 13.9,
+   "plate": "44673",
+   "source": 40288570055175,
+   "filter": 1.0,
+   "first": 2.17,
+   "second": 2.08
+  },
+  {
+   "asteroid": "Sylvia",
+   "V": 11.7,
+   "plate": "32316",
+   "source": 40164170019045,
+   "filter": 1.0,
+   "first": 2.92,
+   "second": 3.64
+  },
+  {
+   "asteroid": "Genoveva",
+   "V": 12.7,
+   "plate": "35400",
+   "source": 40194920007626,
+   "filter": 0.99999696,
+   "first": 0.36,
+   "second": 1.97
+  },
+  {
+   "asteroid": "Frigga",
+   "V": 12.7,
+   "plate": "35400",
+   "source": 40194920005433,
+   "filter": 0.013175309,
+   "first": 1.36,
+   "second": 2.34
+  },
+  {
+   "asteroid": "Elsa",
+   "V": 13.0,
+   "plate": "35400",
+   "source": 40194920011122,
+   "filter": 0.7128572,
+   "first": 1.53,
+   "second": 1.48
+  },
+  {
+   "asteroid": "Tercidina",
+   "V": 12.1,
+   "plate": "35400",
+   "source": 40194920010178,
+   "filter": 0.998114,
+   "first": 0.72,
+   "second": 1.06
+  },
+  {
+   "asteroid": "Patientia",
+   "V": 12.3,
+   "plate": "43758",
+   "source": 40279380022293,
+   "filter": 0.99999726,
+   "first": 1.32,
+   "second": 0.97
+  },
+  {
+   "asteroid": "Herculina",
+   "V": 9.9,
+   "plate": "44829",
+   "source": 40290130036891,
+   "filter": 0.99999297,
+   "first": 3.28,
+   "second": 3.66
+  },
+  {
+   "asteroid": "Aschera",
+   "V": 13.0,
+   "plate": "44829",
+   "source": 40290130032212,
+   "filter": 2.337208e-15,
+   "first": 0.04,
+   "second": 1.16
+  },
+  {
+   "asteroid": "Davida",
+   "V": 12.0,
+   "plate": "38392",
+   "source": 40224670031238,
+   "filter": 9.624958e-13,
+   "first": 2.5,
+   "second": 1.53
+  },
+  {
+   "asteroid": "Fides",
+   "V": 11.8,
+   "plate": "38392",
+   "source": 40224670023729,
+   "filter": 1.0,
+   "first": 2.85,
+   "second": 3.36
+  },
+  {
+   "asteroid": "Jetta",
+   "V": 13.1,
+   "plate": "38392",
+   "source": 40224670050118,
+   "filter": 0.9981897,
+   "first": -1.05,
+   "second": -0.75
+  },
+  {
+   "asteroid": "Sylvia",
+   "V": 11.9,
+   "plate": "32346",
+   "source": 40164470020065,
+   "filter": 1.0,
+   "first": 4.88,
+   "second": 5.75
+  },
+  {
+   "asteroid": "Kreusa",
+   "V": 12.8,
+   "plate": "32346",
+   "source": 40164470033374,
+   "filter": 1.0,
+   "first": 2.45,
+   "second": 2.52
+  },
+  {
+   "asteroid": "Elsa",
+   "V": 13.1,
+   "plate": "44275",
+   "source": 40284570075495,
+   "filter": 0.9985486,
+   "first": -0.99,
+   "second": -0.41
+  },
+  {
+   "asteroid": "Aegina",
+   "V": 13.0,
+   "plate": "44275",
+   "source": 40284570051864,
+   "filter": 1.0,
+   "first": 0.99,
+   "second": 2.04
+  },
+  {
+   "asteroid": "Atala",
+   "V": 13.5,
+   "plate": "44309",
+   "source": 40284910037592,
+   "filter": 0.02936536,
+   "first": -1.43,
+   "second": 0.91
+  },
+  {
+   "asteroid": "Aegina",
+   "V": 13.3,
+   "plate": "44309",
+   "source": 40284910061720,
+   "filter": 0.9992708,
+   "first": 0.55,
+   "second": 2.2
+  },
+  {
+   "asteroid": "Sphinx",
+   "V": 13.7,
+   "plate": "44309",
+   "source": 40284910086341,
+   "filter": 1.0,
+   "first": 0.19,
+   "second": 0.16
+  },
+  {
+   "asteroid": "Erika",
+   "V": 13.9,
+   "plate": "44309",
+   "source": 40284910051110,
+   "filter": 0.99999,
+   "first": -0.07,
+   "second": 0.9
+  },
+  {
+   "asteroid": "Nemesis",
+   "V": 13.0,
+   "plate": "45040",
+   "source": 40292220018637,
+   "filter": 0.7237443,
+   "first": 2.41,
+   "second": 1.65
+  },
+  {
+   "asteroid": "Dynamene",
+   "V": 12.9,
+   "plate": "44907",
+   "source": 40290890046373,
+   "filter": 1.0,
+   "first": 4.65,
+   "second": 5.35
+  },
+  {
+   "asteroid": "Pauly",
+   "V": 12.5,
+   "plate": "44907",
+   "source": 40290890032406,
+   "filter": 0.9999194,
+   "first": 3.72,
+   "second": 4.7
+  },
+  {
+   "asteroid": "Urania",
+   "V": 11.3,
+   "plate": "44907",
+   "source": 40290890049678,
+   "filter": 0.99771535,
+   "first": 4.36,
+   "second": 4.56
+  },
+  {
+   "asteroid": "Crescentia",
+   "V": 12.6,
+   "plate": "38511",
+   "source": 40225860024104,
+   "filter": 1.0,
+   "first": 2.82,
+   "second": 2.93
+  },
+  {
+   "asteroid": "Budrosa",
+   "V": 12.9,
+   "plate": "38511",
+   "source": 40225860026508,
+   "filter": 1.0,
+   "first": 3.62,
+   "second": 4.27
+  },
+  {
+   "asteroid": "Klotho",
+   "V": 11.7,
+   "plate": "38511",
+   "source": 40225860023653,
+   "filter": 0.019640595,
+   "first": 3.87,
+   "second": 4.65
+  },
+  {
+   "asteroid": "Photographica",
+   "V": 13.2,
+   "plate": "38511",
+   "source": 40225860020740,
+   "filter": 1.0,
+   "first": 2.4,
+   "second": 1.59
+  },
+  {
+   "asteroid": "Niobe",
+   "V": 11.4,
+   "plate": "38511",
+   "source": 40225860019812,
+   "filter": 0.9989201,
+   "first": 4.05,
+   "second": 5.42
+  },
+  {
+   "asteroid": "Hesperia",
+   "V": 12.4,
+   "plate": "38511",
+   "source": 40225860032085,
+   "filter": 1.0,
+   "first": 2.05,
+   "second": 3.23
+  },
+  {
+   "asteroid": "Princetonia",
+   "V": 13.0,
+   "plate": "35538",
+   "source": 40196300006434,
+   "filter": 0.9999994,
+   "first": 2.0,
+   "second": 1.63
+  },
+  {
+   "asteroid": "Fides",
+   "V": 11.9,
+   "plate": "35538",
+   "source": 40196300004975,
+   "filter": 1.0,
+   "first": 1.95,
+   "second": 2.41
+  },
+  {
+   "asteroid": "Arsinoe",
+   "V": 11.4,
+   "plate": "37948",
+   "source": 40220240029160,
+   "filter": 0.9980179,
+   "first": 1.32,
+   "second": 2.39
+  },
+  {
+   "asteroid": "Brunhild",
+   "V": 12.8,
+   "plate": "36324",
+   "source": 40204160013972,
+   "filter": 2.813203e-13,
+   "first": 1.42,
+   "second": 1.03
+  },
+  {
+   "asteroid": "Cyrene",
+   "V": 13.4,
+   "plate": "33664",
+   "source": 40177640011546,
+   "filter": 1.0,
+   "first": 2.93,
+   "second": 2.57
+  },
+  {
+   "asteroid": "Io",
+   "V": 11.8,
+   "plate": "43355",
+   "source": 40275350006327,
+   "filter": 0.99999785,
+   "first": -0.33,
+   "second": 2.26
+  },
+  {
+   "asteroid": "Pales",
+   "V": 13.3,
+   "plate": "35723",
+   "source": 40198150032982,
+   "filter": 1.0,
+   "first": 2.32,
+   "second": 2.36
+  },
+  {
+   "asteroid": "Semiramis",
+   "V": 12.2,
+   "plate": "38086",
+   "source": 40221620011691,
+   "filter": 1.0,
+   "first": 1.85,
+   "second": 2.36
+  },
+  {
+   "asteroid": "Sidonia",
+   "V": 12.5,
+   "plate": "38086",
+   "source": 40221620021230,
+   "filter": 1.0,
+   "first": 3.66,
+   "second": 3.31
+  },
+  {
+   "asteroid": "Berbericia",
+   "V": 12.6,
+   "plate": "38086",
+   "source": 40221620020342,
+   "filter": 1.0,
+   "first": 2.65,
+   "second": 1.5
+  },
+  {
+   "asteroid": "Tolosa",
+   "V": 11.9,
+   "plate": "38086",
+   "source": 40221620014580,
+   "filter": 1.0,
+   "first": 3.75,
+   "second": 2.87
+  },
+  {
+   "asteroid": "Patientia",
+   "V": 12.1,
+   "plate": "43614",
+   "source": 40277940014995,
+   "filter": 0.99987113,
+   "first": 1.89,
+   "second": 1.57
+  },
+  {
+   "asteroid": "Hebe",
+   "V": 7.9,
+   "plate": "43655",
+   "source": 40278350008306,
+   "filter": 4.8450467e-08,
+   "first": 2.07,
+   "second": 3.3
+  },
+  {
+   "asteroid": "Astraea",
+   "V": 11.3,
+   "plate": "43655",
+   "source": 40278350006183,
+   "filter": 0.02019012,
+   "first": 2.55,
+   "second": 3.71
+  },
+  {
+   "asteroid": "Julia",
+   "V": 8.8,
+   "plate": "43655",
+   "source": 40278350005943,
+   "filter": 0.99448806,
+   "first": 2.27,
+   "second": 3.21
+  },
+  {
+   "asteroid": "Doris",
+   "V": 11.8,
+   "plate": "43655",
+   "source": 40278350015319,
+   "filter": 0.46810514,
+   "first": 0.54,
+   "second": 2.1
+  },
+  {
+   "asteroid": "Thisbe",
+   "V": 9.9,
+   "plate": "43655",
+   "source": 40278350008960,
+   "filter": 1.1207593e-05,
+   "first": 0.48,
+   "second": 3.72
+  },
+  {
+   "asteroid": "Iris",
+   "V": 10.9,
+   "plate": "32369",
+   "source": 40164700004699,
+   "filter": 1.0,
+   "first": 2.64,
+   "second": 3.06
+  },
+  {
+   "asteroid": "Thalia",
+   "V": 11.6,
+   "plate": "35969",
+   "source": 40200610022369,
+   "filter": 0.9999952,
+   "first": 2.97,
+   "second": 2.87
+  },
+  {
+   "asteroid": "Themis",
+   "V": 12.2,
+   "plate": "35969",
+   "source": 40200610027431,
+   "filter": 1.0,
+   "first": 3.43,
+   "second": 3.08
+  },
+  {
+   "asteroid": "Polyhymnia",
+   "V": 12.0,
+   "plate": "35969",
+   "source": 40200610021317,
+   "filter": 0.99826264,
+   "first": 3.87,
+   "second": 2.85
+  },
+  {
+   "asteroid": "Geometria",
+   "V": 12.0,
+   "plate": "43550",
+   "source": 40277300009398,
+   "filter": 1.0,
+   "first": 2.57,
+   "second": 2.61
+  },
+  {
+   "asteroid": "Nysa",
+   "V": 10.7,
+   "plate": "28062",
+   "source": 40121780034625,
+   "filter": 1.0,
+   "first": 3.2,
+   "second": 4.04
+  },
+  {
+   "asteroid": "Lutetia",
+   "V": 11.2,
+   "plate": "45933",
+   "source": 40295940019290,
+   "filter": 1.0,
+   "first": 2.7,
+   "second": 1.58
+  },
+  {
+   "asteroid": "Aeolia",
+   "V": 12.8,
+   "plate": "35657",
+   "source": 40197490026546,
+   "filter": 0.99999976,
+   "first": 0.28,
+   "second": 1.24
+  },
+  {
+   "asteroid": "Budrosa",
+   "V": 12.9,
+   "plate": "38613",
+   "source": 40226870024734,
+   "filter": 0.97837913,
+   "first": 4.14,
+   "second": 4.58
+  },
+  {
+   "asteroid": "Crescentia",
+   "V": 12.6,
+   "plate": "38613",
+   "source": 40226870020724,
+   "filter": 1.0,
+   "first": 2.92,
+   "second": 4.03
+  },
+  {
+   "asteroid": "Photographica",
+   "V": 13.2,
+   "plate": "38613",
+   "source": 40226870018606,
+   "filter": 1.0,
+   "first": 3.27,
+   "second": 3.04
+  },
+  {
+   "asteroid": "Klotho",
+   "V": 11.7,
+   "plate": "38613",
+   "source": 40226870020868,
+   "filter": 1.0,
+   "first": 3.88,
+   "second": 4.12
+  },
+  {
+   "asteroid": "Niobe",
+   "V": 11.4,
+   "plate": "38613",
+   "source": 40226870019691,
+   "filter": 0.99971,
+   "first": 4.0,
+   "second": 4.75
+  },
+  {
+   "asteroid": "Hesperia",
+   "V": 12.4,
+   "plate": "38613",
+   "source": 40226870029418,
+   "filter": 1.0,
+   "first": 3.93,
+   "second": 3.59
+  },
+  {
+   "asteroid": "Aegle",
+   "V": 12.7,
+   "plate": "38613",
+   "source": 40226870020195,
+   "filter": 1.0,
+   "first": 2.34,
+   "second": 2.33
+  },
+  {
+   "asteroid": "Freia",
+   "V": 13.5,
+   "plate": "44964",
+   "source": 40291460015518,
+   "filter": 1.0,
+   "first": 2.34,
+   "second": 2.25
+  },
+  {
+   "asteroid": "Aglaja",
+   "V": 11.9,
+   "plate": "33011",
+   "source": 40171110008549,
+   "filter": 1.0,
+   "first": 2.65,
+   "second": 3.62
+  },
+  {
+   "asteroid": "Polyhymnia",
+   "V": 12.8,
+   "plate": "35329",
+   "source": 40194210018104,
+   "filter": 0.9931824,
+   "first": 2.84,
+   "second": 2.82
+  },
+  {
+   "asteroid": "Themis",
+   "V": 12.2,
+   "plate": "35329",
+   "source": 40194210022847,
+   "filter": 1.0,
+   "first": 3.05,
+   "second": 3.83
+  },
+  {
+   "asteroid": "Adria",
+   "V": 13.8,
+   "plate": "44427",
+   "source": 40286080031847,
+   "filter": 0.9999992,
+   "first": 1.05,
+   "second": 2.69
+  },
+  {
+   "asteroid": "Scheila",
+   "V": 13.0,
+   "plate": "39531",
+   "source": 40236030032262,
+   "filter": 1.0,
+   "first": 2.45,
+   "second": 0.87
+  },
+  {
+   "asteroid": "Flora",
+   "V": 9.0,
+   "plate": "32741",
+   "source": 40168410029823,
+   "filter": 1.0,
+   "first": 1.87,
+   "second": 2.78
+  },
+  {
+   "asteroid": "Angelina",
+   "V": 12.8,
+   "plate": "28633",
+   "source": 40127440018342,
+   "filter": 0.12537965,
+   "first": 1.23,
+   "second": 0.84
+  },
+  {
+   "asteroid": "Geometria",
+   "V": 12.0,
+   "plate": "43578",
+   "source": 40277580010576,
+   "filter": 1.0,
+   "first": 2.06,
+   "second": 2.27
+  },
+  {
+   "asteroid": "Johanna",
+   "V": 12.6,
+   "plate": "37533",
+   "source": 40216090013049,
+   "filter": 1.0,
+   "first": 2.63,
+   "second": 1.01
+  },
+  {
+   "asteroid": "Eurydike",
+   "V": 12.7,
+   "plate": "45055",
+   "source": 40292370007397,
+   "filter": 0.99722826,
+   "first": 2.1,
+   "second": 1.6
+  },
+  {
+   "asteroid": "Brunhild",
+   "V": 12.9,
+   "plate": "36378",
+   "source": 40204700017221,
+   "filter": 0.74181765,
+   "first": -1.15,
+   "second": 0.2
+  },
+  {
+   "asteroid": "Thusnelda",
+   "V": 13.9,
+   "plate": "44216",
+   "source": 40283980025805,
+   "filter": 1.0,
+   "first": 4.43,
+   "second": 4.65
+  },
+  {
+   "asteroid": "Aglaja",
+   "V": 13.1,
+   "plate": "44216",
+   "source": 40283980023910,
+   "filter": 1.0,
+   "first": 5.79,
+   "second": 4.99
+  },
+  {
+   "asteroid": "Sibylla",
+   "V": 13.9,
+   "plate": "44216",
+   "source": 40283980029697,
+   "filter": 1.0,
+   "first": 5.55,
+   "second": 4.59
+  },
+  {
+   "asteroid": "Gyptis",
+   "V": 13.3,
+   "plate": "44216",
+   "source": 40283980030397,
+   "filter": 1.0,
+   "first": 4.4,
+   "second": 4.33
+  },
+  {
+   "asteroid": "Fortuna",
+   "V": 12.2,
+   "plate": "44216",
+   "source": 40283980020715,
+   "filter": 0.9970233,
+   "first": 4.27,
+   "second": 4.48
+  },
+  {
+   "asteroid": "Pomona",
+   "V": 11.2,
+   "plate": "44270",
+   "source": 40284520027273,
+   "filter": 0.99977946,
+   "first": 1.88,
+   "second": 2.15
+  },
+  {
+   "asteroid": "Athamantis",
+   "V": 11.1,
+   "plate": "44270",
+   "source": 40284520011941,
+   "filter": 0.9999981,
+   "first": 2.97,
+   "second": 4.03
+  },
+  {
+   "asteroid": "Stereoskopia",
+   "V": 13.7,
+   "plate": "44270",
+   "source": 40284520032452,
+   "filter": 1.0,
+   "first": 1.8,
+   "second": 1.16
+  },
+  {
+   "asteroid": "Crescentia",
+   "V": 12.6,
+   "plate": "38535",
+   "source": 40226100023236,
+   "filter": 1.0,
+   "first": 3.01,
+   "second": 4.19
+  },
+  {
+   "asteroid": "Budrosa",
+   "V": 12.9,
+   "plate": "38535",
+   "source": 40226100026004,
+   "filter": 1.0,
+   "first": 4.12,
+   "second": 4.83
+  },
+  {
+   "asteroid": "Niobe",
+   "V": 11.4,
+   "plate": "38535",
+   "source": 40226100019830,
+   "filter": 0.9999834,
+   "first": 4.32,
+   "second": 5.44
+  },
+  {
+   "asteroid": "Hesperia",
+   "V": 12.4,
+   "plate": "38535",
+   "source": 40226100031140,
+   "filter": 1.0,
+   "first": 3.68,
+   "second": 5.06
+  },
+  {
+   "asteroid": "Mathesis",
+   "V": 12.4,
+   "plate": "31009",
+   "source": 40151110010998,
+   "filter": 1.0,
+   "first": 1.66,
+   "second": 2.25
+  },
+  {
+   "asteroid": "Egeria",
+   "V": 10.5,
+   "plate": "31009",
+   "source": 40151110013701,
+   "filter": 0.9999919,
+   "first": 3.42,
+   "second": 4.8
+  },
+  {
+   "asteroid": "Alexandra",
+   "V": 11.2,
+   "plate": "44940",
+   "source": 40291220023694,
+   "filter": 1.0,
+   "first": 2.84,
+   "second": 3.81
+  },
+  {
+   "asteroid": "Melpomene",
+   "V": 8.6,
+   "plate": "44940",
+   "source": 40291220009169,
+   "filter": 0.9516831,
+   "first": 1.64,
+   "second": 2.42
+  },
+  {
+   "asteroid": "Pulcova",
+   "V": 13.9,
+   "plate": "44940",
+   "source": 40291220018528,
+   "filter": 8.7391885e-07,
+   "first": 2.41,
+   "second": 2.32
+  },
+  {
+   "asteroid": "Fortuna",
+   "V": 10.8,
+   "plate": "44940",
+   "source": 40291220012831,
+   "filter": 1.0,
+   "first": 2.45,
+   "second": 2.18
+  },
+  {
+   "asteroid": "Urania",
+   "V": 11.2,
+   "plate": "28597",
+   "source": 40127080012523,
+   "filter": 1.0,
+   "first": 2.41,
+   "second": 2.91
+  },
+  {
+   "asteroid": "Angelina",
+   "V": 12.0,
+   "plate": "27940",
+   "source": 40120560006685,
+   "filter": 1.0,
+   "first": 0.01,
+   "second": 0.99
+  },
+  {
+   "asteroid": "Isis",
+   "V": 9.8,
+   "plate": "27940",
+   "source": 40120560004008,
+   "filter": 0.9999995,
+   "first": 4.48,
+   "second": 5.04
+  },
+  {
+   "asteroid": "Angelina",
+   "V": 12.0,
+   "plate": "39519",
+   "source": 40235910025738,
+   "filter": 0.99999666,
+   "first": 2.82,
+   "second": 2.55
+  },
+  {
+   "asteroid": "Euterpe",
+   "V": 11.2,
+   "plate": "27910",
+   "source": 40120260007237,
+   "filter": 0.0011385083,
+   "first": 0.42,
+   "second": 0.85
+  },
+  {
+   "asteroid": "Diotima",
+   "V": 12.1,
+   "plate": "31652",
+   "source": 40157530016111,
+   "filter": 0.9997616,
+   "first": 0.38,
+   "second": 0.75
+  },
+  {
+   "asteroid": "Sylvia",
+   "V": 12.3,
+   "plate": "32855",
+   "source": 40169550017642,
+   "filter": 1.0,
+   "first": 3.61,
+   "second": 4.15
+  },
+  {
+   "asteroid": "Beatrix",
+   "V": 12.4,
+   "plate": "32855",
+   "source": 40169550007535,
+   "filter": 6.2303513e-07,
+   "first": 2.59,
+   "second": 1.7
+  },
+  {
+   "asteroid": "Rachele",
+   "V": 12.5,
+   "plate": "37882",
+   "source": 40219580015557,
+   "filter": 1.0,
+   "first": 2.46,
+   "second": 3.34
+  },
+  {
+   "asteroid": "Honoria",
+   "V": 12.0,
+   "plate": "36491",
+   "source": 40205710014787,
+   "filter": 4.389911e-06,
+   "first": 1.55,
+   "second": 1.4
+  },
+  {
+   "asteroid": "Rachele",
+   "V": 12.2,
+   "plate": "37726",
+   "source": 40218020016311,
+   "filter": 1.0,
+   "first": 3.5,
+   "second": 4.14
+  },
+  {
+   "asteroid": "Cybele",
+   "V": 11.9,
+   "plate": "32167",
+   "source": 40162680007241,
+   "filter": 1.0,
+   "first": 1.5,
+   "second": 1.47
+  },
+  {
+   "asteroid": "Psyche",
+   "V": 10.9,
+   "plate": "32167",
+   "source": 40162680006807,
+   "filter": 1.0,
+   "first": 3.38,
+   "second": 4.16
+  },
+  {
+   "asteroid": "Lutetia",
+   "V": 10.0,
+   "plate": "44394",
+   "source": 40285760038252,
+   "filter": 0.9999658,
+   "first": 1.01,
+   "second": 1.74
+  }
+ ]
+}

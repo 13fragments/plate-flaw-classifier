@@ -1,0 +1,48 @@
+{
+ "limits": {
+  "filter_usual": 0.9,
+  "filter": 0.0002577603,
+  "first": 0.2446662187576294,
+  "second": 0.2830947935581207
+ },
+ "fields": {
+  "test_dense": {
+   "filter_usual": {
+    "stars_kept": 0.764,
+    "flaws_passed": 2876
+   },
+   "filter": {
+    "stars_kept": 0.876,
+    "flaws_passed": 3846
+   },
+   "first": {
+    "stars_kept": 0.907,
+    "flaws_passed": 764
+   },
+   "second": {
+    "stars_kept": 0.914,
+    "flaws_passed": 672
+   },
+   "flaws": 8422
+  },
+  "test_sparse": {
+   "filter_usual": {
+    "stars_kept": 0.687,
+    "flaws_passed": 2149
+   },
+   "filter": {
+    "stars_kept": 0.828,
+    "flaws_passed": 2970
+   },
+   "first": {
+    "stars_kept": 0.869,
+    "flaws_passed": 684
+   },
+   "second": {
+    "stars_kept": 0.888,
+    "flaws_passed": 633
+   },
+   "flaws": 7454
+  }
+ }
+}
