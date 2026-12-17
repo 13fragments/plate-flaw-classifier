@@ -1,6 +1,6 @@
 # Spike: can a very small network separate stars from plate flaws?
 
-No step costs money or calls a paid API. The steps ran on the Hetzner server in `~/incubator-spikes/plate-flaws`.
+To start from the stored inputs and networks, run `sh restore_inputs.sh`. No step costs money or calls a paid API. The steps ran on the Hetzner server in `~/incubator-spikes/plate-flaws`.
 
 1. `select_plates.py` selects the fields and plates, and downloads the detection lists.
 2. `fetch_gaia.py` downloads the Gaia stars brighter than magnitude 15.5.

@@ -1,0 +1,1476 @@
+{
+ "38105": {
+  "field": "train_a",
+  "stars_before": 11980,
+  "flaws_before": 898,
+  "stars": 11007,
+  "flaws": 779,
+  "filter_passes": [
+   0.37,
+   0.37
+  ]
+ },
+ "32419": {
+  "field": "train_a",
+  "stars_before": 37557,
+  "flaws_before": 1395,
+  "stars": 33086,
+  "flaws": 659,
+  "filter_passes": [
+   0.27,
+   0.33
+  ]
+ },
+ "32210": {
+  "field": "train_a",
+  "stars_before": 7771,
+  "flaws_before": 365,
+  "stars": 5674,
+  "flaws": 179,
+  "filter_passes": [
+   0.39,
+   0.45
+  ]
+ },
+ "32157": {
+  "field": "train_a",
+  "stars_before": 27184,
+  "flaws_before": 4258,
+  "stars": 23711,
+  "flaws": 452,
+  "filter_passes": [
+   0.58,
+   0.32
+  ]
+ },
+ "28022": {
+  "field": "train_a",
+  "stars_before": 14123,
+  "flaws_before": 2657,
+  "stars": 13534,
+  "flaws": 2259,
+  "filter_passes": [
+   0.38,
+   0.4
+  ]
+ },
+ "38381": {
+  "field": "train_a",
+  "stars_before": 29875,
+  "flaws_before": 8532,
+  "stars": 24979,
+  "flaws": 136,
+  "filter_passes": [
+   0.59,
+   0.27
+  ]
+ },
+ "43693": {
+  "field": "train_a",
+  "stars_before": 39559,
+  "flaws_before": 654,
+  "stars": 34471,
+  "flaws": 495,
+  "filter_passes": [
+   0.31,
+   0.33
+  ]
+ },
+ "40239": {
+  "field": "train_a",
+  "stars_before": 22238,
+  "flaws_before": 7661,
+  "stars": 18586,
+  "flaws": 224,
+  "filter_passes": [
+   0.69,
+   0.16
+  ]
+ },
+ "43389": {
+  "field": "train_a",
+  "stars_before": 27790,
+  "flaws_before": 248,
+  "stars": 25448,
+  "flaws": 211,
+  "filter_passes": [
+   0.34,
+   0.35
+  ]
+ },
+ "42036": {
+  "field": "train_a",
+  "stars_before": 34164,
+  "flaws_before": 692,
+  "stars": 30306,
+  "flaws": 453,
+  "filter_passes": [
+   0.37,
+   0.3
+  ]
+ },
+ "42164": {
+  "field": "train_a",
+  "stars_before": 27250,
+  "flaws_before": 4289,
+  "stars": 22422,
+  "flaws": 413,
+  "filter_passes": [
+   0.7,
+   0.38
+  ]
+ },
+ "45014": {
+  "field": "train_a",
+  "stars_before": 43187,
+  "flaws_before": 1175,
+  "stars": 42955,
+  "flaws": 1141,
+  "filter_passes": [
+   0.33,
+   0.34
+  ]
+ },
+ "33602": {
+  "field": "train_b",
+  "stars_before": 14547,
+  "flaws_before": 707,
+  "stars": 12171,
+  "flaws": 473,
+  "filter_passes": [
+   0.35,
+   0.36
+  ]
+ },
+ "28696": {
+  "field": "train_b",
+  "stars_before": 4459,
+  "flaws_before": 1805,
+  "stars": 4038,
+  "flaws": 1255,
+  "filter_passes": [
+   0.34,
+   0.4
+  ]
+ },
+ "29170": {
+  "field": "train_b",
+  "stars_before": 4062,
+  "flaws_before": 1584,
+  "stars": 3630,
+  "flaws": 897,
+  "filter_passes": [
+   0.37,
+   0.38
+  ]
+ },
+ "28726": {
+  "field": "train_b",
+  "stars_before": 4372,
+  "flaws_before": 1639,
+  "stars": 3969,
+  "flaws": 1066,
+  "filter_passes": [
+   0.35,
+   0.42
+  ]
+ },
+ "28558": {
+  "field": "train_b",
+  "stars_before": 4423,
+  "flaws_before": 1596,
+  "stars": 3951,
+  "flaws": 654,
+  "filter_passes": [
+   0.21,
+   0.37
+  ]
+ },
+ "29080": {
+  "field": "train_b",
+  "stars_before": 4721,
+  "flaws_before": 2808,
+  "stars": 4232,
+  "flaws": 2059,
+  "filter_passes": [
+   0.25,
+   0.26
+  ]
+ },
+ "42877": {
+  "field": "train_b",
+  "stars_before": 19430,
+  "flaws_before": 603,
+  "stars": 16482,
+  "flaws": 424,
+  "filter_passes": [
+   0.57,
+   0.54
+  ]
+ },
+ "41197": {
+  "field": "train_b",
+  "stars_before": 20158,
+  "flaws_before": 543,
+  "stars": 18316,
+  "flaws": 408,
+  "filter_passes": [
+   0.38,
+   0.45
+  ]
+ },
+ "42050": {
+  "field": "train_b",
+  "stars_before": 17837,
+  "flaws_before": 614,
+  "stars": 15971,
+  "flaws": 488,
+  "filter_passes": [
+   0.71,
+   0.73
+  ]
+ },
+ "41277": {
+  "field": "train_b",
+  "stars_before": 20386,
+  "flaws_before": 499,
+  "stars": 18286,
+  "flaws": 396,
+  "filter_passes": [
+   0.32,
+   0.33
+  ]
+ },
+ "42098": {
+  "field": "train_b",
+  "stars_before": 17282,
+  "flaws_before": 479,
+  "stars": 15905,
+  "flaws": 418,
+  "filter_passes": [
+   0.57,
+   0.57
+  ]
+ },
+ "42745": {
+  "field": "train_b",
+  "stars_before": 19120,
+  "flaws_before": 574,
+  "stars": 15864,
+  "flaws": 403,
+  "filter_passes": [
+   0.33,
+   0.32
+  ]
+ },
+ "31094": {
+  "field": "train_c",
+  "stars_before": 18653,
+  "flaws_before": 2493,
+  "stars": 16601,
+  "flaws": 1475,
+  "filter_passes": [
+   0.31,
+   0.35
+  ]
+ },
+ "34725": {
+  "field": "train_c",
+  "stars_before": 22245,
+  "flaws_before": 1775,
+  "stars": 20118,
+  "flaws": 1187,
+  "filter_passes": [
+   0.21,
+   0.21
+  ]
+ },
+ "31724": {
+  "field": "train_c",
+  "stars_before": 7513,
+  "flaws_before": 810,
+  "stars": 6748,
+  "flaws": 597,
+  "filter_passes": [
+   0.43,
+   0.45
+  ]
+ },
+ "35145": {
+  "field": "train_c",
+  "stars_before": 16909,
+  "flaws_before": 1570,
+  "stars": 15586,
+  "flaws": 1121,
+  "filter_passes": [
+   0.25,
+   0.28
+  ]
+ },
+ "37552": {
+  "field": "train_c",
+  "stars_before": 21587,
+  "flaws_before": 1134,
+  "stars": 18769,
+  "flaws": 766,
+  "filter_passes": [
+   0.29,
+   0.31
+  ]
+ },
+ "30650": {
+  "field": "train_c",
+  "stars_before": 18897,
+  "flaws_before": 1484,
+  "stars": 16703,
+  "flaws": 865,
+  "filter_passes": [
+   0.33,
+   0.39
+  ]
+ },
+ "44279": {
+  "field": "train_c",
+  "stars_before": 22361,
+  "flaws_before": 699,
+  "stars": 18244,
+  "flaws": 440,
+  "filter_passes": [
+   0.25,
+   0.25
+  ]
+ },
+ "44624": {
+  "field": "train_c",
+  "stars_before": 21379,
+  "flaws_before": 911,
+  "stars": 19268,
+  "flaws": 771,
+  "filter_passes": [
+   0.3,
+   0.3
+  ]
+ },
+ "44711": {
+  "field": "train_c",
+  "stars_before": 21726,
+  "flaws_before": 713,
+  "stars": 20377,
+  "flaws": 606,
+  "filter_passes": [
+   0.38,
+   0.37
+  ]
+ },
+ "44598": {
+  "field": "train_c",
+  "stars_before": 22022,
+  "flaws_before": 542,
+  "stars": 19091,
+  "flaws": 449,
+  "filter_passes": [
+   0.24,
+   0.22
+  ]
+ },
+ "43342": {
+  "field": "train_c",
+  "stars_before": 11228,
+  "flaws_before": 519,
+  "stars": 9609,
+  "flaws": 440,
+  "filter_passes": [
+   0.42,
+   0.41
+  ]
+ },
+ "44659": {
+  "field": "train_c",
+  "stars_before": 21092,
+  "flaws_before": 457,
+  "stars": 19990,
+  "flaws": 399,
+  "filter_passes": [
+   0.32,
+   0.34
+  ]
+ },
+ "29759": {
+  "field": "train_d",
+  "stars_before": 18947,
+  "flaws_before": 913,
+  "stars": 15833,
+  "flaws": 597,
+  "filter_passes": [
+   0.36,
+   0.38
+  ]
+ },
+ "37029": {
+  "field": "train_d",
+  "stars_before": 11418,
+  "flaws_before": 425,
+  "stars": 11271,
+  "flaws": 409,
+  "filter_passes": [
+   0.31,
+   0.32
+  ]
+ },
+ "39385": {
+  "field": "train_d",
+  "stars_before": 16460,
+  "flaws_before": 855,
+  "stars": 15880,
+  "flaws": 486,
+  "filter_passes": [
+   0.13,
+   0.2
+  ]
+ },
+ "34562": {
+  "field": "train_d",
+  "stars_before": 13768,
+  "flaws_before": 957,
+  "stars": 12322,
+  "flaws": 720,
+  "filter_passes": [
+   0.24,
+   0.24
+  ]
+ },
+ "37011": {
+  "field": "train_d",
+  "stars_before": 12258,
+  "flaws_before": 351,
+  "stars": 11979,
+  "flaws": 337,
+  "filter_passes": [
+   0.28,
+   0.28
+  ]
+ },
+ "37119": {
+  "field": "train_d",
+  "stars_before": 14739,
+  "flaws_before": 631,
+  "stars": 14568,
+  "flaws": 607,
+  "filter_passes": [
+   0.24,
+   0.25
+  ]
+ },
+ "43296": {
+  "field": "train_d",
+  "stars_before": 18296,
+  "flaws_before": 187,
+  "stars": 16358,
+  "flaws": 152,
+  "filter_passes": [
+   0.58,
+   0.58
+  ]
+ },
+ "40766": {
+  "field": "train_d",
+  "stars_before": 19059,
+  "flaws_before": 235,
+  "stars": 17150,
+  "flaws": 217,
+  "filter_passes": [
+   0.37,
+   0.36
+  ]
+ },
+ "40758": {
+  "field": "train_d",
+  "stars_before": 19129,
+  "flaws_before": 1041,
+  "stars": 17233,
+  "flaws": 784,
+  "filter_passes": [
+   0.14,
+   0.14
+  ]
+ },
+ "41488": {
+  "field": "train_d",
+  "stars_before": 16745,
+  "flaws_before": 206,
+  "stars": 16227,
+  "flaws": 202,
+  "filter_passes": [
+   0.48,
+   0.47
+  ]
+ },
+ "41528": {
+  "field": "train_d",
+  "stars_before": 19001,
+  "flaws_before": 269,
+  "stars": 17825,
+  "flaws": 260,
+  "filter_passes": [
+   0.42,
+   0.42
+  ]
+ },
+ "40710": {
+  "field": "train_d",
+  "stars_before": 19239,
+  "flaws_before": 629,
+  "stars": 16667,
+  "flaws": 478,
+  "filter_passes": [
+   0.26,
+   0.26
+  ]
+ },
+ "35978": {
+  "field": "development",
+  "stars_before": 36178,
+  "flaws_before": 477,
+  "stars": 32965,
+  "flaws": 355,
+  "filter_passes": [
+   0.32,
+   0.3
+  ]
+ },
+ "36232": {
+  "field": "development",
+  "stars_before": 39743,
+  "flaws_before": 403,
+  "stars": 33871,
+  "flaws": 221,
+  "filter_passes": [
+   0.31,
+   0.37
+  ]
+ },
+ "37927": {
+  "field": "development",
+  "stars_before": 33581,
+  "flaws_before": 259,
+  "stars": 30347,
+  "flaws": 155,
+  "filter_passes": [
+   0.24,
+   0.31
+  ]
+ },
+ "36020": {
+  "field": "development",
+  "stars_before": 38817,
+  "flaws_before": 495,
+  "stars": 34236,
+  "flaws": 377,
+  "filter_passes": [
+   0.18,
+   0.17
+  ]
+ },
+ "28488": {
+  "field": "development",
+  "stars_before": 8532,
+  "flaws_before": 1233,
+  "stars": 7137,
+  "flaws": 907,
+  "filter_passes": [
+   0.29,
+   0.3
+  ]
+ },
+ "32828": {
+  "field": "development",
+  "stars_before": 33347,
+  "flaws_before": 585,
+  "stars": 28995,
+  "flaws": 422,
+  "filter_passes": [
+   0.38,
+   0.38
+  ]
+ },
+ "41974": {
+  "field": "development",
+  "stars_before": 35429,
+  "flaws_before": 327,
+  "stars": 30918,
+  "flaws": 263,
+  "filter_passes": [
+   0.35,
+   0.35
+  ]
+ },
+ "42761": {
+  "field": "development",
+  "stars_before": 40383,
+  "flaws_before": 340,
+  "stars": 34067,
+  "flaws": 237,
+  "filter_passes": [
+   0.38,
+   0.39
+  ]
+ },
+ "40843": {
+  "field": "development",
+  "stars_before": 5937,
+  "flaws_before": 247,
+  "stars": 2262,
+  "flaws": 94,
+  "filter_passes": [
+   0.32,
+   0.23
+  ]
+ },
+ "42729": {
+  "field": "development",
+  "stars_before": 40420,
+  "flaws_before": 576,
+  "stars": 33839,
+  "flaws": 347,
+  "filter_passes": [
+   0.37,
+   0.36
+  ]
+ },
+ "41772": {
+  "field": "development",
+  "stars_before": 39499,
+  "flaws_before": 182,
+  "stars": 35937,
+  "flaws": 150,
+  "filter_passes": [
+   0.39,
+   0.43
+  ]
+ },
+ "41888": {
+  "field": "test_cen",
+  "stars_before": 31941,
+  "flaws_before": 682,
+  "stars": 29770,
+  "flaws": 532,
+  "filter_passes": [
+   0.56,
+   0.55
+  ]
+ },
+ "41984": {
+  "field": "test_cen",
+  "stars_before": 23588,
+  "flaws_before": 808,
+  "stars": 20749,
+  "flaws": 637,
+  "filter_passes": [
+   0.26,
+   0.24
+  ]
+ },
+ "45986": {
+  "field": "test_cen",
+  "stars_before": 9070,
+  "flaws_before": 1354,
+  "stars": 5873,
+  "flaws": 216,
+  "filter_passes": [
+   0.21,
+   0.57
+  ]
+ },
+ "45987": {
+  "field": "test_cen",
+  "stars_before": 18611,
+  "flaws_before": 604,
+  "stars": 16433,
+  "flaws": 401,
+  "filter_passes": [
+   0.5,
+   0.54
+  ]
+ },
+ "45607": {
+  "field": "test_cen",
+  "stars_before": 8446,
+  "flaws_before": 2059,
+  "stars": 5857,
+  "flaws": 374,
+  "filter_passes": [
+   0.21,
+   0.57
+  ]
+ },
+ "45624": {
+  "field": "test_cen",
+  "stars_before": 2255,
+  "flaws_before": 780,
+  "stars": 103,
+  "flaws": 24,
+  "filter_passes": [
+   0.23,
+   0.12
+  ]
+ },
+ "45639": {
+  "field": "test_cen",
+  "stars_before": 2296,
+  "flaws_before": 3919,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   0.13,
+   null
+  ]
+ },
+ "31641": {
+  "field": "test_cen",
+  "stars_before": 14309,
+  "flaws_before": 953,
+  "stars": 13387,
+  "flaws": 671,
+  "filter_passes": [
+   0.39,
+   0.42
+  ]
+ },
+ "35868": {
+  "field": "test_cen",
+  "stars_before": 33948,
+  "flaws_before": 441,
+  "stars": 30261,
+  "flaws": 343,
+  "filter_passes": [
+   0.37,
+   0.39
+  ]
+ },
+ "31491": {
+  "field": "test_cen",
+  "stars_before": 12214,
+  "flaws_before": 579,
+  "stars": 10340,
+  "flaws": 283,
+  "filter_passes": [
+   0.32,
+   0.4
+  ]
+ },
+ "41067": {
+  "field": "test_cen",
+  "stars_before": 34575,
+  "flaws_before": 304,
+  "stars": 32754,
+  "flaws": 252,
+  "filter_passes": [
+   0.29,
+   0.29
+  ]
+ },
+ "41635": {
+  "field": "test_cen",
+  "stars_before": 16420,
+  "flaws_before": 8047,
+  "stars": 11304,
+  "flaws": 73,
+  "filter_passes": [
+   0.73,
+   0.3
+  ]
+ },
+ "39118": {
+  "field": "test_pole",
+  "stars_before": 11777,
+  "flaws_before": 2533,
+  "stars": 10306,
+  "flaws": 2037,
+  "filter_passes": [
+   0.28,
+   0.29
+  ]
+ },
+ "39160": {
+  "field": "test_pole",
+  "stars_before": 11594,
+  "flaws_before": 2425,
+  "stars": 10426,
+  "flaws": 1958,
+  "filter_passes": [
+   0.28,
+   0.3
+  ]
+ },
+ "36451": {
+  "field": "test_pole",
+  "stars_before": 11053,
+  "flaws_before": 1158,
+  "stars": 10096,
+  "flaws": 1003,
+  "filter_passes": [
+   0.27,
+   0.26
+  ]
+ },
+ "33750": {
+  "field": "test_pole",
+  "stars_before": 9249,
+  "flaws_before": 2666,
+  "stars": 8164,
+  "flaws": 1943,
+  "filter_passes": [
+   0.39,
+   0.41
+  ]
+ },
+ "38934": {
+  "field": "test_pole",
+  "stars_before": 11560,
+  "flaws_before": 2836,
+  "stars": 9919,
+  "flaws": 2040,
+  "filter_passes": [
+   0.29,
+   0.32
+  ]
+ },
+ "29666": {
+  "field": "test_pole",
+  "stars_before": 5800,
+  "flaws_before": 846,
+  "stars": 5068,
+  "flaws": 620,
+  "filter_passes": [
+   0.39,
+   0.42
+  ]
+ },
+ "44962": {
+  "field": "test_pole",
+  "stars_before": 9270,
+  "flaws_before": 1698,
+  "stars": 8845,
+  "flaws": 1410,
+  "filter_passes": [
+   0.33,
+   0.33
+  ]
+ },
+ "40610": {
+  "field": "test_pole",
+  "stars_before": 7364,
+  "flaws_before": 609,
+  "stars": 6336,
+  "flaws": 500,
+  "filter_passes": [
+   0.33,
+   0.34
+  ]
+ },
+ "42222": {
+  "field": "test_pole",
+  "stars_before": 6525,
+  "flaws_before": 780,
+  "stars": 5400,
+  "flaws": 526,
+  "filter_passes": [
+   0.38,
+   0.39
+  ]
+ },
+ "40585": {
+  "field": "test_pole",
+  "stars_before": 10707,
+  "flaws_before": 977,
+  "stars": 9935,
+  "flaws": 813,
+  "filter_passes": [
+   0.36,
+   0.37
+  ]
+ },
+ "43745": {
+  "field": "test_pole",
+  "stars_before": 5346,
+  "flaws_before": 3445,
+  "stars": 4434,
+  "flaws": 691,
+  "filter_passes": [
+   0.68,
+   0.32
+  ]
+ },
+ "45192": {
+  "field": "test_pole",
+  "stars_before": 3318,
+  "flaws_before": 1013,
+  "stars": 3089,
+  "flaws": 859,
+  "filter_passes": [
+   0.37,
+   0.36
+  ]
+ },
+ "45880": {
+  "field": "train_e",
+  "stars_before": 5721,
+  "flaws_before": 3375,
+  "stars": 4779,
+  "flaws": 790,
+  "filter_passes": [
+   0.12,
+   0.39
+  ]
+ },
+ "45879": {
+  "field": "train_e",
+  "stars_before": 4622,
+  "flaws_before": 1064,
+  "stars": 3125,
+  "flaws": 587,
+  "filter_passes": [
+   0.5,
+   0.52
+  ]
+ },
+ "45883": {
+  "field": "train_e",
+  "stars_before": 2076,
+  "flaws_before": 2688,
+  "stars": 16,
+  "flaws": 24,
+  "filter_passes": [
+   0.58,
+   0.75
+  ]
+ },
+ "45881": {
+  "field": "train_e",
+  "stars_before": 4580,
+  "flaws_before": 1967,
+  "stars": 2556,
+  "flaws": 600,
+  "filter_passes": [
+   0.2,
+   0.28
+  ]
+ },
+ "45882": {
+  "field": "train_e",
+  "stars_before": 4770,
+  "flaws_before": 437,
+  "stars": 2941,
+  "flaws": 220,
+  "filter_passes": [
+   0.52,
+   0.49
+  ]
+ },
+ "45439": {
+  "field": "train_f",
+  "stars_before": 9854,
+  "flaws_before": 1446,
+  "stars": 8927,
+  "flaws": 434,
+  "filter_passes": [
+   0.28,
+   0.47
+  ]
+ },
+ "45450": {
+  "field": "train_f",
+  "stars_before": 8722,
+  "flaws_before": 871,
+  "stars": 7745,
+  "flaws": 393,
+  "filter_passes": [
+   0.26,
+   0.36
+  ]
+ },
+ "45427": {
+  "field": "train_f",
+  "stars_before": 8221,
+  "flaws_before": 428,
+  "stars": 7371,
+  "flaws": 343,
+  "filter_passes": [
+   0.41,
+   0.42
+  ]
+ },
+ "51982": {
+  "field": "train_f",
+  "stars_before": 6207,
+  "flaws_before": 2403,
+  "stars": 5139,
+  "flaws": 1486,
+  "filter_passes": [
+   0.33,
+   0.4
+  ]
+ },
+ "45502": {
+  "field": "train_f",
+  "stars_before": 6707,
+  "flaws_before": 1422,
+  "stars": 5826,
+  "flaws": 742,
+  "filter_passes": [
+   0.36,
+   0.26
+  ]
+ },
+ "45759": {
+  "field": "train_f",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45712": {
+  "field": "train_f",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45490": {
+  "field": "train_f",
+  "stars_before": 10944,
+  "flaws_before": 872,
+  "stars": 9564,
+  "flaws": 375,
+  "filter_passes": [
+   0.24,
+   0.38
+  ]
+ },
+ "46010": {
+  "field": "train_g",
+  "stars_before": 7688,
+  "flaws_before": 1254,
+  "stars": 6784,
+  "flaws": 615,
+  "filter_passes": [
+   0.32,
+   0.41
+  ]
+ },
+ "45801": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45837": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45831": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45657": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45795": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "46012": {
+  "field": "train_g",
+  "stars_before": 4863,
+  "flaws_before": 11448,
+  "stars": 4096,
+  "flaws": 530,
+  "filter_passes": [
+   0.1,
+   0.48
+  ]
+ },
+ "46009": {
+  "field": "train_g",
+  "stars_before": 2443,
+  "flaws_before": 1217,
+  "stars": 2156,
+  "flaws": 924,
+  "filter_passes": [
+   0.5,
+   0.56
+  ]
+ },
+ "46013": {
+  "field": "train_g",
+  "stars_before": 4068,
+  "flaws_before": 1835,
+  "stars": 3460,
+  "flaws": 930,
+  "filter_passes": [
+   0.42,
+   0.53
+  ]
+ },
+ "46011": {
+  "field": "train_g",
+  "stars_before": 7640,
+  "flaws_before": 857,
+  "stars": 6517,
+  "flaws": 570,
+  "filter_passes": [
+   0.32,
+   0.35
+  ]
+ },
+ "45807": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45765": {
+  "field": "train_g",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "45620": {
+  "field": "train_h",
+  "stars_before": 11176,
+  "flaws_before": 218,
+  "stars": 3346,
+  "flaws": 26,
+  "filter_passes": [
+   0.25,
+   0.23
+  ]
+ },
+ "45545": {
+  "field": "train_h",
+  "stars_before": 20481,
+  "flaws_before": 144,
+  "stars": 10001,
+  "flaws": 50,
+  "filter_passes": [
+   0.2,
+   0.14
+  ]
+ },
+ "45597": {
+  "field": "train_h",
+  "stars_before": 21062,
+  "flaws_before": 237,
+  "stars": 11774,
+  "flaws": 93,
+  "filter_passes": [
+   0.26,
+   0.22
+  ]
+ },
+ "45568": {
+  "field": "train_h",
+  "stars_before": 19003,
+  "flaws_before": 203,
+  "stars": 7001,
+  "flaws": 57,
+  "filter_passes": [
+   0.29,
+   0.18
+  ]
+ },
+ "45543": {
+  "field": "test_dense",
+  "stars_before": 15466,
+  "flaws_before": 917,
+  "stars": 13172,
+  "flaws": 666,
+  "filter_passes": [
+   0.39,
+   0.39
+  ]
+ },
+ "45595": {
+  "field": "test_dense",
+  "stars_before": 12667,
+  "flaws_before": 1476,
+  "stars": 10963,
+  "flaws": 1279,
+  "filter_passes": [
+   0.48,
+   0.46
+  ]
+ },
+ "45566": {
+  "field": "test_dense",
+  "stars_before": 11085,
+  "flaws_before": 3040,
+  "stars": 9841,
+  "flaws": 772,
+  "filter_passes": [
+   0.14,
+   0.36
+  ]
+ },
+ "37343": {
+  "field": "test_dense",
+  "stars_before": 26192,
+  "flaws_before": 1144,
+  "stars": 22632,
+  "flaws": 832,
+  "filter_passes": [
+   0.28,
+   0.28
+  ]
+ },
+ "35032": {
+  "field": "test_dense",
+  "stars_before": 27772,
+  "flaws_before": 1518,
+  "stars": 24791,
+  "flaws": 1149,
+  "filter_passes": [
+   0.24,
+   0.24
+  ]
+ },
+ "37499": {
+  "field": "test_dense",
+  "stars_before": 27072,
+  "flaws_before": 1525,
+  "stars": 24487,
+  "flaws": 1083,
+  "filter_passes": [
+   0.23,
+   0.25
+  ]
+ },
+ "30512": {
+  "field": "test_dense",
+  "stars_before": 25727,
+  "flaws_before": 1826,
+  "stars": 22553,
+  "flaws": 1516,
+  "filter_passes": [
+   0.38,
+   0.38
+  ]
+ },
+ "40162": {
+  "field": "test_dense",
+  "stars_before": 20158,
+  "flaws_before": 8558,
+  "stars": 17095,
+  "flaws": 272,
+  "filter_passes": [
+   0.73,
+   0.32
+  ]
+ },
+ "45002": {
+  "field": "test_dense",
+  "stars_before": 20789,
+  "flaws_before": 1440,
+  "stars": 19238,
+  "flaws": 533,
+  "filter_passes": [
+   0.59,
+   0.3
+  ]
+ },
+ "41785": {
+  "field": "test_dense",
+  "stars_before": 26638,
+  "flaws_before": 812,
+  "stars": 24778,
+  "flaws": 626,
+  "filter_passes": [
+   0.29,
+   0.28
+  ]
+ },
+ "41710": {
+  "field": "test_dense",
+  "stars_before": 23882,
+  "flaws_before": 773,
+  "stars": 22080,
+  "flaws": 593,
+  "filter_passes": [
+   0.28,
+   0.28
+  ]
+ },
+ "45926": {
+  "field": "test_sparse",
+  "stars_before": 4239,
+  "flaws_before": 734,
+  "stars": 3764,
+  "flaws": 558,
+  "filter_passes": [
+   0.32,
+   0.32
+  ]
+ },
+ "45455": {
+  "field": "test_sparse",
+  "stars_before": 3987,
+  "flaws_before": 2019,
+  "stars": 3260,
+  "flaws": 304,
+  "filter_passes": [
+   0.13,
+   0.3
+  ]
+ },
+ "45696": {
+  "field": "test_sparse",
+  "stars_before": 3285,
+  "flaws_before": 1952,
+  "stars": 2624,
+  "flaws": 674,
+  "filter_passes": [
+   0.13,
+   0.2
+  ]
+ },
+ "45420": {
+  "field": "test_sparse",
+  "stars_before": 3940,
+  "flaws_before": 4254,
+  "stars": 3379,
+  "flaws": 416,
+  "filter_passes": [
+   0.07,
+   0.29
+  ]
+ },
+ "45404": {
+  "field": "test_sparse",
+  "stars_before": 2756,
+  "flaws_before": 4087,
+  "stars": 1801,
+  "flaws": 552,
+  "filter_passes": [
+   0.12,
+   0.11
+  ]
+ },
+ "45734": {
+  "field": "test_sparse",
+  "stars_before": 0,
+  "flaws_before": 0,
+  "stars": 0,
+  "flaws": 0,
+  "filter_passes": [
+   null,
+   null
+  ]
+ },
+ "33946": {
+  "field": "test_sparse",
+  "stars_before": 13029,
+  "flaws_before": 3954,
+  "stars": 12112,
+  "flaws": 3013,
+  "filter_passes": [
+   0.27,
+   0.29
+  ]
+ },
+ "29599": {
+  "field": "test_sparse",
+  "stars_before": 4286,
+  "flaws_before": 787,
+  "stars": 3888,
+  "flaws": 636,
+  "filter_passes": [
+   0.35,
+   0.35
+  ]
+ },
+ "44478": {
+  "field": "test_sparse",
+  "stars_before": 12746,
+  "flaws_before": 1422,
+  "stars": 12069,
+  "flaws": 1287,
+  "filter_passes": [
+   0.28,
+   0.28
+  ]
+ },
+ "45197": {
+  "field": "test_sparse",
+  "stars_before": 8359,
+  "flaws_before": 1250,
+  "stars": 7523,
+  "flaws": 1039,
+  "filter_passes": [
+   0.3,
+   0.31
+  ]
+ },
+ "44987": {
+  "field": "test_sparse",
+  "stars_before": 9826,
+  "flaws_before": 1890,
+  "stars": 8022,
+  "flaws": 1191,
+  "filter_passes": [
+   0.22,
+   0.24
+  ]
+ }
+}
