@@ -8,6 +8,7 @@ Input per detection:
 
 Trains on the exact same 22-field iso20 matched pool and 12-epoch schedule as Phase 1.
 """
+import copy
 import json
 import time
 from collections import Counter
@@ -130,6 +131,21 @@ def sample_epoch_phase2(pools, rng):
     return np.concatenate(p_list), np.concatenate(r_list), np.concatenate(z_list), np.concatenate(y_list)
 
 
+def fuse_model_for_inference(model):
+    """Fold Conv2d+BatchNorm2d pairs for exact inference speedup (zero weight/output change)."""
+    mc = copy.deepcopy(model).eval()
+    seq, fused, i = list(mc.cnn), [], 0
+    while i < len(seq):
+        if i + 1 < len(seq) and isinstance(seq[i], nn.Conv2d) and isinstance(seq[i + 1], nn.BatchNorm2d):
+            fused.append(nn.utils.fusion.fuse_conv_bn_eval(seq[i], seq[i + 1]))
+            i += 2
+        else:
+            fused.append(seq[i])
+            i += 1
+    mc.cnn = nn.Sequential(*fused)
+    return mc.to(memory_format=torch.channels_last).eval()
+
+
 def make_3ch_batch(patch_i8, ref_i8):
     c0 = patch_i8.astype("float32") / 16.0
     c1 = ref_i8.astype("float32") / 16.0
@@ -139,17 +155,24 @@ def make_3ch_batch(patch_i8, ref_i8):
 
 def predict_phase2_field(model, f, batch_size=512):
     model.eval()
-    p_i8 = f["patches_i8"]
-    grids = f["psf_grids"]
+    p_f = f["patches_i8"].astype("float32") * (1.0 / 16.0)
+    g_f = f["psf_grids"].astype("float32") * (1.0 / 16.0)
     pidx = f["plate_idx"]
     gc = f["grid_cell"]
     z9 = f["z9"]
+    xb_buf = torch.empty((batch_size, 3, 32, 32), dtype=torch.float32, memory_format=torch.channels_last)
     outs = []
     with torch.inference_mode():
-        for i in range(0, len(p_i8), batch_size):
-            j = min(i + batch_size, len(p_i8))
-            ref = grids[pidx[i:j], gc[i:j, 0], gc[i:j, 1], gc[i:j, 2]]
-            xb = make_3ch_batch(p_i8[i:j], ref).to(memory_format=torch.channels_last)
+        for i in range(0, len(p_f), batch_size):
+            j = min(i + batch_size, len(p_f))
+            bs = j - i
+            xb = xb_buf[:bs]
+            ref = g_f[pidx[i:j], gc[i:j, 0], gc[i:j, 1], gc[i:j, 2]]
+            ct = torch.from_numpy(p_f[i:j])
+            rt = torch.from_numpy(ref)
+            xb[:, 0].copy_(ct)
+            xb[:, 1].copy_(rt)
+            torch.sub(ct, rt, out=xb[:, 2])
             zb = torch.from_numpy(z9[i:j])
             outs.append(model(xb, zb).numpy())
     return np.concatenate(outs)

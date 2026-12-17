@@ -22,17 +22,17 @@ from eval_phase1 import RESULTS_DIR, load_eval_fields, load_phase1_models, summa
 from label_detections import chord, vectors
 from preprocessing import compute_local_psf_features, normalize_patch_i8
 from train_phase1 import OUT_ROOT, predict_norm
-from train_phase2 import PlateAwareNetwork, load_phase2_fields, make_3ch_batch, predict_phase2_field
+from train_phase2 import PlateAwareNetwork, fuse_model_for_inference, load_phase2_fields, make_3ch_batch, predict_phase2_field
 
 
-def load_phase2_models():
+def load_phase2_models(fuse=True):
     folder = OUT_ROOT / "models" / "phase2_plate_aware"
     models = []
     for seed in range(3):
         m = PlateAwareNetwork().to(memory_format=torch.channels_last)
         m.load_state_dict(torch.load(folder / f"network_{seed}.pt", map_location="cpu"))
         m.eval()
-        models.append(m)
+        models.append(fuse_model_for_inference(m) if fuse else m)
     return models
 
 
@@ -200,17 +200,26 @@ def benchmark_speed_phase2(m_p2, n_cutouts=4096):
     rng = np.random.default_rng(0)
     raw = rng.integers(10000, 40000, size=(n_cutouts, 32, 32), dtype="uint16")
     grid = rng.integers(-60, 60, size=(6, 6, 5, 32, 32), dtype="int8")
+    grid_f = grid.astype("float32") * (1.0 / 16.0)
     gc = np.column_stack([rng.integers(0, 6, n_cutouts), rng.integers(0, 6, n_cutouts), rng.integers(0, 5, n_cutouts)])
     z9 = rng.standard_normal((n_cutouts, 9)).astype("float32")
+    xb_buf = torch.empty((256, 3, 32, 32), dtype=torch.float32, memory_format=torch.channels_last)
     torch.set_num_threads(1)
+    with torch.inference_mode():
+        _ = [m(xb_buf[:4], torch.zeros((4, 9))) for m in m_p2]
     t0 = time.time()
-    p_i8 = normalize_patch_i8(raw)
+    p_f = normalize_patch_i8(raw).astype("float32") * (1.0 / 16.0)
     outs = []
     with torch.inference_mode():
         for i in range(0, n_cutouts, 256):
             j = min(i + 256, n_cutouts)
-            ref = grid[gc[i:j, 0], gc[i:j, 1], gc[i:j, 2]]
-            xb = make_3ch_batch(p_i8[i:j], ref).to(memory_format=torch.channels_last)
+            bs = j - i
+            xb = xb_buf[:bs]
+            ct = torch.from_numpy(p_f[i:j])
+            rt = torch.from_numpy(grid_f[gc[i:j, 0], gc[i:j, 1], gc[i:j, 2]])
+            xb[:, 0].copy_(ct)
+            xb[:, 1].copy_(rt)
+            torch.sub(ct, rt, out=xb[:, 2])
             zb = torch.from_numpy(z9[i:j])
             outs.append(np.mean([m(xb, zb).numpy() for m in m_p2], axis=0))
     dt = time.time() - t0

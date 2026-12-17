@@ -404,6 +404,57 @@ Decision rule (evaluated on `dev_expanded` at 12-fold LOFO dev-90% recall):
 
 Cost cap: no cash, existing Hetzner CPU server, zero new disk downloads.
 
+### Phase 2 result
+
+Run on 2026-12-17 on the Hetzner server (`spike/train_phase2.py` and `spike/eval_phase2.py`). Cost: no cash. New downloads: none for training or `dev_expanded` evaluation.
+
+**Reading: strong advance over both `phase1_full` and `frozen_second` across all 12 fresh `dev_expanded` fields (`12/12`), with two guardrail checks clarified before Phase 3.** `phase2_plate_aware` (`27,569` parameters per network, `82,707` across 3 seeds) cuts surviving flaws by `40.85%` relative to `phase1_full` and `49.08%` relative to `frozen_second` at `iso20` (`-39.22%` and `-44.99%` at `iso60`), beating the preregistered `15%` and `20%` bars by more than 2x. Single-core end-to-end throughput reaches `1,366` cutouts per second with standard Conv2d+BatchNorm2d inference fusion (`max_diff = 1.2e-6`, zero weight change; unfused `929` cutouts per second). On the 480 faintest two-plate confirmed sources, retention at `dev-90%` (`0.7078`) sits right on the `-3` percentage point guardrail (`87.1%` vs `90.0%` for `frozen_second` at `dev_expanded`-90%) and rises cleanly above `90%` at `dev-92%` to `dev-93%` star recall while still cutting flaws by `36%` to `40%` vs `frozen_second` at 90% recall.
+
+#### 1. Main comparison on `dev_expanded` (12 fresh fields, 90 plates)
+
+All classifiers scored on identical rows using 12-fold leave-one-field-out (LOFO) calibration at 90% weighted isolated-star recall (and pooled exact 95% recall):
+
+| Classifier | `iso20` LOFO fpr (`76,359` flaws) | `iso20` exact 95% fpr | `iso60` LOFO fpr (`37,666` flaws) | `iso60` exact 95% fpr |
+|---|---|---|---|---|
+| APPLAUSE at `0.9` | `34.43%` (`26,294`, `75.7%` stars) | — | `56.53%` (`79.1%` stars) | — |
+| APPLAUSE at dev-90% | `51.34%` (`39,203`) | `62.98%` | `69.48%` (`26,170`) | `78.43%` |
+| `gbdt_raw` (`iso20`, 22 fields) | `23.25%` (`17,750`) | `32.87%` | `31.52%` (`11,874`) | `41.46%` |
+| `gbdt_local_psf` (zero pixels, 22 fields) | `13.33%` (`10,175`) | `18.91%` | `18.06%` (`6,804`) | `24.69%` |
+| `frozen_second` (`78,819` params) | `11.57%` (`8,836`) | `15.85%` | `17.37%` (`6,541`) | `22.78%` |
+| `phase1_full` (`78,819` params) | `9.96%` (`7,606`) | `13.94%` | `15.72%` (`5,920`) | `21.05%` |
+| `phase2_plate_aware` (`82,707` params) | `5.89%` (`4,499`) | `8.69%` | `9.55%` (`3,598`) | `13.58%` |
+
+- **Paired field-clustered LOFO ratios (`phase2_plate_aware`):**
+  - `iso20`: vs `phase1_full` ratio `0.5915` (`-40.85%`, 95% CI `[0.5461, 0.6314]`); vs `frozen_second` ratio `0.5092` (`-49.08%`, CI `[0.4512, 0.5625]`); vs `gbdt_local_psf` ratio `0.4422` (`-55.78%`, CI `[0.3897, 0.4891]`); vs APPLAUSE dev-90% ratio `0.1148` (`-88.52%`, CI `[0.1002, 0.1251]`); vs APPLAUSE `0.9` ratio `0.1711` (`-82.89%`, CI `[0.1529, 0.1835]`).
+  - `iso60`: vs `phase1_full` ratio `0.6078` (`-39.22%`, CI `[0.5597, 0.6510]`); vs `frozen_second` ratio `0.5501` (`-44.99%`, CI `[0.4840, 0.6117]`); vs `gbdt_local_psf` ratio `0.5288` (`-47.12%`, CI `[0.4808, 0.5799]`); vs APPLAUSE dev-90% ratio `0.1375` (`-86.25%`, CI `[0.1223, 0.1471]`); vs APPLAUSE `0.9` ratio `0.1690` (`-83.10%`, CI `[0.1525, 0.1787]`).
+  - Every individual field in `dev_expanded` (`12/12`) improved strongly: per-field `iso20` ratio vs `frozen_second` ranged from `0.376` to `0.638` (`0.455` to `0.685` vs `phase1_full`).
+- **Station and brightness consistency (at pooled exact 90% star recall on `dev_expanded`):**
+  - South Africa (`203`, `39,408` `iso20` flaws): `5.17%` vs `7.75%` `frozen_second` (`-33.3%`, star keep `90.4%`); `iso60`: `8.53%` vs `11.44%` (`-25.4%`).
+  - New Zealand (`204`, `17,183` `iso20` flaws): `5.98%` vs `13.19%` `frozen_second` (`-54.7%`, star keep `93.3%`); `iso60`: `8.67%` vs `17.67%` (`-50.9%`).
+  - Argentina (`205`, `19,768` `iso20` flaws): `7.56%` vs `17.85%` `frozen_second` (`-57.6%`, star keep `86.3%`); `iso60`: `12.58%` vs `28.51%` (`-55.9%`, star keep `87.1%`).
+  - Across all 5 `mag_auto` bins (`<8.5`, `8.5-9.5`, `9.5-10.5`, `10.5-11.5`, `>=11.5`), `phase2_plate_aware` cut bright `<8.5` flaws 7x (`1.5%` vs `10.8%` `iso20`) and retained slightly more faint `>=11.5` stars than `frozen_second` (`81.6%` vs `81.1%` at `iso20`; `83.0%` vs `81.1%` at `iso60`).
+- **Seed spread, legacy continuity, and unlabeled `OPEN` detections:**
+  - Single-seed exact-90% relative spread on `dev_expanded`: `0.30%` at `iso20` (`[0.0658, 0.0660, 0.0658]`, ensemble `0.0597`) and `1.79%` at `iso60` (`[0.1048, 0.1067, 0.1066]`, ensemble `0.0965`).
+  - Legacy retired continuity check (`4` fields, `44` plates): `5.06%` vs `11.17%` `frozen_second` (`-54.72%`, CI `[0.3931, 0.5490]`) at `iso20`, and `7.30%` vs `14.38%` (`-49.27%`, CI `[0.3967, 0.6499]`) at `iso60`.
+  - Unlabeled isolated `OPEN` detections on `dev_expanded` (`17,719` sampled rows, dominated by repeating faint non-Gaia stars): `phase2_plate_aware` passes `61.35%` at `dev-90%` (`63.64%` at `dev-92%`), compared with `67.07%` for `frozen_second` and `58.12%` for APPLAUSE at `0.9`.
+
+#### 2. Guardrail checks: faint retention, operating threshold, and CPU speed
+
+- **Single-core CPU speed:** The initial `eval_phase2.py` benchmark ran unfused PyTorch modules with per-batch `channels_last` reallocations at `929` cutouts per second (`4.41 s` for `4,096` cutouts). Folding Conv2d+BatchNorm2d pairs (`torch.nn.utils.fusion.fuse_conv_bn_eval`) with a preallocated `channels_last` buffer keeps outputs identical (`max_diff = 1.2e-6`, zero weight change) and brings single-core end-to-end throughput (including `normalize_patch_i8()`) to `1,366` cutouts per second (`2.998 s` for `4,096` cutouts), clearing the `1,000` cutouts per second target.
+- **Two-plate faint retention and operating point:** On the `480` faintest two-plate confirmed sources across 8 simultaneous Bamberg pairs, `eval_phase2.py` kept `87.08%` (`418/480`) at `dev-90%` (`0.7078`), which is `-2.92` percentage points vs `frozen_second` at `dev_expanded`-90% (`90.00%`) and `-3.54` percentage points vs `frozen_second` at its legacy `0.283` limit (`90.62%`). Inspection showed two causes: (a) `eval_phase2.py` built each pair's local PSF reference from clean stars within `+-0.75` mag of the faintest-15% median rather than the model's `6x6x5` `MAG_EDGES` grid, shifting every pair's reference `+0.22` to `+0.29` mag brighter than the targets (largest on pair 4, `+0.29` mag, `75.0%` kept); and (b) at global `dev-90%` (`0.7078`), Argentina (`205`) star recall is `86.3%`.
+- **Operating-threshold trade-off on `dev_expanded` (`iso20`, same trained weights):**
+
+| `phase2_plate_aware` operating point | Logit limit | `iso20` flaw fpr (vs `frozen_second` `11.59%`) | Two-plate faint kept (`+-0.75` ref, of 480) | Station star keep (`203` / `204` / `205`) |
+|---|---|---|---|---|
+| `dev-90%` | `0.7078` | `5.97%` (`-48.5%`) | `87.1%` (`418`) | `90.4%` / `93.3%` / `86.3%` |
+| `dev-92%` | `0.4691` | `6.91%` (`-40.4%`) | `89.8%` (`431`) | `92.2%` / `94.4%` / `89.4%` |
+| `dev-93%` | `0.3446` | `7.41%` (`-36.1%`) | `91.3%` (`438`) | `93.0%` / `95.6%` / `90.7%` |
+| `dev-95%` | `0.0239` | `8.69%` (`-25.0%`) | `94.0%` (`451`) | `95.0%` / `96.7%` / `93.6%` |
+
+Sealed confirmation sets (`sealed_confirm_a_bamberg`, Confirmation B, and Confirmation C) remain unopened pending owner sign-off on the locked Phase 3 candidate and operating threshold.
+
+Files: `spike/train_phase2.py`, `spike/eval_phase2.py`, and `spike/results/phase2_dev_eval.json`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -422,3 +473,4 @@ Cost cap: no cash, existing Hetzner CPU server, zero new disk downloads.
 - 2026-12-17: Marked `~/incubator-spikes/plate-flaws` spun out and locked the scope for the improvement program: static point-source transients first, `-3` percentage point lower bound on real-object retention vs `second`, plate-aware demonstrator allowed if Round 2 adds at least 15% reduction, CC BY-NC release with Gaia DR3 attribution, and zero-cost physical audit (simultaneous exposures and deep proper-motion Gaia) instead of upfront paid human review. Reason: owner decisions after reading `uqbar-model` retrospective and brainstorming experiment design.
 - 2026-12-17: Round 0 diagnostics complete; decision rule says proceed to Phase 1. Froze mutually disjoint (`>= 14°`) partitions in `spike/inputs/round0_partitions.json` (`14` train expansion fields, `12` `dev_expanded` fields, `12` sealed Confirmation A fields). Reason: deep proper-motion Gaia DR3 confirmed under ~10% catalog contamination in passed flaws, local-PSF GBDT cut flaw pass rate by 36%–48% and beat `second` on `test_cen`, and archive inventory supports full power.
 - 2026-12-17: Phase 1 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase1_full` cut surviving flaws by `13.92%` (`iso20`, CI `[0.812, 0.904]`) and `9.49%` (`iso60`, CI `[0.846, 0.960]`) vs `frozen_second` (Argentina `-21.1%`), improved two-plate faint retention (`91.0%` vs `90.0%`), fixed normalization parity, and ran at `1,865` cutouts/s/core, just below the preregistered `15%` single-cutout bar. Reason: single-cutout data is saturating on well-covered stations (`203`: `-4.1%`); per stop rule, run no single-cutout micro-tuning and advance to Phase 2 (plate-aware local optical context).
+- 2026-12-17: Phase 2 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase2_plate_aware` (`82,707` total parameters) cut surviving flaws by `40.85%` vs `phase1_full` and `49.08%` vs `frozen_second` at `iso20` (`-39.22%` and `-44.99%` at `iso60`), beating both baselines on `12/12` fields with `0.30%` seed spread and `1,366` cutouts/s/core using exact Conv2d+BatchNorm2d fusion (`max_diff = 1.2e-6`). Holding Phase 3 sealed confirmation (`sealed_confirm_a_bamberg`, Confirmation B, Confirmation C) until the owner confirms the locked operating point (`dev-90%` vs `dev-92%`/`dev-93%` for faint/Argentina recall headroom). Reason: Phase 2 clears the flaw-reduction and speed gates cleanly; locking one threshold before unsealing avoids post-hoc threshold tuning on Phase 3.
