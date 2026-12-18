@@ -169,15 +169,35 @@ def build_plate_psf_grid_from_patches(patches_mmap, index, det, max_per_bin=32, 
     return np.clip(np.rint(grid * 16.0), -127, 127).astype("int8"), counts, (int(w), int(h))
 
 
-def plate_grid_coords(x_src, y_src, mag_auto, width, height):
+def plate_grid_coords(x_src, y_src, mag_auto, width, height, mag_edges=MAG_EDGES):
     """Map detection coordinates and magnitude into (cell_y, cell_x, mag_bin)."""
     gx = np.clip((x_src / max(float(width), 1.0) * GRID_N).astype(int), 0, GRID_N - 1)
     gy = np.clip((y_src / max(float(height), 1.0) * GRID_N).astype(int), 0, GRID_N - 1)
-    mb = np.digitize(np.nan_to_num(mag_auto, nan=99.0), MAG_EDGES).astype(int)
+    mb = np.digitize(np.nan_to_num(mag_auto, nan=99.0), mag_edges).astype(int)
     return gy, gx, mb
 
 
-def build_plate_psf_grid(image, det, max_per_bin=32, min_per_bin=8):
+def choose_plate_mag_edges(det, adaptive=False):
+    """Return (mag_edges, shifted_bool, clean_med_mag) strictly from clean plate detections."""
+    mag = det["mag_auto"].astype("float32")
+    clean = (
+        (det["dist_edge"] >= 300.0)
+        & (det["sextractor_flags"] == 0)
+        & (det["isoarea"] >= 5.0)
+        & (det["flux_max"] > 0.0)
+        & (det["elongation"] < 5.0)
+        & np.isfinite(mag)
+    )
+    if not clean.any():
+        return MAG_EDGES, False, float("nan")
+    med_mag = float(np.median(mag[clean]))
+    if (not adaptive) or abs(med_mag - 10.0) <= 1.0:
+        return MAG_EDGES, False, med_mag
+    edges = np.percentile(mag[clean], [10, 30, 55, 80]).astype("float32")
+    return edges, True, med_mag
+
+
+def build_plate_psf_grid(image, det, max_per_bin=32, min_per_bin=8, mag_edges=MAG_EDGES):
     """Build a (GRID_N, GRID_N, 5, 32, 32) int8 local stellar-locus median PSF grid in RAM.
 
     Uses strictly inference-available clean detections (sextractor_flags==0, isoarea>=5,
@@ -199,13 +219,13 @@ def build_plate_psf_grid(image, det, max_per_bin=32, min_per_bin=8):
         & (y >= HALF + 2) & (y < h - HALF - 2)
     )
     clean_idx = np.flatnonzero(clean)
-    n_bins = len(MAG_EDGES) + 1
+    n_bins = len(mag_edges) + 1
     grid = np.zeros((GRID_N, GRID_N, n_bins, 2 * HALF, 2 * HALF), dtype="float32")
     counts = np.zeros((GRID_N, GRID_N, n_bins), dtype="int32")
     if len(clean_idx) < min_per_bin:
         return np.zeros_like(grid, dtype="int8"), counts
 
-    gy, gx, mb = plate_grid_coords(x[clean_idx], y[clean_idx], mag[clean_idx], w, h)
+    gy, gx, mb = plate_grid_coords(x[clean_idx], y[clean_idx], mag[clean_idx], w, h, mag_edges=mag_edges)
     # Pre-group clean detections by (gy, gx, mb)
     buckets = {}
     for pos, idx in enumerate(clean_idx):

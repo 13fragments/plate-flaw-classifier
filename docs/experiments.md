@@ -455,6 +455,45 @@ Sealed confirmation sets (`sealed_confirm_a_bamberg`, Confirmation B, and Confir
 
 Files: `spike/train_phase2.py`, `spike/eval_phase2.py`, and `spike/results/phase2_dev_eval.json`.
 
+## Phase 3 plan — single-use sealed confirmation
+
+Written on 2026-12-18, before downloading, labeling, or scoring any plate in Confirmation A, B, or C. All three confirmation sets are single-use.
+
+### Locked model and operating point
+
+- **Candidate:** `phase2_plate_aware` (3-seed mean of `spike/data/phase1/models/phase2_plate_aware/network_{0,1,2}.pt`, `82,707` total parameters, exact Conv2d+BatchNorm2d inference fusion, canonical `normalize_patch_i8()`, subpixel-registered `6x6x5` local PSF grid, and `9` dimensionless plate-relative z-scores).
+- **Locked cutoff (chosen strictly on `dev_expanded`):** `logit >= 0.3446` (`dev-93%` weighted isolated-star recall on `dev_expanded` `iso20`).
+- **Fixed comparators on identical rows:** APPLAUSE at `0.9` and at its `dev_expanded`-90% cutoff (`0.0` `iso20`, `0.00034` `iso60`); `gbdt_local_psf` (`-0.06614` `iso20`, `0.03273` `iso60`); `frozen_second` with exact legacy 20k-chunk `normalize()` (`0.30764` `iso20`, `0.34514` `iso60`, plus legacy `0.283095` on Confirmation B); and `phase1_full` (`0.35088` `iso20`, `0.41111` `iso60`).
+
+### Confirmation datasets
+
+1. **Confirmation A — unseen Bamberg Southern Sky Patrol fields (`sealed_confirm_a_bamberg`):**
+   - All `12` mutually disjoint (`>= 14.0°`) fresh fields frozen in `spike/inputs/round0_partitions.json` (`5` dense, `7` sparse, `52` Argentina plates), up to `10` image plates per field balanced across stations `203`, `204`, and `205`, plus `30` astrometrically screened (`>= 80%` good cells) non-overlapping reference plates, rejecting TAP `OVERFLOW`.
+   - Report `iso20` and `iso60` flaw pass rates and real-star retention at the locked `0.3446` cutoff and at exact matched `90%` and `95%` star recall, paired field-clustered 95% bootstrap confidence intervals, station (`203`/`204`/`205`) and magnitude-bin slices, unlabeled `OPEN` workload, and single-seed spread.
+2. **Confirmation B — real one-time physical objects on Bamberg near-ecliptic plates:**
+   - `450` fresh unused near-ecliptic Bamberg plates (all `26` unused Argentina `205` ecliptic plates plus `424` deterministic seed-`20261217` plates from `203`/`204`, at least `10°` from all training fields and disjoint from Round 3's 240 plates).
+   - Query SkyBoT (`V <= 14.5`, recording apparent angular rate and plate `exptime` to compute expected trail length in pixels). Match within `10"` with no Gaia `G < 15.5` star within `20"`, and measure chance matches at eight shifted positions.
+   - Build the exact full-plate `6x6x5` local PSF grid and `compute_local_psf_features()` on every plate with matched asteroids (no local shortcut).
+   - Stratify results into **static-like (`trail < 1.5` pixels)** as the primary recall check for Specialist #1 and **trailed (`trail >= 1.5` pixels)** as a diagnostic boundary for a future moving-object specialist. Report raw counts and plate-clustered 95% bootstrap confidence intervals for `phase2_plate_aware (0.3446)` minus `frozen_second` and APPLAUSE `0.9`.
+3. **Confirmation C — Hamburg `110/111` zero-shot cross-telescope transfer (separate secondary claim):**
+   - Select `8` mutually disjoint (`>= 8.5°`) well-covered direct-imaging fields (single exposure, no objective prism) from the `1,385` solved Hamburg `110/111` plates (`>= 25` plates per field: up to `8` image plates plus `20` screened reference plates).
+   - **Adaptive brightness-bin rule (strictly per-plate, zero labels):** inspect each Hamburg plate's clean-star median `mag_auto`. If within `1.0` mag of Bamberg's bin center (`10.0`), keep `[8.5, 9.5, 10.5, 11.5]`; if shifted by more than `1.0` mag, set the four bin edges to the plate's clean-star quantiles `[p10, p30, p55, p80]` (matching Bamberg's bin fractions).
+   - Report both raw zero-shot transfer at Bamberg's `0.3446` cutoff and Hamburg's exact `90%` star-recall flaw pass rate against APPLAUSE, `gbdt_local_psf`, `frozen_second`, and `phase1_full`.
+
+### Decision rules
+
+- **Primary Bamberg claim passes** if:
+  1. On Confirmation A (`iso20`, locked `0.3446`), `phase2_plate_aware` cuts surviving flaws by at least `50%` vs APPLAUSE (`0.9` and dev-90%) and at least `20%` vs `frozen_second` (dev-90%), with the upper 95% field CI below `0.80` vs `frozen_second`, while keeping at least `90%` of weighted stars (and within `-3` percentage points of `frozen_second`).
+  2. On Confirmation B static-like asteroids (`trail < 1.5` px), `phase2_plate_aware (0.3446)` retains real objects with a lower one-sided 95% plate-clustered CI above `-3` percentage points relative to `frozen_second` (`0.30764` and legacy `0.283095`).
+  3. Parameter count stays below `100,000` (`82,707`) and single-core end-to-end throughput stays at least `1,000` cutouts per second (`1,366`/s verified).
+- **Secondary Hamburg claim (independent; does not invalidate Bamberg):**
+  - **Zero-shot pass:** cuts flaws by at least `30%` vs APPLAUSE (90%) at Bamberg's `0.3446` cutoff while keeping at least `85%` of Hamburg stars.
+  - **Cutoff-shift transfer:** misses at `0.3446`, but cuts flaws by at least `30%` vs APPLAUSE at Hamburg's exact 90% star recall.
+  - **Fail:** less than `30%` reduction even at Hamburg's exact 90% star recall; scope release strictly to the Bamberg Southern Sky Patrol.
+- **Stop rule:** once Confirmation A, B, and C finish and are logged below, stop model development. Do not retrain or re-tune cutoffs on confirmation sets.
+
+Cost cap: no cash, existing Hetzner CPU server, at most `1.0 GB` of new compact storage on `/mnt/data`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -474,3 +513,4 @@ Files: `spike/train_phase2.py`, `spike/eval_phase2.py`, and `spike/results/phase
 - 2026-12-17: Round 0 diagnostics complete; decision rule says proceed to Phase 1. Froze mutually disjoint (`>= 14°`) partitions in `spike/inputs/round0_partitions.json` (`14` train expansion fields, `12` `dev_expanded` fields, `12` sealed Confirmation A fields). Reason: deep proper-motion Gaia DR3 confirmed under ~10% catalog contamination in passed flaws, local-PSF GBDT cut flaw pass rate by 36%–48% and beat `second` on `test_cen`, and archive inventory supports full power.
 - 2026-12-17: Phase 1 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase1_full` cut surviving flaws by `13.92%` (`iso20`, CI `[0.812, 0.904]`) and `9.49%` (`iso60`, CI `[0.846, 0.960]`) vs `frozen_second` (Argentina `-21.1%`), improved two-plate faint retention (`91.0%` vs `90.0%`), fixed normalization parity, and ran at `1,865` cutouts/s/core, just below the preregistered `15%` single-cutout bar. Reason: single-cutout data is saturating on well-covered stations (`203`: `-4.1%`); per stop rule, run no single-cutout micro-tuning and advance to Phase 2 (plate-aware local optical context).
 - 2026-12-17: Phase 2 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase2_plate_aware` (`82,707` total parameters) cut surviving flaws by `40.85%` vs `phase1_full` and `49.08%` vs `frozen_second` at `iso20` (`-39.22%` and `-44.99%` at `iso60`), beating both baselines on `12/12` fields with `0.30%` seed spread and `1,366` cutouts/s/core using exact Conv2d+BatchNorm2d fusion (`max_diff = 1.2e-6`). Holding Phase 3 sealed confirmation (`sealed_confirm_a_bamberg`, Confirmation B, Confirmation C) until the owner confirms the locked operating point (`dev-90%` vs `dev-92%`/`dev-93%` for faint/Argentina recall headroom). Reason: Phase 2 clears the flaw-reduction and speed gates cleanly; locking one threshold before unsealing avoids post-hoc threshold tuning on Phase 3.
+- 2026-12-18: Owner approved Phase 3 preregistration: lock `phase2_plate_aware` at `dev-93%` (`logit >= 0.3446`), enable per-plate clean-star quantile brightness bins for Hamburg if shifted `> 1` mag from Bamberg, and run Confirmation A (12 sealed Bamberg fields), Confirmation B (450 near-ecliptic Bamberg plates), and Confirmation C (Hamburg `110/111` zero-shot) together as a single-use closeout. Reason: `dev-93%` keeps >90% recall across all three stations and faint two-plate objects while preserving `-36%` flaw reduction vs `second`, and testing Hamburg sets an honest cross-telescope boundary without risking the Bamberg claim.
