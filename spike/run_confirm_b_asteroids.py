@@ -35,7 +35,11 @@ from train_phase2 import make_3ch_batch
 
 OBSERVER = {203: "074", 204: "474", 205: "839"}
 SKYBOT = "https://ssp.imcce.fr/webservices/skybot/api/conesearch.php"
-GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
+GAIA_MIRRORS = (
+    ("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source", False),
+    ("https://dc.g-vo.org/tap/sync", "gaia.dr3lite", True),
+    ("https://datalab.noirlab.edu/tap/sync", "gaia_dr3.gaia_source", False),
+)
 SHIFTS = [(60, 0), (-60, 0), (0, 60), (0, -60), (90, 90), (-90, 90), (90, -90), (-90, -90)]
 MATCH_ARCSEC = 10.0
 ALONE_ARCSEC = 20.0
@@ -207,10 +211,38 @@ def query_gaia_near(places):
     out = []
     for i in range(0, len(places), 25):
         chunk = places[i:i + 25]
-        near = " OR ".join(f"1=CONTAINS(POINT(ra,dec),CIRCLE({a:.6f},{b:.6f},0.05))" for a, b in chunk)
-        sql = f"SELECT ra, dec FROM gaiadr3.gaia_source WHERE ({near}) AND phot_g_mean_mag<15.5"
-        body = fetch_url(GAIA_URL, urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": sql}).encode()).decode()
-        for line in body.splitlines()[1:]:
+        body_text = None
+        for attempt in range(6):
+            url, tbl, use_icrs = GAIA_MIRRORS[attempt % len(GAIA_MIRRORS)]
+            if use_icrs:
+                near = " OR ".join(f"1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{a:.6f},{b:.6f},0.05))" for a, b in chunk)
+            else:
+                boxes = []
+                for a, b in chunk:
+                    da = 0.06 / max(cos(radians(b)), 0.1)
+                    if a - da < 0:
+                        ra_cond = f"(ra >= {360 + a - da:.6f} OR ra <= {a + da:.6f})"
+                    elif a + da > 360:
+                        ra_cond = f"(ra >= {a - da:.6f} OR ra <= {a + da - 360:.6f})"
+                    else:
+                        ra_cond = f"ra BETWEEN {a - da:.6f} AND {a + da:.6f}"
+                    boxes.append(f"(dec BETWEEN {b - 0.06:.6f} AND {b + 0.06:.6f} AND {ra_cond})")
+                near = " OR ".join(boxes)
+            sql = f"SELECT ra, dec FROM {tbl} WHERE ({near}) AND phot_g_mean_mag<15.5"
+            data = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": sql}).encode()
+            try:
+                req = urllib.request.Request(url, data, {"User-Agent": "research-client"})
+                with urllib.request.urlopen(req, timeout=120) as rep:
+                    cand = rep.read().decode("utf-8", "replace")
+                if cand.startswith("ra,") or cand.startswith('"ra",'):
+                    body_text = cand
+                    break
+            except OSError:
+                pass
+            time.sleep(3 * (attempt + 1))
+        if body_text is None:
+            raise RuntimeError("All Gaia TAP mirrors failed for cone query")
+        for line in body_text.splitlines()[1:]:
             if "," in line:
                 a, b = line.split(",")[:2]
                 out.append((float(a), float(b)))

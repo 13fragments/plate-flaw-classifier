@@ -52,7 +52,11 @@ from test_round_two import load_models
 from train import predict
 
 OUT_ROOT = DATA / "phase1"
-GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
+GAIA_MIRRORS = (
+    ("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source"),
+    ("https://dc.g-vo.org/tap/sync", "gaia.dr3lite"),
+    ("https://datalab.noirlab.edu/tap/sync", "gaia_dr3.gaia_source"),
+)
 HEALPIX = HEALPix(nside=16, order="nested")
 COLUMNS = ["source_id", "x_source", "y_source", "elongation", "isoarea", "flux_max", "flux_radius",
            "mag_auto", "background", "a_source", "b_source", "sextractor_flags", "dist_edge",
@@ -127,25 +131,32 @@ def fetch_gaia_field(center_h, center_dec):
             if p.exists():
                 return np.load(p)["rows"]
         size = 2 ** 35 * 4 ** (12 - 4)
-        q = f"SELECT ra, dec, phot_g_mean_mag FROM gaiadr3.gaia_source WHERE source_id BETWEEN {num * size} AND {(num + 1) * size - 1} AND phot_g_mean_mag<15.5"
-        body = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": 3000000, "QUERY": q}).encode()
+        raw = None
         for attempt in range(6):
+            url, tbl = GAIA_MIRRORS[attempt % len(GAIA_MIRRORS)]
+            q = f"SELECT ra, dec, phot_g_mean_mag FROM {tbl} WHERE source_id BETWEEN {num * size} AND {(num + 1) * size - 1} AND phot_g_mean_mag<15.5"
+            body = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": 3000000, "QUERY": q}).encode()
             try:
-                with urllib.request.urlopen(GAIA_URL, body, timeout=240) as rep:
-                    raw = rep.read()
-                break
+                req = urllib.request.Request(url, body, {"User-Agent": "research-client"})
+                with urllib.request.urlopen(req, timeout=180) as rep:
+                    cand = rep.read()
+                cand = gzip.decompress(cand) if cand[:2] == b"\x1f\x8b" else cand
+                text = cand.decode("utf-8", "replace")
+                if text.startswith("ra,") or text.startswith('"ra",'):
+                    raw = text
+                    break
             except (OSError, http.client.HTTPException):
-                time.sleep(8 * (attempt + 1))
-        else:
+                pass
+            time.sleep(3 * (attempt + 1))
+        if raw is None:
             raise RuntimeError(f"gaia tile {num}")
-        raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
-        rows = np.array(list(csv.reader(io.StringIO(raw.decode())))[1:], float)
+        rows = np.array(list(csv.reader(io.StringIO(raw)))[1:], float)
         if len(rows) % 1000 == 0 and len(rows) > 0:
             raise RuntimeError(f"gaia tile {num} truncated at {len(rows)}")
         np.savez_compressed(new_tiles / f"{num}.npz", rows=rows)
         return rows
 
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(2) as pool:
         rows = np.concatenate(list(pool.map(get_tile, nums)))
     return {"ra": rows[:, 0], "dec": rows[:, 1], "g": rows[:, 2]}
 
