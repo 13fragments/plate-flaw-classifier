@@ -310,7 +310,33 @@ def match_plate_skybot(pinfo, cache_dir):
     return rec
 
 
-def score_matched_plate(rec, cache_dir, models_first, models_second, m_p1, m_p2, gbdt_psf):
+def fetch_scan_urls_batched(with_hits, cache_dir):
+    """Fetch all needed scan_id -> filename_scan URLs in one batched TAP query and cache them."""
+    ufile = cache_dir / "scan_urls.json"
+    urls = json.loads(ufile.read_text()) if ufile.exists() else {}
+    needed = []
+    for rec in with_hits:
+        plate = rec["plate"]
+        if (cache_dir / f"{plate}_scored.json").exists():
+            continue
+        det_path = cache_dir / f"{plate}_det.npz"
+        if not det_path.exists():
+            continue
+        sid = str(int(np.load(det_path, allow_pickle=False)["scan"]))
+        if sid not in urls:
+            needed.append(sid)
+    needed = sorted(set(needed))
+    if needed:
+        for i in range(0, len(needed), 150):
+            chunk = needed[i:i + 150]
+            rows = tap_query_ok(f"SELECT scan_id, filename_scan FROM applause_dr4.scan WHERE scan_id IN ({','.join(chunk)})")
+            for sid, fname in rows:
+                urls[str(int(sid))] = fname
+        ufile.write_text(json.dumps(urls, indent=1))
+    return urls
+
+
+def score_matched_plate(rec, cache_dir, scan_urls, models_first, models_second, m_p1, m_p2, gbdt_psf):
     """Stage 2: stream full FITS scan in RAM once to compute exact 6x6x5 PSF grid, z9, and all model scores."""
     sfile = cache_dir / f"{rec['plate']}_scored.json"
     if sfile.exists():
@@ -322,8 +348,8 @@ def score_matched_plate(rec, cache_dir, models_first, models_second, m_p1, m_p2,
 
     plate = rec["plate"]
     d = dict(np.load(cache_dir / f"{plate}_det.npz", allow_pickle=False))
-    scan_id = int(d["scan"])
-    address = tap_query_ok(f"SELECT filename_scan FROM applause_dr4.scan WHERE scan_id={scan_id}")[0][0]
+    scan_id = str(int(d["scan"]))
+    address = scan_urls[scan_id]
     image = read_scan(address)
     h_img, w_img = image.shape
 
@@ -459,7 +485,8 @@ if __name__ == "__main__":
         print(f"  matched {len(meta_records):3d}/{len(plates)} plates | asteroids={n_found} (static_like={n_stat}) failed={n_fail}", flush=True)
 
     with_hits = [r for r in meta_records if r["matched"]]
-    print(f"\nStage 2: streaming full FITS scans for {len(with_hits)} plates with matched asteroids...", flush=True)
+    print(f"\nStage 2: batch-fetching scan URLs & streaming full FITS scans for {len(with_hits)} plates...", flush=True)
+    scan_urls = fetch_scan_urls_batched(with_hits, cache_dir)
     models_first = load_legacy_models("first")
     models_second = load_legacy_models("second")
     m_p1 = load_phase1_models("full")
@@ -470,7 +497,7 @@ if __name__ == "__main__":
     scan_failed = 0
     for idx, rec in enumerate(with_hits, 1):
         try:
-            res = score_matched_plate(rec, cache_dir, models_first, models_second, m_p1, m_p2, gbdt_psf)
+            res = score_matched_plate(rec, cache_dir, scan_urls, models_first, models_second, m_p1, m_p2, gbdt_psf)
             all_rows.extend(res["rows"])
         except Exception as err:
             scan_failed += 1
