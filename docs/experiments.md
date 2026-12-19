@@ -494,6 +494,46 @@ Written on 2026-12-18, before downloading, labeling, or scoring any plate in Con
 
 Cost cap: no cash, existing Hetzner CPU server, at most `1.0 GB` of new compact storage on `/mnt/data`.
 
+### Phase 3 result (Confirmation A complete; B and C paused on upstream APPLAUSE outage)
+
+#### 1. Confirmation A — unseen Bamberg Southern Sky Patrol fields (`sealed_confirm_a_bamberg`)
+
+Run on 2026-12-18 on the Hetzner server (`spike/run_confirm_a_bamberg.py`). Cost: no cash. Of the `12` sealed fields, `11` fields (`100` plates, `76,068` `iso20` flaws, `34,492` `iso60` flaws, `19,591` sampled isolated `OPEN` detections) passed astrometric screening. Field `f_16_m26` (`203`-only) had `0` reference plates pass the `>= 65%` astrometric check and was excluded automatically with zero manual intervention.
+
+**Reading: Confirmation A passes all 7/7 preregistered checks with wide margins.** On sealed fields, `phase2_plate_aware` at the locked `0.3446` (`dev-93%`) cutoff beat `frozen_second` and `phase1_full` on `11/11` fields, cutting `iso20` flaws by `40.93%` vs `frozen_second` while retaining `+2.27` percentage points more real stars.
+
+| Classifier (locked dev cutoff) | `iso20` stars kept | `iso20` flaws (`76,068`) | `iso60` stars kept | `iso60` flaws (`34,492`) |
+|---|---|---|---|---|
+| APPLAUSE at `0.9` | `74.25%` | `25,065` (`32.95%`) | `80.44%` | `19,309` (`55.98%`) |
+| APPLAUSE matched-90% (exact on Confirmation A) | `90.00%` | `39,158` (`51.48%`) | `90.00%` | `23,535` (`68.23%`) |
+| `gbdt_local_psf` (dev-90%) | `90.06%` | `10,184` (`13.39%`) | `90.89%` | `6,433` (`18.65%`) |
+| `frozen_second` (dev-90%) | `91.05%` | `9,171` (`12.06%`) | `91.95%` | `6,612` (`19.17%`) |
+| `phase1_full` (dev-90%) | `90.86%` | `7,532` (`9.90%`) | `91.39%` | `5,736` (`16.63%`) |
+| `phase2_plate_aware` (`0.3446` locked) | `93.31%` | `5,417` (`7.12%`) | `94.47%` | `4,418` (`12.81%`) |
+| `phase2_plate_aware` (matched exact 90%) | `90.00%` | `4,188` (`5.51%`) | `90.00%` | `3,312` (`9.60%`) |
+
+*(Note: APPLAUSE's `dev_expanded` `iso20` 90% cutoff was `0.0`, so `>= 0.0` passed 100% of rows; the table reports APPLAUSE's exact matched-90% flaw pass rate of `51.48%` on Confirmation A for an honest comparison.)*
+
+- **Paired field-clustered 95% CIs (`iso20`, locked `0.3446`):**
+  - vs `frozen_second` (dev-90%): flaw ratio `0.5907` (`-40.93%`, CI `[0.5376, 0.6628]`, upper CI `< 0.80`); star keep `+2.27` percentage points (CI `[+1.51, +3.23]`, lower one-sided 95% bound `+1.62` pp).
+  - vs `phase1_full` (dev-90%): flaw ratio `0.7192` (`-28.08%`, CI `[0.6629, 0.7767]`); star keep `+2.46` pp.
+  - vs `gbdt_local_psf` (dev-90%): flaw ratio `0.5319` (`-46.81%`, CI `[0.4568, 0.6122]`); star keep `+3.25` pp.
+  - vs APPLAUSE `0.9`: flaw ratio `0.2161` (`-78.39%`, CI `[0.1807, 0.2484]`); star keep `+19.06` pp.
+  - At exact matched 90% star recall on Confirmation A: `phase2_plate_aware` cut `iso20` flaws by `51.61%` vs `frozen_second` (CI `[0.4392, 0.5452]`), `41.42%` vs `phase1_full`, and `89.30%` vs APPLAUSE (`iso60`: `-44.56%` vs `frozen_second`, `-85.93%` vs APPLAUSE). Even at exact 95% recall (`iso20`), `phase2_plate_aware` passed `8.36%` flaws vs `11.38%` for `frozen_second` at 90% recall.
+- **Stations, brightness, density, seed spread, and speed (locked `0.3446`, `iso20`):**
+  - South Africa (`203`, `39,081` flaws): `6.29%` vs `8.57%` `frozen_second` (`-26.6%`), star keep `93.5%` vs `90.5%`.
+  - New Zealand (`204`, `26,777` flaws): `7.55%` vs `14.25%` (`-47.0%`), star keep `94.8%` vs `92.7%`.
+  - Argentina (`205`, `10,210` flaws): `9.15%` vs `19.64%` (`-53.4%`), star keep `88.8%` vs `89.0%`.
+  - Faintest `>= 11.5` bin (`12,313` flaws): star keep jumped to `85.98%` vs `80.01%` for `frozen_second` (`+5.97` pp) while flaws dropped from `15.82%` to `12.11%`. Brightest `< 8.5` flaws dropped 5x (`11.81% -> 2.39%`).
+  - Dense fields (`4` fields, `18,725` flaws): `4.42%` vs `8.34%` (`-47.0%`, star keep `91.0%`). Sparse fields (`7` fields, `57,343` flaws): `8.00%` vs `13.27%` (`-39.7%`, star keep `94.1%`).
+  - Single-seed `iso20` spread: `2.81%` (`[0.0601, 0.0598, 0.0615]`, ensemble `0.0551`). Unloaded 1-core end-to-end throughput (Conv2d+BatchNorm2d fused): `1,995` cutouts per second (`2.053 s` for `4,096` cutouts).
+
+#### 2. Confirmation B and Confirmation C status
+
+- **Confirmation B (`spike/inputs/confirm_b_plates.json`, 450 plates):** Stage 1 completed `450/450` plates cleanly (`473` matched isolated asteroids across `242` plates, `40` `static_like` `< 1.5` px, `0` failures; all `242` full-plate detection tables cached). Stage 2 scored `6/242` plates before APPLAUSE DR4's upstream PostgreSQL server began returning `FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute`. Patched `run_confirm_b_asteroids.py` to batch all remaining scan URLs into 2 queries and throttled `run_confirm_c_hamburg.py` to 1 TAP thread with batched scan URLs. Both are paused awaiting APPLAUSE TAP recovery.
+
+Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `spike/run_confirm_c_hamburg.py`, `spike/inputs/confirm_b_plates.json`, and `spike/results/phase3_confirm_a_bamberg.json`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -514,3 +554,4 @@ Cost cap: no cash, existing Hetzner CPU server, at most `1.0 GB` of new compact 
 - 2026-12-17: Phase 1 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase1_full` cut surviving flaws by `13.92%` (`iso20`, CI `[0.812, 0.904]`) and `9.49%` (`iso60`, CI `[0.846, 0.960]`) vs `frozen_second` (Argentina `-21.1%`), improved two-plate faint retention (`91.0%` vs `90.0%`), fixed normalization parity, and ran at `1,865` cutouts/s/core, just below the preregistered `15%` single-cutout bar. Reason: single-cutout data is saturating on well-covered stations (`203`: `-4.1%`); per stop rule, run no single-cutout micro-tuning and advance to Phase 2 (plate-aware local optical context).
 - 2026-12-17: Phase 2 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase2_plate_aware` (`82,707` total parameters) cut surviving flaws by `40.85%` vs `phase1_full` and `49.08%` vs `frozen_second` at `iso20` (`-39.22%` and `-44.99%` at `iso60`), beating both baselines on `12/12` fields with `0.30%` seed spread and `1,366` cutouts/s/core using exact Conv2d+BatchNorm2d fusion (`max_diff = 1.2e-6`). Holding Phase 3 sealed confirmation (`sealed_confirm_a_bamberg`, Confirmation B, Confirmation C) until the owner confirms the locked operating point (`dev-90%` vs `dev-92%`/`dev-93%` for faint/Argentina recall headroom). Reason: Phase 2 clears the flaw-reduction and speed gates cleanly; locking one threshold before unsealing avoids post-hoc threshold tuning on Phase 3.
 - 2026-12-18: Owner approved Phase 3 preregistration: lock `phase2_plate_aware` at `dev-93%` (`logit >= 0.3446`), enable per-plate clean-star quantile brightness bins for Hamburg if shifted `> 1` mag from Bamberg, and run Confirmation A (12 sealed Bamberg fields), Confirmation B (450 near-ecliptic Bamberg plates), and Confirmation C (Hamburg `110/111` zero-shot) together as a single-use closeout. Reason: `dev-93%` keeps >90% recall across all three stations and faint two-plate objects while preserving `-36%` flaw reduction vs `second`, and testing Hamburg sets an honest cross-telescope boundary without risking the Bamberg claim.
+- 2026-12-18: Confirmation A (`sealed_confirm_a_bamberg`, `11/12` astrometrically usable fields, `100` plates, `76,068` `iso20` flaws) passed all `7/7` preregistered checks: `-40.93%` flaws vs `frozen_second` (`CI [0.538, 0.663]`) with `+2.27` pp higher star recall (`93.31%` vs `91.05%`), `-51.61%` at matched exact 90% recall, `11/11` fields improved, and `1,995` cutouts/s/core. Confirmation B Stage 1 finished `450/450` plates (`473` asteroids, `40` `< 1.5` px), then Stage 2 and Confirmation C paused on an upstream APPLAUSE DR4 PostgreSQL `remaining connection slots` outage; checking once daily at 09:00Z to resume automatically. Reason: record Confirmation A immediately and avoid hammering a wedged public database over the weekend.

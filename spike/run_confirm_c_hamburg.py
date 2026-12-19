@@ -10,7 +10,6 @@ import random
 import shutil
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from math import asin, cos, degrees, radians, sin
 from pathlib import Path
 
@@ -183,8 +182,8 @@ def build_hamburg_split(field_specs):
         bflat = plane(bstar, center)
         bplace = np.floor(bflat / CELL).astype(int) + 50
 
-        with ThreadPoolExecutor(3) as th:
-            ref_dets = list(th.map(lambda p: (p["plate"], fetch_plate_det(p["plate"], False)), ref_cands))
+        # Single-threaded polite TAP fetches to avoid saturating APPLAUSE Postgres connections
+        ref_dets = [(p["plate"], fetch_plate_det(p["plate"], False)) for p in ref_cands]
         ref_trees, ref_boxes = {}, {}
         for rp, rd in ref_dets:
             if rd is None:
@@ -212,8 +211,7 @@ def build_hamburg_split(field_specs):
             print(f"  [warn] skipping {name}: only {len(ref_trees)} screened refs (<10)", flush=True)
             continue
 
-        with ThreadPoolExecutor(2) as th:
-            img_dets = list(th.map(lambda p: (p, fetch_plate_det(p["plate"], True)), img_cands))
+        img_dets = [(p, fetch_plate_det(p["plate"], True)) for p in img_cands]
         chosen_imgs = []
         for pinfo, d in img_dets:
             if d is None:
@@ -226,6 +224,13 @@ def build_hamburg_split(field_specs):
             if len(chosen_imgs) >= MAX_IMG_PLATES:
                 break
 
+        # Batch scan_id -> filename_scan lookup in one TAP query per field
+        scan_ids = sorted({str(int(d["scan"])) for _, d in chosen_imgs})
+        scan_urls = {}
+        if scan_ids:
+            for sid, fname in tap_query_ok(f"SELECT scan_id, filename_scan FROM applause_dr4.scan WHERE scan_id IN ({','.join(scan_ids)})"):
+                scan_urls[str(int(sid))] = fname
+
         rows = defaultdict(list)
         plate_ids, stations, plate_wh, psf_grids, stats = [], [], [], [], []
         for pinfo, d in chosen_imgs:
@@ -234,7 +239,7 @@ def build_hamburg_split(field_specs):
                 d, ref_trees, ref_boxes, sky_tree, bstar, bflat, bplace, center
             )
             try:
-                address = tap_query_ok(f"SELECT filename_scan FROM applause_dr4.scan WHERE scan_id={int(d['scan'])}")[0][0]
+                address = scan_urls[str(int(d["scan"]))]
                 image = read_scan(address)
             except Exception as err:
                 print(f"    scan failed {pid}: {repr(err)[:120]}", flush=True)
