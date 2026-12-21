@@ -5,6 +5,7 @@ from archives 110 and 111, applies Decision 2A (per-plate clean-star quantile br
 only if clean median mag_auto shifts > 1.0 mag from Bamberg's 10.0 center), and evaluates
 zero-shot transfer of phase2_plate_aware vs APPLAUSE, local-PSF GBDT, frozen second, and phase1_full.
 """
+import gc
 import json
 import random
 import shutil
@@ -274,6 +275,7 @@ def build_hamburg_split(field_specs):
             pos_in_all = np.searchsorted(idx_all, take)
             assert np.array_equal(idx_all[pos_in_all], take)
             del image
+            gc.collect()
 
             pidx = len(plate_ids)
             plate_ids.append(pid)

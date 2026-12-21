@@ -9,6 +9,7 @@ Every plate with >=1 matched asteroid streams the full FITS scan in RAM to compu
   - exact 9 plate-relative local-PSF z-scores
   - exact legacy 20k-chunk normalize() frozen_second scores (zero batch drift)
 """
+import gc
 import json
 import random
 import shutil
@@ -380,6 +381,7 @@ def score_matched_plate(rec, cache_dir, scan_urls, models_first, models_second, 
     pos_in_all = np.searchsorted(idx_all, take)
     assert np.array_equal(idx_all[pos_in_all], take)
     del image
+    gc.collect()
 
     # Score Phase 1, Phase 2 (fused), and local-PSF GBDT
     cuts_i8 = normalize_patch_i8(cuts)
@@ -492,6 +494,7 @@ if __name__ == "__main__":
     m_p1 = load_phase1_models("full")
     m_p2 = load_phase2_models(fuse=True)
     _, gbdt_psf = train_tabular_baselines(["legacy_train", "round1_train_add"])
+    gc.collect()
 
     all_rows = []
     scan_failed = 0
