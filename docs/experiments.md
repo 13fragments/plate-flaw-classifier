@@ -494,7 +494,7 @@ Written on 2026-12-18, before downloading, labeling, or scoring any plate in Con
 
 Cost cap: no cash, existing Hetzner CPU server, at most `1.0 GB` of new compact storage on `/mnt/data`.
 
-### Phase 3 result (Confirmation A complete; B and C paused on upstream APPLAUSE outage)
+### Phase 3 result (complete: Confirmation A, B, and C)
 
 #### 1. Confirmation A — unseen Bamberg Southern Sky Patrol fields (`sealed_confirm_a_bamberg`)
 
@@ -528,11 +528,52 @@ Run on 2026-12-18 on the Hetzner server (`spike/run_confirm_a_bamberg.py`). Cost
   - Dense fields (`4` fields, `18,725` flaws): `4.42%` vs `8.34%` (`-47.0%`, star keep `91.0%`). Sparse fields (`7` fields, `57,343` flaws): `8.00%` vs `13.27%` (`-39.7%`, star keep `94.1%`).
   - Single-seed `iso20` spread: `2.81%` (`[0.0601, 0.0598, 0.0615]`, ensemble `0.0551`). Unloaded 1-core end-to-end throughput (Conv2d+BatchNorm2d fused): `1,995` cutouts per second (`2.053 s` for `4,096` cutouts).
 
-#### 2. Confirmation B and Confirmation C status
+#### 2. Confirmation B — real one-time physical objects on Bamberg near-ecliptic plates
 
-- **Confirmation B (`spike/inputs/confirm_b_plates.json`, 450 plates):** Stage 1 completed `450/450` plates cleanly (`473` matched isolated asteroids across `242` plates, `40` `static_like` `< 1.5` px, `0` failures; all `242` full-plate detection tables cached). Stage 2 scored `6/242` plates before APPLAUSE DR4's upstream PostgreSQL server began returning `FATAL: remaining connection slots are reserved for roles with the SUPERUSER attribute`. Patched `run_confirm_b_asteroids.py` to batch all remaining scan URLs into 2 queries and throttled `run_confirm_c_hamburg.py` to 1 TAP thread with batched scan URLs. Both are paused awaiting APPLAUSE TAP recovery.
+Run on 2026-12-18 to 2026-12-21 on the Hetzner server (`spike/run_confirm_b_asteroids.py`, paused over the weekend during an upstream APPLAUSE DR4 PostgreSQL outage and resumed on 2026-12-21 after AIP restored TAP). Cost: no cash. All `450` fresh unused ecliptic plates (`203`: `232`, `204`: `197`, `205`: `21`) completed Stage 1 matching with zero failures, yielding `473` matched isolated asteroids across `242` plates (`0` scan failures in Stage 2; shifted-position chance match rate `2/10,762 = 0.019%`).
 
-Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `spike/run_confirm_c_hamburg.py`, `spike/inputs/confirm_b_plates.json`, and `spike/results/phase3_confirm_a_bamberg.json`.
+**Reading: preregistered lower-95% CI check formally fails on small sample size (`n = 40` under `1.5` px), while the trail-length curve cleanly establishes the exact physical scope of Specialist #1.** Because Bamberg patrol exposures last one hour (`3,600 s`), typical main-belt asteroids trail `3` to `11` pixels; only stationary-point asteroids fall under `1.5` pixels (`n = 40` across `23` plates). On that `< 1.5` px static-like slice, `phase2_plate_aware (0.3446)` kept `37/40` (`92.5%`) vs `38/40` (`95.0%`) for `frozen_second` and APPLAUSE `0.9` — a 1-object (`-2.5` pp) difference whose plate-clustered 95% CI (`[-12.1, +5.3]` pp; lower one-sided 95% bound `-10.26` pp) is too wide to clear `-3` pp on `n = 40`. Across all sub-5-pixel asteroids (`n = 171`), `phase2_plate_aware` kept `158/171` (`92.4%`) vs `162/171` (`94.7%`) for `frozen_second` and `151/171` (`88.3%`) for APPLAUSE `0.9`. Past `5` pixels, `phase2_plate_aware` rejects streaked trails sharply (`77.6%` at `5`–`8` px, `60.3%` at `>= 8` px) because long streaks mismatch the local circular stellar PSF.
+
+| Expected trail (`3,600 s`) | `n` | `phase2` (`0.3446`) | `phase1` (`0.351`) | `second` (`0.308`) | APPLAUSE `0.9` | `gbdt_local_psf` |
+|---|---|---|---|---|---|---|
+| `< 1.5` px (static-like, primary) | `40` | `92.5%` (`37`) | `87.5%` (`35`) | `95.0%` (`38`) | `95.0%` (`38`) | `90.0%` (`36`) |
+| `1.5` to `3.0` px | `51` | `90.2%` (`46`) | `92.2%` (`47`) | `94.1%` (`48`) | `78.4%` (`40`) | `86.3%` (`44`) |
+| `3.0` to `5.0` px | `80` | `93.8%` (`75`) | `95.0%` (`76`) | `95.0%` (`76`) | `91.2%` (`73`) | `87.5%` (`70`) |
+| `5.0` to `8.0` px (trailed) | `156` | `77.6%` (`121`) | `89.7%` (`140`) | `91.7%` (`143`) | `85.9%` (`134`) | `63.5%` (`99`) |
+| `>= 8.0` px (long streak) | `146` | `60.3%` (`88`) | `88.4%` (`129`) | `90.4%` (`132`) | `69.9%` (`102`) | `47.3%` (`69`) |
+| **Pooled `< 5.0` px** | `171` | **`92.4%` (`158`)** | `92.4%` (`158`) | `94.7%` (`162`) | `88.3%` (`151`) | `87.7%` (`150`) |
+| **All matched (`>= 1.5` px trailed)** | `433` | `76.2%` (`330`) | `90.5%` (`392`) | `92.1%` (`399`) | `80.6%` (`349`) | `65.1%` (`282`) |
+
+- **Station breakdown on `< 1.5` px:** South Africa (`203`, `n = 29`): `29/29` (`100%`) for both `phase2` and `second`. New Zealand (`204`, `n = 11`): `8/11` (`72.7%`) for `phase2` vs `9/11` (`81.8%`) for `second` (`phase2` saved faint `Oenone` V=14.1 that `second` lost, and rejected `Hesperia` and `Nephele`). Argentina (`205`, `n = 0`): no `< 1.5` px asteroids fell on the 21 Argentina ecliptic plates.
+
+#### 3. Confirmation C — Hamburg `110/111` zero-shot cross-telescope transfer (secondary claim)
+
+Run on 2026-12-21 on the Hetzner server (`spike/run_confirm_c_hamburg.py`). Cost: no cash. Of `8` frozen mutually disjoint (`>= 8.5°`) Hamburg fields in `spike/inputs/confirm_c_hamburg_fields.json`, `7` fields (`55` plates across archives `110` and `111`, `45,967` `iso20` flaws, `12,296` `iso60` flaws) passed astrometric screening (`hb_08_r210_dp54` had `0` screened references and was excluded). Hamburg clean-star median `mag_auto` ranged from `10.77` to `12.96`, so Decision 2A's adaptive quantile brightness bins triggered on `51/55` plates. Median star center signal was `-50.0` (matching Bamberg transmission polarity, though higher contrast than Bamberg's `-35`).
+
+**Reading: preregistered verdict is `FAIL_BAMBERG_ONLY`.** Zero-shot CNN transfer from Bamberg (10 cm Tessar patrol cameras) to Hamburg `110/111` (Schmidt/astrograph plates) fails cleanly across all Bamberg-trained CNNs.
+
+| Classifier | `iso20` keep at Bamberg cutoff | `iso20` fpr at Bamberg cutoff | `iso20` fpr at exact 90% Hamburg recall | `iso60` fpr at exact 90% Hamburg recall |
+|---|---|---|---|---|
+| APPLAUSE (`0.9` / exact 90%) | `70.48%` | `34.35%` (`15,789`) | `69.02%` | `74.82%` |
+| `gbdt_local_psf` (zero pixels) | `49.05%` | `6.01%` (`2,764`) | `38.46%` | `43.58%` |
+| `frozen_second` (Bamberg CNN) | `20.33%` | `3.94%` (`1,813`) | `88.75%` | `81.50%` |
+| `phase1_full` (Bamberg CNN) | `21.62%` | `4.11%` (`1,887`) | `86.50%` | `75.17%` |
+| `phase2_plate_aware` (`0.3446` / exact 90%) | `38.74%` | `3.23%` (`1,485`) | `70.10%` | `52.29%` |
+
+- **What Hamburg shows:** At Bamberg's cutoff, `phase2_plate_aware` kept nearly twice as many Hamburg stars as `frozen_second` (`38.7%` vs `20.3%`) and cut matched-90% flaws by `21.0%` (`iso20`, CI `[0.670, 0.851]`) and `35.8%` (`iso60`, CI `[0.519, 0.713]`) relative to `frozen_second` (`-30.1%` vs APPLAUSE on `iso60`), but still failed to beat APPLAUSE on `iso20` (`70.10%` vs `69.02%`). By contrast, pixel-free `gbdt_local_psf` transferred far better (`38.46%` vs `69.02%` at `iso20`), confirming that scanner grain and contrast differences, not local PSF geometry, drive the CNN domain shift.
+
+#### 4. Program closeout and stop-rule verdict
+
+Per the Phase 3 stop rule, model development stops here (no retraining and no post-hoc cutoff tuning on confirmation sets).
+
+- **Verified claim supported by sealed Phase 3 evidence:** `phase2_plate_aware` (`82,707` total parameters, `1,995` cutouts/s on one unloaded CPU core with exact Conv2d+BatchNorm2d fusion, `logit >= 0.3446`) is validated strictly for **point-source transients on the Bamberg Southern Sky Patrol (`18,566` solved plates, 1963–1976)**. On `11` sealed unseen Bamberg fields (`100` plates, `76,068` flaws), it cuts surviving `iso20` flaws by **`40.9%`** vs `frozen_second` (`-51.6%` at matched 90% star recall) and **`78.4%` to `86.2%`** vs APPLAUSE (`0.9` / matched-90%), while keeping **`93.3%`** of stars (`+2.3` pp above `frozen_second`).
+- **Verified boundaries (must be stated honestly in any public release):**
+  1. **Point-source specialist only:** retains `92.5%` (`37/40`) of `< 1.5` px stationary asteroids (`92.4%`, `158/171`, up to `5` px) — just 1 object behind `second` on `< 1.5` px, though the `n = 40` sample was too small to pass the formal `-3` pp lower-95% CI gate — and drops to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px) on streaked trails. Trailed moving objects require a separate specialist.
+  2. **Bamberg-only zero-shot scope:** does not transfer zero-shot to Hamburg `110/111` plates (`38.7%` star recall at Bamberg's cutoff; `70.1%` vs `69.0%` APPLAUSE at matched 90% `iso20`).
+  3. **Plate-aware input contract:** requires the plate's clean detections and `6x6x5` local star-stamp grid alongside each cutout.
+  4. **Pre-release check still pending:** ~`100`-cutout blind visual spot-check on Confirmation A errors and packaging weights under CC BY-NC with Gaia DR3 attribution.
+
+Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `spike/run_confirm_c_hamburg.py`, `spike/inputs/confirm_b_plates.json`, `spike/inputs/confirm_c_hamburg_fields.json`, `spike/results/phase3_confirm_a_bamberg.json`, `spike/results/phase3_confirm_b_asteroids.json`, and `spike/results/phase3_confirm_c_hamburg.json`.
 
 ## Sources
 
@@ -555,3 +596,4 @@ Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `sp
 - 2026-12-17: Phase 2 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase2_plate_aware` (`82,707` total parameters) cut surviving flaws by `40.85%` vs `phase1_full` and `49.08%` vs `frozen_second` at `iso20` (`-39.22%` and `-44.99%` at `iso60`), beating both baselines on `12/12` fields with `0.30%` seed spread and `1,366` cutouts/s/core using exact Conv2d+BatchNorm2d fusion (`max_diff = 1.2e-6`). Holding Phase 3 sealed confirmation (`sealed_confirm_a_bamberg`, Confirmation B, Confirmation C) until the owner confirms the locked operating point (`dev-90%` vs `dev-92%`/`dev-93%` for faint/Argentina recall headroom). Reason: Phase 2 clears the flaw-reduction and speed gates cleanly; locking one threshold before unsealing avoids post-hoc threshold tuning on Phase 3.
 - 2026-12-18: Owner approved Phase 3 preregistration: lock `phase2_plate_aware` at `dev-93%` (`logit >= 0.3446`), enable per-plate clean-star quantile brightness bins for Hamburg if shifted `> 1` mag from Bamberg, and run Confirmation A (12 sealed Bamberg fields), Confirmation B (450 near-ecliptic Bamberg plates), and Confirmation C (Hamburg `110/111` zero-shot) together as a single-use closeout. Reason: `dev-93%` keeps >90% recall across all three stations and faint two-plate objects while preserving `-36%` flaw reduction vs `second`, and testing Hamburg sets an honest cross-telescope boundary without risking the Bamberg claim.
 - 2026-12-18: Confirmation A (`sealed_confirm_a_bamberg`, `11/12` astrometrically usable fields, `100` plates, `76,068` `iso20` flaws) passed all `7/7` preregistered checks: `-40.93%` flaws vs `frozen_second` (`CI [0.538, 0.663]`) with `+2.27` pp higher star recall (`93.31%` vs `91.05%`), `-51.61%` at matched exact 90% recall, `11/11` fields improved, and `1,995` cutouts/s/core. Confirmation B Stage 1 finished `450/450` plates (`473` asteroids, `40` `< 1.5` px), then Stage 2 and Confirmation C paused on an upstream APPLAUSE DR4 PostgreSQL `remaining connection slots` outage; checking once daily at 09:00Z to resume automatically. Reason: record Confirmation A immediately and avoid hammering a wedged public database over the weekend.
+- 2026-12-21: Phase 3 complete and model development stopped per stop rule. Confirmation B (`242/242` plates, `473` asteroids, `0.019%` chance rate) kept `37/40` (`92.5%`) of `< 1.5` px static-like asteroids vs `38/40` (`95.0%`) for `frozen_second` (`-2.5` pp; formal lower-95% CI `-10.26` pp missed `-3` pp due to `n = 40` sample width), kept `158/171` (`92.4%`) up to `5` px vs `151/171` (`88.3%`) for APPLAUSE `0.9`, and dropped sharply on `>= 5` px streaked trails (`77.6%` / `60.3%`), confirming Specialist #1's point-source boundary. Confirmation C (`7/8` Hamburg `110/111` fields, `55` plates, `45,967` flaws) returned `FAIL_BAMBERG_ONLY` (`38.7%` star keep at Bamberg cutoff; `70.1%` vs `69.0%` APPLAUSE at matched 90% `iso20`, while pixel-free `gbdt_local_psf` hit `38.5%`). Reason: `phase2_plate_aware` (`0.3446`, `82.7k` params, `1,995` cutouts/s/core) is validated strictly as a Bamberg Southern Sky Patrol point-source transient classifier; stop training and proceed only to pre-release visual spot-check and packaging if desired.

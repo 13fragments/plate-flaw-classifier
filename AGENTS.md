@@ -5,7 +5,7 @@ Read `docs/experiments.md` before you change the model or run a test.
 ## Rules
 
 - Write the plan and the decision rule in `docs/experiments.md` before each test. Add the result there after it.
-- Use a test field one time. These fields are used and retired: `test_cen`, `test_pole`, `test_dense`, and `test_sparse`. The 240 asteroid plates in `spike/inputs/asteroids_round_three.json` are also used. In `spike/inputs/round0_partitions.json`, `sealed_confirm_a_bamberg` (plus Confirmation B near-ecliptic plates and Confirmation C Hamburg 110/111 plates) is sealed for single-use Phase 3 confirmation.
+- Use a test field one time. These fields are used and retired: `test_cen`, `test_pole`, `test_dense`, `test_sparse`, the 240 asteroid plates in `spike/inputs/asteroids_round_three.json`, `sealed_confirm_a_bamberg` (Phase 3 Confirmation A), the 450 near-ecliptic plates in `spike/inputs/confirm_b_plates.json` (Phase 3 Confirmation B), and the Hamburg `110/111` fields in `spike/inputs/confirm_c_hamburg_fields.json` (Phase 3 Confirmation C).
 - Choose settings and limits on `development` (and `dev_expanded` in `spike/inputs/round0_partitions.json`) only.
 - Add a dated line to the decision log for each decision.
 - Keep plate data in `spike/data/`, which Git ignores. Put large data on the data disk of the server.
