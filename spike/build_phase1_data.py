@@ -151,8 +151,8 @@ def fetch_gaia_field(center_h, center_dec):
         if raw is None:
             raise RuntimeError(f"gaia tile {num}")
         rows = np.array(list(csv.reader(io.StringIO(raw)))[1:], float)
-        if len(rows) % 1000 == 0 and len(rows) > 0:
-            raise RuntimeError(f"gaia tile {num} truncated at {len(rows)}")
+        if len(rows) >= 2999000:
+            raise RuntimeError(f"gaia tile {num} hit MAXREC cap at {len(rows)}")
         np.savez_compressed(new_tiles / f"{num}.npz", rows=rows)
         return rows
 

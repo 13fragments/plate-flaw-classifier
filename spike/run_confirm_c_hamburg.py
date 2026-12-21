@@ -21,17 +21,15 @@ from scipy.spatial import cKDTree
 from build_phase1_data import (
     fetch_gaia_field,
     fetch_plate_det,
-    label_plate_clean,
     score_frozen_full_plate,
-    screen_plate_cells,
     select_compact_rows,
     tap_query_ok,
 )
 from cut_patches import EDGE, HALF, read_scan
-from data_set import FLAW
+from data_set import FLAW, STAR
 from eval_phase1 import RESULTS_DIR, load_eval_fields, load_phase1_models, train_tabular_baselines
 from eval_phase2 import attach_all_scores, load_phase2_models
-from label_detections import OPEN, plane, vectors
+from label_detections import MATCH, NEAR, OPEN, chord, plane, vectors
 from preprocessing import (
     build_plate_psf_grid,
     choose_plate_mag_edges,
@@ -40,7 +38,6 @@ from preprocessing import (
     plate_grid_coords,
 )
 from run_confirm_a_bamberg import eval_split_fixed_and_matched, load_dev_thresholds
-from screen_plates import CELL
 from test_round_two import load_models as load_legacy_models
 from train_phase1 import OUT_ROOT
 from train_phase2 import load_phase2_fields
@@ -51,6 +48,57 @@ MIN_FIELD_SEP_DEG = 8.5
 CLUSTER_RAD_DEG = 3.0
 MAX_IMG_PLATES = 8
 MAX_REF_PLATES = 20
+HB_CELL = 0.75  # Proportional to Hamburg 8-deg FOV (vs 1.5 deg on 14-deg Bamberg)
+
+
+def screen_hamburg_cells(d, bstar, bflat, bplace, center):
+    """Strict 80%-match astrometric grid scaled for Hamburg 8-deg (incl. circular Schmidt) plates."""
+    here = vectors(d["ra"], d["dec"])
+    box = np.percentile(plane(here, center), (5.0, 95.0), axis=0)
+    in_box = np.all((bflat > box[0]) & (bflat < box[1]), axis=1)
+    if not in_box.any():
+        return np.zeros((100, 100), bool), 0.0
+    found = cKDTree(here).query(bstar[in_box], distance_upper_bound=chord(MATCH))[0] < chord(MATCH)
+    cnt, hit = np.zeros((100, 100)), np.zeros((100, 100))
+    np.add.at(cnt, tuple(bplace[in_box].T), 1)
+    np.add.at(hit, tuple(bplace[in_box][found].T), 1)
+    good = (cnt >= 10) & (hit >= 0.80 * cnt)
+    valid = cnt >= 10
+    frac = float(good[valid].mean()) if valid.any() else 0.0
+    return good, frac
+
+
+def label_hamburg_plate(d, ref_trees, ref_boxes, sky_tree, bstar, bflat, bplace, center):
+    here = vectors(d["ra"], d["dec"])
+    flat = plane(here, center)
+    cover, match, near = (np.zeros(len(here), int) for _ in range(3))
+    for q, rtree in ref_trees.items():
+        box = ref_boxes[q]
+        inside = np.all((flat > box[0]) & (flat < box[1]), axis=1)
+        dist = rtree.query(here, distance_upper_bound=chord(NEAR))[0]
+        cover += inside
+        match += inside & (dist < chord(MATCH))
+        near += inside & (dist < chord(NEAR))
+
+    star_d = sky_tree.query(here, distance_upper_bound=chord(NEAR))[0]
+    label = np.full(len(here), OPEN, dtype="int8")
+    usable = (cover >= 10) & (d["dist_edge"] >= EDGE) & np.isfinite(d["mag_auto"])
+    label[usable & (star_d < chord(MATCH)) & (match >= 0.3 * cover)] = STAR
+    label[usable & (star_d >= chord(NEAR)) & (near == 0)] = FLAW
+
+    good_grid, good_frac = screen_hamburg_cells(d, bstar, bflat, bplace, center)
+    cell_xy = np.clip(np.floor(flat / HB_CELL).astype(int) + 50, 0, 99)
+    in_good = good_grid[tuple(cell_xy.T)]
+    label = np.where(in_good, label, OPEN).astype("int8")
+
+    every = cKDTree(here)
+    iso20 = (np.array([len(x) for x in every.query_ball_point(here, chord(20.0))]) == 1) & (
+        np.array([len(x) for x in sky_tree.query_ball_point(here, chord(20.0))]) <= 1
+    )
+    iso60 = (np.array([len(x) for x in every.query_ball_point(here, chord(60.0))]) == 1) & (
+        np.array([len(x) for x in sky_tree.query_ball_point(here, chord(60.0))]) <= 1
+    )
+    return label, iso20, iso60, in_good, cover, near, good_frac
 
 
 def ang_sep_deg(ra1, dec1, ra2, dec2):
@@ -181,7 +229,7 @@ def build_hamburg_split(field_specs):
         bright = (gaia["g"] > 8.5) & (gaia["g"] < 10.5)
         bstar = vectors(gaia["ra"][bright], gaia["dec"][bright])
         bflat = plane(bstar, center)
-        bplace = np.floor(bflat / CELL).astype(int) + 50
+        bplace = np.clip(np.floor(bflat / HB_CELL).astype(int) + 50, 0, 99)
 
         # Single-threaded polite TAP fetches to avoid saturating APPLAUSE Postgres connections
         ref_dets = [(p["plate"], fetch_plate_det(p["plate"], False)) for p in ref_cands]
@@ -189,8 +237,8 @@ def build_hamburg_split(field_specs):
         for rp, rd in ref_dets:
             if rd is None:
                 continue
-            _, frac = screen_plate_cells(rd, bstar, bflat, bplace, center)
-            if frac >= 0.80:
+            _, frac = screen_hamburg_cells(rd, bstar, bflat, bplace, center)
+            if frac >= 0.55:
                 rv = vectors(rd["ra"], rd["dec"])
                 ref_trees[rp] = cKDTree(rv)
                 ref_boxes[rp] = np.percentile(plane(rv, center), (0.2, 99.8), axis=0)
@@ -200,8 +248,8 @@ def build_hamburg_split(field_specs):
             for rp, rd in ref_dets:
                 if rd is None or rp in ref_trees:
                     continue
-                _, frac = screen_plate_cells(rd, bstar, bflat, bplace, center)
-                if frac >= 0.65:
+                _, frac = screen_hamburg_cells(rd, bstar, bflat, bplace, center)
+                if frac >= 0.40:
                     rv = vectors(rd["ra"], rd["dec"])
                     ref_trees[rp] = cKDTree(rv)
                     ref_boxes[rp] = np.percentile(plane(rv, center), (0.2, 99.8), axis=0)
@@ -217,8 +265,8 @@ def build_hamburg_split(field_specs):
         for pinfo, d in img_dets:
             if d is None:
                 continue
-            _, gfrac = screen_plate_cells(d, bstar, bflat, bplace, center)
-            if gfrac < 0.30:
+            _, gfrac = screen_hamburg_cells(d, bstar, bflat, bplace, center)
+            if gfrac < 0.25:
                 print(f"    skip bad-sky Hamburg plate {pinfo['plate']} (good_frac={gfrac:.2f})", flush=True)
                 continue
             chosen_imgs.append((pinfo, d))
@@ -236,7 +284,7 @@ def build_hamburg_split(field_specs):
         plate_ids, stations, plate_wh, psf_grids, stats = [], [], [], [], []
         for pinfo, d in chosen_imgs:
             pid, st = pinfo["plate"], int(pinfo["archive"])
-            label, iso20, iso60, in_good, _, _, gfrac = label_plate_clean(
+            label, iso20, iso60, in_good, _, _, gfrac = label_hamburg_plate(
                 d, ref_trees, ref_boxes, sky_tree, bstar, bflat, bplace, center
             )
             try:
