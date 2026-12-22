@@ -228,6 +228,68 @@ The 240 plates gave 203 images of 109 known asteroids, on 110 of the plates. The
 
 Files: `spike/results/limits.json` and `test_asteroids.json`.
 
+## Improvement plan (earlier handoff, stopped before completion)
+
+Written on 2026-12-17, before any variant was trained.
+
+Question: can a small change make the model pass fewer flaws at the same share of kept stars?
+
+What the errors show, on the four used fields with stored scores:
+
+- The second model passes 2,477 of 22,360 flaws at its fixed limit. Five plates hold 749 of them.
+- Wrong star positions explain about 4% of the passed flaws. The flaw labels are therefore not the main cause.
+- Most passed flaws look like a star when a person sees only the cutout.
+- Many lost stars come from plates on which all stars are stretched, or they are near a brighter star.
+
+The model sees one cutout and does not know what a star looks like on that plate. The plan tests this idea first.
+
+Variants, all with the training recipe of the second model:
+
+1. `single`: one cutout, eight training fields. This is the present recipe.
+2. `reference`: a second image channel. It is the median of the 24 nearest detections of similar brightness on the same plate. It uses no star catalog.
+3. `reference_wide`: the same input, with 1.5 times as many filters in each layer.
+4. `reference_catalog`: the mean of the score of `reference` and the score of the simple model on the ten catalog values.
+5. `single_more` and the best of the variants 2 to 4 with more data: the training also uses the four other practice fields. Each practice field is scored by networks that did not see it.
+
+Practice fields: `development`, `test_cen`, `test_pole`, `test_dense`, and `test_sparse`. Their results are known, so they cannot serve as a test again. They can serve for this choice.
+
+Measure: the number of flaws that pass when the model keeps 90% of the stars in each field. Only isolated detections count. Each variant is the mean of two seeds.
+
+Decision rule: a variant helps if all three conditions are true.
+
+- It passes at least 20% fewer flaws than `single` on the five fields together.
+- The 95% interval of that ratio, by plate, is below 1.
+- It passes fewer flaws in at least four of the five fields.
+
+If no variant helps, the second model stays. If a variant helps, the best one is trained on all 13 fields. It then gets one test on new sky fields and on asteroids from unused plates. No improvement is claimed before that test.
+
+Cost limit: no cash. The training runs on the Mac and the data work on the Hetzner server.
+
+### State on 2026-12-17: stopped before the end
+
+The owner stopped this work and gives it to another agent. The plan above is not complete, so these numbers are not a result yet.
+
+Flaws that pass when each field keeps 90% of its stars, of 33,321, as the mean of two seeds:
+
+| Variant | Parameters | Flaws that pass | Ratio to `single` | 95% interval |
+|---|---|---|---|---|
+| `single` | 26,273 | 3,212 | 1.00 | |
+| `reference` | 26,489 | 1,777 | 0.55 | 0.48 to 0.63 |
+| `reference_wide` | 56,313 | 1,691 | 0.53 | 0.45 to 0.60 |
+| `reference_catalog` | | 1,951 | 0.61 | 0.52 to 0.69 |
+| Filter | 370,817 | 15,870 | 4.94 | 4.11 to 5.88 |
+
+The variants with the reference image pass fewer flaws in all five fields, so they meet the decision rule on the practice fields.
+
+Not done:
+
+1. The three `_more` variants. No run finished. Start them with `compare_variants.py single_more reference_more reference_wide_more`.
+2. A check for a shortcut. The reference image can tell the network where on the plate a detection is. Train a network on the reference image alone. It must not separate stars from flaws much better than chance.
+3. The asteroids with their reference images. `cut_asteroid_references.py` stopped after 72 of 203. A second start continues the work. These asteroids are used, so this is a check and not a test.
+4. The final test on new sky fields and on asteroids from unused plates.
+
+Data: `spike/data/practice/` on the Mac has all 13 fields and the finished networks. The server has the same files without `test_pole`, at `/mnt/data/incubator-spikes/plate-flaws/practice`.
+
 ## Improvement program and Round 0 plan
 
 Written on 2026-12-17, before running any new diagnostics or training.
@@ -590,6 +652,8 @@ Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `sp
 - 2026-12-17: The owner reopened the project for an asteroid test. Reason: four detections of one object were too few to measure the loss of real objects.
 - 2026-12-17: Asteroid test done. The model keeps 195 of 203 asteroids, and the filter keeps 175. The rule says continue with a public demonstration.
 - 2026-12-17: The project moved from the incubator to its own private repository in the 13fragments organization. Reason: owner decision.
+- 2026-12-17: The owner wants a better model before a public demonstration. The five used fields become practice fields, and a later test needs new fields.
+- 2026-12-17: The owner stopped the improvement work. Another agent continues it.
 - 2026-12-17: Marked `~/incubator-spikes/plate-flaws` spun out and locked the scope for the improvement program: static point-source transients first, `-3` percentage point lower bound on real-object retention vs `second`, plate-aware demonstrator allowed if Round 2 adds at least 15% reduction, CC BY-NC release with Gaia DR3 attribution, and zero-cost physical audit (simultaneous exposures and deep proper-motion Gaia) instead of upfront paid human review. Reason: owner decisions after reading `uqbar-model` retrospective and brainstorming experiment design.
 - 2026-12-17: Round 0 diagnostics complete; decision rule says proceed to Phase 1. Froze mutually disjoint (`>= 14°`) partitions in `spike/inputs/round0_partitions.json` (`14` train expansion fields, `12` `dev_expanded` fields, `12` sealed Confirmation A fields). Reason: deep proper-motion Gaia DR3 confirmed under ~10% catalog contamination in passed flaws, local-PSF GBDT cut flaw pass rate by 36%–48% and beat `second` on `test_cen`, and archive inventory supports full power.
 - 2026-12-17: Phase 1 complete on `dev_expanded` (`12` fresh fields, `90` plates). `phase1_full` cut surviving flaws by `13.92%` (`iso20`, CI `[0.812, 0.904]`) and `9.49%` (`iso60`, CI `[0.846, 0.960]`) vs `frozen_second` (Argentina `-21.1%`), improved two-plate faint retention (`91.0%` vs `90.0%`), fixed normalization parity, and ran at `1,865` cutouts/s/core, just below the preregistered `15%` single-cutout bar. Reason: single-cutout data is saturating on well-covered stations (`203`: `-4.1%`); per stop rule, run no single-cutout micro-tuning and advance to Phase 2 (plate-aware local optical context).
