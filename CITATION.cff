@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: "plate-flaw-classifier (plate_flaw_bamberg_v1)"
+message: "If you use this model, evaluation results, or inference code, please cite it using the metadata below."
+type: software
+abstract: >-
+  A 338 KB (82,707-parameter) plate-aware convolutional classifier that
+  separates static stars and point-source transients (<5 px trail) from dust,
+  scratches, and emulsion flaws on digitized Bamberg Southern Sky Patrol glass
+  plates (APPLAUSE DR4 archives 203, 204, and 205, 1963-1976). Evaluated on
+  single-use sealed confirmation sets (11 unseen Bamberg fields, 450
+  near-ecliptic asteroid plates, and 7 Hamburg 110/111 zero-shot fields).
+  Model weights and worked sample: CC BY-NC 4.0 (compatible with ESA Gaia DR3
+  CC BY-NC 3.0 IGO); code and scripts: MIT.
+authors:
+  - name: "13fragments"
+    website: "https://github.com/13fragments"
+  - family-names: "Gruber"
+    given-names: "Christian"
+    affiliation: "13fragments"
+    orcid: "https://orcid.org/0009-0004-8520-1529"
+version: "1.0.0"
+date-released: "2026-12-22"
+repository-code: "https://github.com/13fragments/plate-flaw-classifier"
+url: "https://huggingface.co/13fragments/plate-flaw-classifier"
+license: "CC-BY-NC-4.0"
+keywords:
+  - astronomy
+  - astronomical-plates
+  - applause
+  - bamberg-southern-sky-patrol
+  - transient-detection
+  - plate-flaw-classification
+  - onnx
+  - computer-vision

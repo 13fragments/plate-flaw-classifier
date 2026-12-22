@@ -37,6 +37,7 @@ RELEASE_FILES = [
     "plate_flaw_bamberg_v1.onnx",
     "classify_plates.py",
     "config.json",
+    "CITATION.cff",
     "LICENSE",
     "NOTICE",
     "PROVENANCE.md",

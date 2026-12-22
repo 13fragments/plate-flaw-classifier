@@ -76,7 +76,7 @@ Downloadable assets: [pareto_metrics.csv](eval/pareto_metrics.csv) | [pareto_fla
 
 - `plate_flaw_bamberg_v1.onnx`: fused 3-seed ONNX ensemble (`338 KB`, primary inference artifact).
 - `classify_plates.py`: standalone PEP 723 `uv run` CLI (`onnxruntime` + `numpy`).
-- `config.json`, `LICENSE`, `NOTICE`, `PROVENANCE.md`, `SHA256SUMS`: release contract, credits, and checksums.
+- `config.json`, `CITATION.cff`, `LICENSE`, `NOTICE`, `PROVENANCE.md`, `SHA256SUMS`: release contract, citation metadata, credits, and checksums.
 - `examples/bamberg_sample.npz`: `256 KB` worked example (200 real detections from sealed Confirmation A).
 - `models/third/`: PyTorch weights of `plate_flaw_bamberg_v1` (`401 KB`; `models/first/` and `models/second/` keep prior baselines).
 - `eval/`: sealed result summary ([eval/RESULTS.md](eval/RESULTS.md)) and Pareto visuals.
