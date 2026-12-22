@@ -68,7 +68,6 @@ uv run https://huggingface.co/13fragments/plate-flaw-classifier/resolve/main/cla
   - **Trailed moving objects (`>= 5` px streak):** recall drops to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px) because streaks diverge from the plate's circular local star profile.
   - **Zero-shot non-Bamberg telescopes:** failed on Hamburg `110/111` direct-imaging plates (`38.7%` star recall at Bamberg's cutoff; `70.1%` vs `69.0%` APPLAUSE flaws at matched 90% recall).
   - **Standalone isolated cutouts:** requires each plate's local `6x6x5` star-PSF reference grid and 9 dimensionless plate-relative SExtractor z-scores alongside each `32x32` cutout.
-  - **Cen X-4:** this model did not discover the Cen X-4 eruption.
 
 ## Capability matrix
 
