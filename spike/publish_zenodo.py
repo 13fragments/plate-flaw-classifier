@@ -59,7 +59,7 @@ def api_request(
     method: str,
     path: str,
     token: str,
-    body: bytes | dict | None = None,
+    body: bytes | dict | list | None = None,
     content_type: str = "application/json",
 ) -> dict:
     url = path if path.startswith("http") else f"{API_BASE}{path}"
@@ -69,7 +69,7 @@ def api_request(
         "Accept": "application/vnd.inveniordm.v1+json",
     }
     if body is not None:
-        if isinstance(body, dict):
+        if isinstance(body, (dict, list)):
             data = json.dumps(body).encode("utf-8")
         else:
             data = body
