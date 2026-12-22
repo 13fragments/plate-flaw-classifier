@@ -1,0 +1,1016 @@
+{
+ "archives": [
+  {
+   "archive_id": 208,
+   "name": "Bamberg Northern Sky Patrol",
+   "role": "train_candidate",
+   "total_plates": 18865,
+   "solved_plates_any": 12206,
+   "eligible_direct_single_exp_solved": 12169,
+   "reject_reasons_among_solved": {
+    "numexp_gt1": 37
+   },
+   "method_codes_all": {
+    "(blank)": 18865
+   },
+   "prism_values_all": {},
+   "telescopes": {
+    "Astrograph": 18559,
+    "24in Telescope": 306
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 17036
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 12155,
+    "2": 14
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 12155,
+    "2": 14
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "14600x14000",
+     "count": 3450
+    },
+    {
+     "dim": "14600x14500",
+     "count": 3418
+    },
+    {
+     "dim": "8111x10780",
+     "count": 2159
+    },
+    {
+     "dim": "8092x10760",
+     "count": 2154
+    },
+    {
+     "dim": "8113x10750",
+     "count": 2145
+    }
+   ],
+   "scan_file_mb": {
+    "n": 17036,
+    "p10": 166.089,
+    "p50": 167.239,
+    "p90": 403.8,
+    "min": 129.839,
+    "max": 403.805
+   },
+   "pixel_scale_arcsec": {
+    "n": 12169,
+    "p10": 3.632,
+    "p50": 8.629,
+    "p90": 14.987,
+    "min": 0.296,
+    "max": 17.176
+   },
+   "fov1_deg": {
+    "n": 12169,
+    "p10": 9.86,
+    "p50": 33.74,
+    "p90": 35.107,
+    "min": 0.794,
+    "max": 45.179
+   },
+   "fov2_deg": {
+    "n": 12169,
+    "p10": 10.88,
+    "p50": 33.666,
+    "p90": 44.338,
+    "min": 1.052,
+    "max": 50.681
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 12166,
+    "p10": 0.914,
+    "p50": 5.585,
+    "p90": 11.597,
+    "min": 0.276,
+    "max": 21.918
+   },
+   "source_density_deg2": {
+    "n": 12169,
+    "p10": 11.054,
+    "p50": 42.098,
+    "p90": 176.939,
+    "min": 1.33,
+    "max": 35129.75
+   },
+   "exptime_sec": {
+    "n": 12163,
+    "p10": 1620.0,
+    "p50": 3300.0,
+    "p90": 3600.0,
+    "min": 90.0,
+    "max": 14400.0
+   },
+   "year_mid": {
+    "n": 12163,
+    "p10": 1931.632,
+    "p50": 1952.554,
+    "p90": 1962.084,
+    "min": 1912.382,
+    "max": 1968.581
+   },
+   "phot_faint_limit_mag": {
+    "n": 12102,
+    "p10": 10.988,
+    "p50": 12.893,
+    "p90": 14.243,
+    "min": -8.034,
+    "max": 39.438
+   },
+   "phot_plate_mag_lim": {
+    "n": 12102,
+    "p10": 11.347,
+    "p50": 11.869,
+    "p90": 12.49,
+    "min": 8.566,
+    "max": 15.62
+   },
+   "phot_color_term": {
+    "n": 12102,
+    "p10": 1.04,
+    "p50": 1.765,
+    "p90": 2.032,
+    "min": -2.992,
+    "max": 4.596
+   }
+  },
+  {
+   "archive_id": 101,
+   "name": "Hamburg Lippert-Astrograph",
+   "role": "train_candidate",
+   "total_plates": 8750,
+   "solved_plates_any": 6215,
+   "eligible_direct_single_exp_solved": 5048,
+   "reject_reasons_among_solved": {
+    "method_2": 1144,
+    "prism": 21,
+    "numexp_gt1": 2
+   },
+   "method_codes_all": {
+    "1": 5316,
+    "4": 1807,
+    "2": 1362,
+    "5": 261,
+    "13": 3,
+    "31": 1
+   },
+   "prism_values_all": {
+    "2-deg Obj.-Prisma": 1786,
+    "4-deg Obj.-Prisma": 300,
+    "5.5-deg Obj.-Prisma (KS)": 4,
+    "Obj. Prisma II": 1
+   },
+   "telescopes": {
+    "Lippert-Astrograph": 8750
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 13764
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 168,
+    "2": 4880
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 168,
+    "2": 4880
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "28616x22930",
+     "count": 670
+    },
+    {
+     "dim": "23048x28648",
+     "count": 562
+    },
+    {
+     "dim": "17192x12411",
+     "count": 532
+    },
+    {
+     "dim": "17304x12467",
+     "count": 504
+    },
+    {
+     "dim": "12496x17105",
+     "count": 414
+    }
+   ],
+   "scan_file_mb": {
+    "n": 13764,
+    "p10": 188.385,
+    "p50": 411.483,
+    "p90": 1259.398,
+    "min": 97.965,
+    "max": 2259.366
+   },
+   "pixel_scale_arcsec": {
+    "n": 5048,
+    "p10": 1.432,
+    "p50": 1.442,
+    "p90": 1.449,
+    "min": 0.623,
+    "max": 1.466
+   },
+   "fov1_deg": {
+    "n": 5048,
+    "p10": 4.576,
+    "p50": 9.045,
+    "p90": 9.283,
+    "min": 1.505,
+    "max": 11.776
+   },
+   "fov2_deg": {
+    "n": 5048,
+    "p10": 3.458,
+    "p50": 9.058,
+    "p90": 11.458,
+    "min": 1.478,
+    "max": 11.613
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 5046,
+    "p10": 0.262,
+    "p50": 0.444,
+    "p90": 0.683,
+    "min": 0.006,
+    "max": 1.513
+   },
+   "source_density_deg2": {
+    "n": 5048,
+    "p10": 229.747,
+    "p50": 749.988,
+    "p90": 2529.396,
+    "min": 24.147,
+    "max": 18845.191
+   },
+   "exptime_sec": {
+    "n": 5048,
+    "p10": 300.0,
+    "p50": 1800.0,
+    "p90": 7200.0,
+    "min": 0.0,
+    "max": 93600.0
+   },
+   "year_mid": {
+    "n": 5045,
+    "p10": 1922.402,
+    "p50": 1937.11,
+    "p90": 1955.55,
+    "min": 1912.045,
+    "max": 1972.549
+   },
+   "phot_faint_limit_mag": {
+    "n": 5036,
+    "p10": 13.286,
+    "p50": 15.435,
+    "p90": 16.861,
+    "min": 5.035,
+    "max": 19.704
+   },
+   "phot_plate_mag_lim": {
+    "n": 5036,
+    "p10": 11.57,
+    "p50": 12.031,
+    "p90": 12.608,
+    "min": 5.084,
+    "max": 17.915
+   },
+   "phot_color_term": {
+    "n": 5036,
+    "p10": 1.45,
+    "p50": 1.599,
+    "p90": 1.865,
+    "min": -2.045,
+    "max": 3.186
+   }
+  },
+  {
+   "archive_id": 103,
+   "name": "Hamburg 1m-Spiegelteleskop",
+   "role": "train_candidate",
+   "total_plates": 7643,
+   "solved_plates_any": 5380,
+   "eligible_direct_single_exp_solved": 5065,
+   "reject_reasons_among_solved": {
+    "method_2": 312,
+    "numexp_gt1": 3
+   },
+   "method_codes_all": {
+    "1": 5145,
+    "5": 1090,
+    "4": 933,
+    "2": 386,
+    "13": 89
+   },
+   "prism_values_all": {
+    "kleine Dispersion 1 Prisma (SK) f = 23 cm": 1237,
+    "3 Prismen (SM) f = 72 cm": 281,
+    "2 Prismen (SZ) f = 23 cm": 180,
+    "2 Quarzprismen (QK) f = 23 cm": 91,
+    "Steinheil Spektrograph, 1 Prisma (SW) f = 12 cm": 65,
+    "mittlere Dispersion 1 Prisma (SE) f = 72 cm": 54
+   },
+   "telescopes": {
+    "1m-Spiegelteleskop": 7643
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 7538
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 5040,
+    "2": 25
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 5040,
+    "2": 25
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "16944x12271",
+     "count": 539
+    },
+    {
+     "dim": "11296x8461",
+     "count": 388
+    },
+    {
+     "dim": "16968x12246",
+     "count": 261
+    },
+    {
+     "dim": "11280x8482",
+     "count": 239
+    },
+    {
+     "dim": "16944x12246",
+     "count": 153
+    }
+   ],
+   "scan_file_mb": {
+    "n": 7538,
+    "p10": 97.388,
+    "p50": 182.508,
+    "p90": 396.59,
+    "min": 30.542,
+    "max": 403.325
+   },
+   "pixel_scale_arcsec": {
+    "n": 5065,
+    "p10": 0.741,
+    "p50": 0.743,
+    "p90": 0.746,
+    "min": 0.708,
+    "max": 0.766
+   },
+   "fov1_deg": {
+    "n": 5065,
+    "p10": 2.314,
+    "p50": 3.488,
+    "p90": 3.514,
+    "min": 1.706,
+    "max": 3.682
+   },
+   "fov2_deg": {
+    "n": 5065,
+    "p10": 1.724,
+    "p50": 2.513,
+    "p90": 2.534,
+    "min": 1.148,
+    "max": 2.608
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 5060,
+    "p10": 0.122,
+    "p50": 0.347,
+    "p90": 0.545,
+    "min": 0.0,
+    "max": 1.484
+   },
+   "source_density_deg2": {
+    "n": 5065,
+    "p10": 787.527,
+    "p50": 1783.216,
+    "p90": 5271.685,
+    "min": 92.886,
+    "max": 15306.012
+   },
+   "exptime_sec": {
+    "n": 5065,
+    "p10": 600.0,
+    "p50": 900.0,
+    "p90": 1800.0,
+    "min": 0.0,
+    "max": 12420.0
+   },
+   "year_mid": {
+    "n": 5058,
+    "p10": 1915.353,
+    "p50": 1922.734,
+    "p90": 1937.666,
+    "min": 1911.947,
+    "max": 1949.742
+   },
+   "phot_faint_limit_mag": {
+    "n": 5034,
+    "p10": 12.34,
+    "p50": 16.85,
+    "p90": 18.979,
+    "min": 4.332,
+    "max": 22.294
+   },
+   "phot_plate_mag_lim": {
+    "n": 5034,
+    "p10": 7.363,
+    "p50": 11.465,
+    "p90": 12.261,
+    "min": 5.283,
+    "max": 19.298
+   },
+   "phot_color_term": {
+    "n": 5034,
+    "p10": 1.262,
+    "p50": 1.858,
+    "p90": 2.187,
+    "min": -2.98,
+    "max": 4.343
+   }
+  },
+  {
+   "archive_id": 106,
+   "name": "Hamburg AG-Teleskop",
+   "role": "dev_transfer",
+   "total_plates": 3529,
+   "solved_plates_any": 3451,
+   "eligible_direct_single_exp_solved": 2076,
+   "reject_reasons_among_solved": {
+    "method_2": 1363,
+    "method_25": 6,
+    "method_24": 5,
+    "numexp_gt1": 1
+   },
+   "method_codes_all": {
+    "1": 2095,
+    "2": 1408,
+    "13": 12,
+    "25": 9,
+    "24": 5
+   },
+   "prism_values_all": {},
+   "telescopes": {
+    "AG-Astrograph": 3529
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 7019
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 35,
+    "2": 2041
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 35,
+    "2": 2041
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "22776x22779",
+     "count": 2101
+    },
+    {
+     "dim": "22736x22742",
+     "count": 1195
+    },
+    {
+     "dim": "22832x22835",
+     "count": 784
+    },
+    {
+     "dim": "22800x22800",
+     "count": 556
+    },
+    {
+     "dim": "22864x22870",
+     "count": 550
+    }
+   ],
+   "scan_file_mb": {
+    "n": 7019,
+    "p10": 986.232,
+    "p50": 989.574,
+    "p90": 997.372,
+    "min": 107.542,
+    "max": 1016.101
+   },
+   "pixel_scale_arcsec": {
+    "n": 2076,
+    "p10": 1.059,
+    "p50": 1.059,
+    "p90": 1.059,
+    "min": 1.055,
+    "max": 1.061
+   },
+   "fov1_deg": {
+    "n": 2076,
+    "p10": 6.689,
+    "p50": 6.701,
+    "p90": 6.714,
+    "min": 3.334,
+    "max": 6.778
+   },
+   "fov2_deg": {
+    "n": 2076,
+    "p10": 6.687,
+    "p50": 6.698,
+    "p90": 6.711,
+    "min": 2.484,
+    "max": 6.776
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 2076,
+    "p10": 0.172,
+    "p50": 0.202,
+    "p90": 0.238,
+    "min": 0.009,
+    "max": 0.439
+   },
+   "source_density_deg2": {
+    "n": 2076,
+    "p10": 85.407,
+    "p50": 188.452,
+    "p90": 546.143,
+    "min": 36.43,
+    "max": 7288.208
+   },
+   "exptime_sec": {
+    "n": 2076,
+    "p10": 360.0,
+    "p50": 900.0,
+    "p90": 1800.0,
+    "min": 80.0,
+    "max": 6000.0
+   },
+   "year_mid": {
+    "n": 2076,
+    "p10": 1956.787,
+    "p50": 1958.158,
+    "p90": 1962.342,
+    "min": 1927.202,
+    "max": 1973.469
+   },
+   "phot_faint_limit_mag": {
+    "n": 2075,
+    "p10": 12.087,
+    "p50": 12.775,
+    "p90": 13.574,
+    "min": 9.9,
+    "max": 15.355
+   },
+   "phot_plate_mag_lim": {
+    "n": 2075,
+    "p10": 11.952,
+    "p50": 12.257,
+    "p90": 12.734,
+    "min": 10.11,
+    "max": 14.152
+   },
+   "phot_color_term": {
+    "n": 2075,
+    "p10": 1.712,
+    "p50": 1.818,
+    "p90": 1.963,
+    "min": 0.7,
+    "max": 2.139
+   }
+  },
+  {
+   "archive_id": 102,
+   "name": "Hamburg Grosser Schmidt",
+   "role": "dev_transfer",
+   "total_plates": 5323,
+   "solved_plates_any": 2718,
+   "eligible_direct_single_exp_solved": 2425,
+   "reject_reasons_among_solved": {
+    "method_2": 276,
+    "method_24": 11,
+    "numexp_gt1": 3,
+    "prism": 3
+   },
+   "method_codes_all": {
+    "1": 2563,
+    "4": 1186,
+    "5": 919,
+    "2": 466,
+    "13": 126,
+    "31": 48,
+    "24": 12,
+    "25": 3
+   },
+   "prism_values_all": {
+    "4-deg Obj.-Prisma": 2069,
+    "2-deg Obj.-Prisma": 25
+   },
+   "telescopes": {
+    "Grosser Schmidt-Spiegel": 5323
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 7463
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 122,
+    "2": 2303
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 122,
+    "2": 2303
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "22592x22595",
+     "count": 1522
+    },
+    {
+     "dim": "22704x22705",
+     "count": 972
+    },
+    {
+     "dim": "22664x22668",
+     "count": 619
+    },
+    {
+     "dim": "22816x22817",
+     "count": 363
+    },
+    {
+     "dim": "22632x22632",
+     "count": 325
+    }
+   ],
+   "scan_file_mb": {
+    "n": 7463,
+    "p10": 968.961,
+    "p50": 976.325,
+    "p90": 986.232,
+    "min": 99.723,
+    "max": 1017.927
+   },
+   "pixel_scale_arcsec": {
+    "n": 2425,
+    "p10": 0.911,
+    "p50": 0.911,
+    "p90": 0.911,
+    "min": 0.908,
+    "max": 0.924
+   },
+   "fov1_deg": {
+    "n": 2425,
+    "p10": 5.706,
+    "p50": 5.726,
+    "p90": 5.767,
+    "min": 1.562,
+    "max": 5.842
+   },
+   "fov2_deg": {
+    "n": 2425,
+    "p10": 5.697,
+    "p50": 5.717,
+    "p90": 5.762,
+    "min": 2.062,
+    "max": 5.912
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 2424,
+    "p10": 0.156,
+    "p50": 0.188,
+    "p90": 0.254,
+    "min": 0.081,
+    "max": 0.781
+   },
+   "source_density_deg2": {
+    "n": 2425,
+    "p10": 615.258,
+    "p50": 2835.311,
+    "p90": 10162.562,
+    "min": 3.096,
+    "max": 22221.367
+   },
+   "exptime_sec": {
+    "n": 2425,
+    "p10": 180.0,
+    "p50": 480.0,
+    "p90": 1800.0,
+    "min": 0.0,
+    "max": 19200.0
+   },
+   "year_mid": {
+    "n": 2423,
+    "p10": 1957.31,
+    "p50": 1965.726,
+    "p90": 1973.751,
+    "min": 1954.89,
+    "max": 1975.425
+   },
+   "phot_faint_limit_mag": {
+    "n": 2412,
+    "p10": 15.498,
+    "p50": 17.678,
+    "p90": 18.918,
+    "min": 9.694,
+    "max": 20.745
+   },
+   "phot_plate_mag_lim": {
+    "n": 2412,
+    "p10": 11.706,
+    "p50": 12.155,
+    "p90": 12.561,
+    "min": 6.922,
+    "max": 13.833
+   },
+   "phot_color_term": {
+    "n": 2412,
+    "p10": 0.717,
+    "p50": 1.757,
+    "p90": 2.415,
+    "min": -0.057,
+    "max": 3.365
+   }
+  },
+  {
+   "archive_id": 301,
+   "name": "Tartu Old Observatory",
+   "role": "sealed_confirm_metadata_only",
+   "total_plates": 2275,
+   "solved_plates_any": 2227,
+   "eligible_direct_single_exp_solved": 1733,
+   "reject_reasons_among_solved": {
+    "numexp_gt1": 494
+   },
+   "method_codes_all": {
+    "(blank)": 2275
+   },
+   "prism_values_all": {},
+   "telescopes": {
+    "Petzval": 1214,
+    "(blank)": 655,
+    "P": 369,
+    "Zeiss": 25,
+    "Zeiss + Apo-Tessar": 9
+   },
+   "scanners": {
+    "Epson Expression 10000XL": 2275
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 1733
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 1733
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "7040x5280",
+     "count": 384
+    },
+    {
+     "dim": "7284x5322",
+     "count": 130
+    },
+    {
+     "dim": "7036x5139",
+     "count": 121
+    },
+    {
+     "dim": "7284x5332",
+     "count": 53
+    },
+    {
+     "dim": "7284x5303",
+     "count": 52
+    }
+   ],
+   "scan_file_mb": {
+    "n": 2275,
+    "p10": 69.181,
+    "p50": 73.954,
+    "p90": 75.023,
+    "min": 39.545,
+    "max": 76.122
+   },
+   "pixel_scale_arcsec": {
+    "n": 1733,
+    "p10": 4.1,
+    "p50": 4.127,
+    "p90": 8.139,
+    "min": 3.607,
+    "max": 10.88
+   },
+   "fov1_deg": {
+    "n": 1733,
+    "p10": 7.868,
+    "p50": 8.336,
+    "p90": 16.438,
+    "min": 5.829,
+    "max": 21.946
+   },
+   "fov2_deg": {
+    "n": 1733,
+    "p10": 5.684,
+    "p50": 6.102,
+    "p90": 12.15,
+    "min": 4.285,
+    "max": 16.419
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 1731,
+    "p10": 0.643,
+    "p50": 0.932,
+    "p90": 2.644,
+    "min": 0.001,
+    "max": 12.184
+   },
+   "source_density_deg2": {
+    "n": 1733,
+    "p10": 34.545,
+    "p50": 179.461,
+    "p90": 488.222,
+    "min": 5.947,
+    "max": 955.536
+   },
+   "exptime_sec": {
+    "n": 1709,
+    "p10": 600.0,
+    "p50": 1860.0,
+    "p90": 3600.0,
+    "min": 120.0,
+    "max": 7200.0
+   },
+   "year_mid": {
+    "n": 1709,
+    "p10": 1950.84,
+    "p50": 1955.804,
+    "p90": 1974.054,
+    "min": 1947.878,
+    "max": 1988.883
+   },
+   "phot_faint_limit_mag": {
+    "n": 1730,
+    "p10": 11.539,
+    "p50": 13.978,
+    "p90": 15.789,
+    "min": 3.593,
+    "max": 19.121
+   },
+   "phot_plate_mag_lim": {
+    "n": 1730,
+    "p10": 12.124,
+    "p50": 12.685,
+    "p90": 13.438,
+    "min": 9.442,
+    "max": 16.077
+   },
+   "phot_color_term": {
+    "n": 1730,
+    "p10": 1.404,
+    "p50": 1.923,
+    "p90": 2.186,
+    "min": -2.666,
+    "max": 3.309
+   }
+  },
+  {
+   "archive_id": 401,
+   "name": "Tautenburg 2m Schmidt",
+   "role": "sealed_confirm_metadata_only",
+   "total_plates": 4101,
+   "solved_plates_any": 4037,
+   "eligible_direct_single_exp_solved": 4036,
+   "reject_reasons_among_solved": {
+    "numexp_gt1": 1
+   },
+   "method_codes_all": {
+    "(blank)": 4101
+   },
+   "prism_values_all": {},
+   "telescopes": {
+    "Alfred-Jensch-Teleskop": 4101
+   },
+   "scanners": {
+    "Tautenburger Plattenscanner TPS": 20505
+   },
+   "distinct_solved_scans_per_plate": {
+    "1": 26,
+    "2": 35,
+    "3": 91,
+    "4": 601,
+    "5": 3283
+   },
+   "distinct_solved_procs_per_plate": {
+    "1": 26,
+    "2": 35,
+    "3": 91,
+    "4": 601,
+    "5": 3282,
+    "7": 1
+   },
+   "scan_naxis_top5": [
+    {
+     "dim": "5400x23814",
+     "count": 20505
+    }
+   ],
+   "scan_file_mb": {
+    "n": 20505,
+    "p10": 245.292,
+    "p50": 245.292,
+    "p90": 245.292,
+    "min": 245.289,
+    "max": 245.305
+   },
+   "pixel_scale_arcsec": {
+    "n": 4036,
+    "p10": 0.514,
+    "p50": 0.514,
+    "p90": 0.514,
+    "min": 0.504,
+    "max": 0.525
+   },
+   "fov1_deg": {
+    "n": 4036,
+    "p10": 0.77,
+    "p50": 0.771,
+    "p90": 0.771,
+    "min": 0.75,
+    "max": 0.798
+   },
+   "fov2_deg": {
+    "n": 4036,
+    "p10": 3.404,
+    "p50": 3.405,
+    "p90": 3.405,
+    "min": 3.272,
+    "max": 3.53
+   },
+   "scamp_sigma_mean_arcsec": {
+    "n": 4018,
+    "p10": 0.043,
+    "p50": 0.058,
+    "p90": 0.087,
+    "min": 0.0,
+    "max": 0.483
+   },
+   "source_density_deg2": {
+    "n": 4036,
+    "p10": 447.199,
+    "p50": 1449.929,
+    "p90": 5491.723,
+    "min": 22.499,
+    "max": 332215.53
+   },
+   "exptime_sec": {
+    "n": 4031,
+    "p10": 480.0,
+    "p50": 1500.0,
+    "p90": 3600.0,
+    "min": 20.0,
+    "max": 12000.0
+   },
+   "year_mid": {
+    "n": 4031,
+    "p10": 1963.615,
+    "p50": 1973.182,
+    "p90": 1991.525,
+    "min": 1960.877,
+    "max": 1998.085
+   },
+   "phot_faint_limit_mag": {
+    "n": 3301,
+    "p10": 15.232,
+    "p50": 18.352,
+    "p90": 19.681,
+    "min": -5125.578,
+    "max": 21.74
+   },
+   "phot_plate_mag_lim": {
+    "n": 3301,
+    "p10": 11.376,
+    "p50": 12.869,
+    "p90": 13.594,
+    "min": 8.144,
+    "max": 16.962
+   },
+   "phot_color_term": {
+    "n": 3301,
+    "p10": 0.626,
+    "p50": 1.785,
+    "p90": 2.797,
+    "min": -1.222,
+    "max": 3.799
+   }
+  }
+ ],
+ "elapsed_seconds": 110.6
+}

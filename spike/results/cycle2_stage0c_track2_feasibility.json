@@ -1,0 +1,124 @@
+{
+ "head_decomposition": {
+  "bias_mean": 0.026,
+  "slices": {
+   "star_elong_1.0-1.3": {
+    "n": 92248,
+    "pass_03446_pct": 97.26,
+    "med_total": 4.36,
+    "med_cnn": 4.213,
+    "med_mlp": 0.205,
+    "med_z_b_source": 0.514
+   },
+   "star_elong_1.3-1.5": {
+    "n": 24799,
+    "pass_03446_pct": 95.31,
+    "med_total": 3.516,
+    "med_cnn": 3.308,
+    "med_mlp": 0.274,
+    "med_z_b_source": 0.067
+   },
+   "star_elong_1.5-2.5": {
+    "n": 26064,
+    "pass_03446_pct": 92.86,
+    "med_total": 3.018,
+    "med_cnn": 2.723,
+    "med_mlp": 0.305,
+    "med_z_b_source": -0.429
+   },
+   "star_elong_>=2.5": {
+    "n": 1751,
+    "pass_03446_pct": 87.38,
+    "med_total": 2.793,
+    "med_cnn": 2.777,
+    "med_mlp": -0.022,
+    "med_z_b_source": -1.009
+   },
+   "flaw_elong_1.0-1.3": {
+    "n": 16142,
+    "pass_03446_pct": 13.34,
+    "med_total": -4.072,
+    "med_cnn": -2.29,
+    "med_mlp": -1.439,
+    "med_z_b_source": 0.361
+   },
+   "flaw_elong_1.3-1.5": {
+    "n": 11140,
+    "pass_03446_pct": 12.9,
+    "med_total": -4.141,
+    "med_cnn": -2.874,
+    "med_mlp": -0.822,
+    "med_z_b_source": 0.008
+   },
+   "flaw_elong_1.5-2.5": {
+    "n": 28099,
+    "pass_03446_pct": 7.01,
+    "med_total": -5.525,
+    "med_cnn": -4.443,
+    "med_mlp": -0.648,
+    "med_z_b_source": -0.542
+   },
+   "flaw_elong_>=2.5": {
+    "n": 20978,
+    "pass_03446_pct": 0.45,
+    "med_total": -12.445,
+    "med_cnn": -10.863,
+    "med_mlp": -1.273,
+    "med_z_b_source": -1.226
+   }
+  }
+ },
+ "ecliptic_inventory": {
+  "bands": {
+   "0-5deg": {
+    "excl_train_and_ast": 371,
+    "by_station": {
+     "203": 357,
+     "204": 9,
+     "205": 5
+    },
+    "excl_train_ast_and_retired10deg": 155,
+    "by_station_strict": {
+     "203": 155
+    }
+   },
+   "5-10deg": {
+    "excl_train_and_ast": 668,
+    "by_station": {
+     "203": 475,
+     "204": 165,
+     "205": 28
+    },
+    "excl_train_ast_and_retired10deg": 491,
+    "by_station_strict": {
+     "203": 344,
+     "204": 130,
+     "205": 17
+    }
+   },
+   "10-15deg": {
+    "excl_train_and_ast": 624,
+    "by_station": {
+     "203": 413,
+     "204": 188,
+     "205": 23
+    },
+    "excl_train_ast_and_retired10deg": 401,
+    "by_station_strict": {
+     "203": 259,
+     "204": 125,
+     "205": 17
+    }
+   }
+  },
+  "pilot_5_10_n_plates": 30,
+  "pilot_5_10_skybot_ge5px": 55,
+  "pilot_5_10_isolated_matched_ge5px": 18,
+  "pilot_5_10_isolated_matched_lt5px": 9,
+  "pilot_5_10_isolated_ge5px_per_plate": 0.6,
+  "strict_total_plates_0_10deg": 646,
+  "projected_total_isolated_ge5px_trails_0_10deg": 398.6,
+  "meets_448_plates_and_301_trails_gate": true
+ },
+ "elapsed_seconds": 2304.4
+}

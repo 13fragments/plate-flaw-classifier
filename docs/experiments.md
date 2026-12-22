@@ -674,6 +674,47 @@ Written on 2026-12-22, after publishing `plate_flaw_bamberg_v1` (`v1.0.0`, Zenod
 
 Cost cap: no cash, Hetzner 4-core CPU server, `<= 2 GB` retained disk on `/mnt/data` (keeping `>= 6 GB` free), one serial APPLAUSE TAP request in flight.
 
+### Cycle 2 Round 0 result (Stages 0A, 0B, and 0C)
+
+Run on 2026-12-22 on `ubuntu-8gb-hel1-1` (`spike/audit_cycle2_stage0a.py`, `spike/audit_cycle2_stage0b.py`, `spike/audit_cycle2_stage0c.py`). Cost: no cash. Retained data on `/mnt/data`: `1.6 GB` (`24 GB` free).
+
+**Reading: BOTH Track 1 (after fixing a backwards `plate -> Gaia` cell-screening direction) and Track 2 CLEAR their preregistered Round 0 gates, while uncovering four concrete upstream/physical findings that directly shape Phase 1.**
+
+#### 1. Stage 0A — APPLAUSE DR4 cross-archive metadata audit (`spike/results/cycle2_stage0a_metadata.json`)
+
+| Archive | Role | Eligible direct solved | Scale (`"/px`) | FOV (`deg`) | `faint_lim` (p50 / p90) | Solved scans/plate | Scan MB (p50) |
+|---|---|---:|---:|---|---:|---|---:|
+| `208` Bamberg North | train | `12,169` | `8.63` | `33.7×33.7` | `12.9 / 14.2` | `1`: 12,155 | `167` |
+| `101` Hamburg Lippert | train | `5,048` | `1.44` | `9.0×9.1` | `15.4 / 16.9` | `2`: 4,880 | `411` |
+| `103` Hamburg 1m-Spiegel | train | `5,065` | `0.74` | `3.5×2.5` | `16.9 / 19.0` | `1`: 5,040 | `183` |
+| `106` Hamburg AG | dev | `2,076` | `1.06` | `6.7×6.7` | `12.8 / 13.6` | `2`: 2,041 | `990` |
+| `102` Hamburg Gr. Schmidt | dev | `2,425` | `0.91` | `5.7×5.7` | `17.7 / 18.9` | `2`: 2,303 | `976` |
+| `301` Tartu | sealed | `1,733` | `4.13` | `8.3×6.1` | `14.0 / 15.8` | `1`: 1,733 | `74` |
+| `401` Tautenburg 2m | sealed | `4,036` | `0.51` | `0.77×3.4`/strip | `18.4 / 19.7` | `5`: 3,283 | `245`/strip |
+
+- **Critical data-integrity traps caught:** (a) `101`, `106`, and `102` scan almost every physical glass plate twice (0°/90°), and `401` scans plates in `5` overlapping strips — grouping strictly by physical `plate_id` is mandatory; (b) `method_code=2` caught `3,095` non-single-direct Hamburg plates with blank `prism` columns; (c) **upstream APPLAUSE DR4 bug in archive `208`:** for plates `>= ~84,000`, `solution.process_id` is shifted `+1` relative to `process.process_id` and `source.process_id` (fetching plate `N+1`'s detections for plate `N`'s WCS). Resolving `process_id` from `applause_dr4.process` by `(plate_id, scan_id)` and asserting `plate_id`/`scan_id` ownership fixed it cleanly (`1.45"` match vs `81.5"` random); (d) GAVO Gaia TAP silently caps responses at `131,072` rows — switched to indexed HEALPix `source_id` tiles with automatic bisection at `>= 90k` rows and footprint cropping.
+
+#### 2. Stage 0B — Cross-archive 20-scan ground-truth and zero-shot transfer audit (`spike/results/cycle2_stage0b_cross_archive_audit.json`)
+
+| Archive (`2` fields, `4` scans each) | True bright-star area (`Gaia -> plate`) | Est. contam (2 held-out refs) | Star `ctr` / `\|dx\|` | APPLAUSE (90%) | `T0` (22f GBDT) | `T1` (9r GBDT) | `phase2_bamberg` (0-shot) | Gate |
+|---|---:|---:|---|---:|---:|---:|---:|---|
+| `208` Bamberg North | `75.0%` | `0.00%` | `-2.5` / `0.32` | `40–56%` | `12–14%` | `25–34%` | `3.6–4.8%` | **PASS** |
+| `101` Hamburg Lippert | `82.6%` | `0.14%` | `-2.6` / `0.32` | `37–52%` | `17–32%` | `26–36%` | `11.5–22.9%` | **PASS** |
+| `102` Hamburg Gr. Schmidt (deep `19.5–20.7`) | `90.3%` | `0.05%` | `-2.9` / `0.38` | `47–55%` | `22–36%` | `24–35%` | `13.0–27.3%` | **PASS (DEEP)** |
+| `106` Hamburg AG (tiled `12.8`) | `79.1%` | `0.00%` | `-7.94` / `0.96` | `51–56%` | `41–48%` | `25.5–42.9%` | `80.2–98.6%` | **PASS** |
+| `103` Hamburg 1m-Spiegel (parabolic) | `27.1%` | `0.19%` | `-2.0..-2.8` / `0.16..0.26` | `63–82%` | `8.9–40.5%` | `35–50%` | `2.4%` / `59.3%` | FAIL AREA |
+
+- **Cell-screening fix & `4/5` pass:** The initial script's `good_cell` metric checked `plate -> Gaia >= 65%` (which wrongly rejected flaw-heavy `106` plates where ~80% of detections are dust, yielding `1/5` raw script pass). Computing true `Gaia -> plate` recovery on blue-visible bright stars (`G < min(13.5, faint_limit - 2.0)`, accounting for the `+1.8` photographic color term) gives **`75.0%` to `90.3%` usable area on `4/5` archives (`208`, `101`, `106`, and deep `102`)** with **`0.00%` to `0.19%` flaw contamination** across all five archives. Archive `103` (1m parabolic reflector) genuinely drops to `27.1%` usable area due to strong off-axis parabolic coma outside the plate core.
+- **Physical diagnosis of CNN collapse on `106`:** On `106` (flat-clamped scan backgrounds with `bg_std = 0.0` / zero MAD), the normalization scale collapses to its floor and pegs star cores flat at the `-8.0` `arcsinh` clip ceiling (`ctr = -7.94`, `|dx| = 0.96`), breaking `phase2_bamberg` (`80–99%`), whereas pure 9-residual `T1` beats APPLAUSE (`25.5%–42.9%` vs `51%–56%`). Across normal-contrast archives (`208`, `101`, `102`), `phase2_bamberg` already cuts matched-90% flaws by `50%` to `94%` zero-shot, and `T0` (22 features) beats `T1` (9 residuals) by `4` to `21` percentage points on `208`/`101`/`103`, motivating a richer strictly plate-relative tabular baseline (`T2`) + unsupervised per-plate calibration before any CNN training.
+
+#### 3. Stage 0C — Catalog-only Track 2 feasibility audit (`spike/results/cycle2_stage0c_track2_feasibility.json`)
+
+- **`phase2_plate_aware` linear-head decomposition (`dev_expanded` `iso20`):** The CNN embedding (`-10.86` median logit), not the 9-feature MLP (`-1.27`), drives rejection on `elong >= 2.5` flaws (`n = 20,978`, `0.5%` pass), while keeping `87.4%` of `elong >= 2.5` stars on poorly guided plates (`n = 1,751`, `cnn = +2.78`, `mlp = -0.02`) because the local star PSF elongates with them.
+- **Unused Bamberg ecliptic inventory (`exptime >= 1,800 s`, `sigma <= 2.5"`, strictly excluding Round 3, Confirmation B, training fields, and retired fields `>= 10°`):** `155` plates in `0°–5°` (`203` only), `491` plates in `5°–10°` (`344` SA `203`, `130` NZ `204`, `17` Arg `205`) — **`646` strict unused plates in `0°–10°`** (plus `401` in `10°–15°`).
+- **SkyBoT + Gaia `20"` + APPLAUSE catalog yield (`30`-plate stratified pilot in `5°–10°`, zero FITS downloads):** `55` SkyBoT `>= 5` px predictions yielded **`18` isolated matched `>= 5` px trails (`0.600`/plate)** plus `9` `< 5` px trails. Projected total in `0°–10°`: **`398.6` isolated `>= 5` px trails** (`155 × 0.671 + 491 × 0.600`), clearing the `>= 448` plates / `>= 290` trails gate cleanly (`64` train + `64` dev + `360` sealed confirmation projects `~220` confirmation trails).
+
+Files: `spike/audit_cycle2_stage0a.py`, `spike/audit_cycle2_stage0b.py`, `spike/cycle2_cross_archive_io.py`, `spike/audit_cycle2_stage0c.py`, `spike/inputs/cycle2_stage0b_manifest.json`, `spike/results/cycle2_stage0a_metadata.json`, `spike/results/cycle2_stage0b_cross_archive_audit.json`, and `spike/results/cycle2_stage0c_track2_feasibility.json`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -700,3 +741,4 @@ Cost cap: no cash, Hetzner 4-core CPU server, `<= 2 GB` retained disk on `/mnt/d
 - 2026-12-21: Phase 3 complete and model development stopped per stop rule. Confirmation B (`242/242` plates, `473` asteroids, `0.019%` chance rate) kept `37/40` (`92.5%`) of `< 1.5` px static-like asteroids vs `38/40` (`95.0%`) for `frozen_second` (`-2.5` pp; formal lower-95% CI `-10.26` pp missed `-3` pp due to `n = 40` sample width), kept `158/171` (`92.4%`) up to `5` px vs `151/171` (`88.3%`) for APPLAUSE `0.9`, and dropped sharply on `>= 5` px streaked trails (`77.6%` / `60.3%`), confirming Specialist #1's point-source boundary. Confirmation C (`7/8` Hamburg `110/111` fields, `55` plates, `45,967` flaws) returned `FAIL_BAMBERG_ONLY` (`38.7%` star keep at Bamberg cutoff; `70.1%` vs `69.0%` APPLAUSE at matched 90% `iso20`, while pixel-free `gbdt_local_psf` hit `38.5%`). Reason: `phase2_plate_aware` (`0.3446`, `82.7k` params, `1,995` cutouts/s/core) is validated strictly as a Bamberg Southern Sky Patrol point-source transient classifier; stop training and proceed only to pre-release visual spot-check and packaging if desired.
 - 2026-12-22: Completed the 100-cutout blind visual spot-check on Confirmation A errors (zero systematic pipeline defects) and packaged `plate_flaw_bamberg_v1` (`338 KB` fused ONNX at `2,753` cutouts/s/core, `401 KB` PyTorch, `classify_plates.py`, CC BY-NC 4.0 weights with Gaia DR3/APPLAUSE/SkyBoT attribution) for release to `13fragments/plate-flaw-classifier` on GitHub and Hugging Face. Reason: owner approved publishing the sealed Bamberg point-source release.
 - 2026-12-22: Published `plate_flaw_bamberg_v1` (`v1.0.0`, Zenodo `10.5281/zenodo.25520966`, Hugging Face, GitHub public, `13fragments.com/models/`) and started Cycle 2 Round 0 (`0A` TAP overflow fix + metadata audit, `0B` 20-scan cross-archive ground-truth audit across `208/101/103/106/102`, `0C` catalog-only Track 2 ecliptic inventory + logit decomposition). Extended `AGENTS.md` to designate `106` and `102` as Track 1 dev archives while sealing `301` (Tartu) and `401` (Tautenburg) untouched for single-use confirmation. Reason: Codex (`gpt-6.3-astra`, `xhigh`) review showed Track 1 has strong tabular transfer evidence and Track 2 requires catalog-only yield verification before any FITS downloads or CNN training.
+- 2026-12-22: Cycle 2 Round 0 (`0A/0B/0C`) complete; both tracks pass feasibility gates. Stage 0A/0B verified `< 0.2%` flaw contamination across all 5 audit archives and `75.0%–90.3%` true bright-star usable area on `4/5` archives (`208`, `101`, `106`, and deep `19.5–20.7`-mag `102`; `103` 1m parabolic reflector dropped to `27.1%` from off-axis coma), caught an upstream APPLAUSE DR4 `+1` `solution.process_id` shift on `208`, and pinpointed `106`'s CNN collapse to flat `bg_std = 0.0` backgrounds pegging star cores at the `-8.0` `arcsinh` clip (`ctr = -7.94`). Stage 0C confirmed `646` strict unused Bamberg `0°–10°` plates yielding `0.600` isolated `>= 5` px trails/plate in `5°–10°` (`398.6` projected trails, clearing the `448`-plate / `~204`-confirmation-trail power gate). Reason: await owner choice between starting Track 1 Phase 1 (cross-archive tabular `T1/T2` + unsupervised plate adaptation on `106`/`102`) first vs running Track 2's 32-plate real-trail physical-fitter pilot alongside it.

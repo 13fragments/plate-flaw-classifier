@@ -1,0 +1,1206 @@
+{
+ "archives": {
+  "208": {
+   "name": "Bamberg North",
+   "n_plates_audited": 4,
+   "mean_eligible_area_frac": 0.827,
+   "mean_est_contamination": 0.0,
+   "total_iso_stars": 28619,
+   "total_iso_flaws": 5365,
+   "gate_passed": true,
+   "fields": [
+    {
+     "field_id": "a208_sparse",
+     "archive": 208,
+     "archive_name": "Bamberg North",
+     "density_tag": "sparse",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 84407,
+       "scan_id": 109193,
+       "shape": [
+        10750,
+        8113
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -9459.1,
+       "n_det_total": 20985,
+       "flag0_frac": 0.834,
+       "r_assoc_arcsec": 30.0,
+       "r_veto_arcsec": 40.0,
+       "iso_psf_arcsec": 25.0,
+       "med_flux_radius_px": 3.14,
+       "faint_limit": 11.940386,
+       "gaia_g_max": 15.8,
+       "mag_comp_95": 11.82,
+       "eligible_area_frac": 0.667,
+       "n_star_iso": 2357,
+       "n_flaw_iso": 1986,
+       "open_frac_usable": 0.634,
+       "chance_gaia_assoc": 0.073,
+       "chance_gaia_veto": 0.1991,
+       "chance_audit_ref": 0.0907,
+       "audit_raw_flaw_repeat": 0.005,
+       "audit_star_repeat_eff": 0.8519,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.71,
+        "flaw_center": -2.3,
+        "star_dx": 0.359,
+        "flaw_dx": 0.407,
+        "star_bg_std": 0.518
+       }
+      },
+      {
+       "plate": 84408,
+       "scan_id": 109194,
+       "shape": [
+        10780,
+        8111
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -10119.6,
+       "n_det_total": 21924,
+       "flag0_frac": 0.849,
+       "r_assoc_arcsec": 30.0,
+       "r_veto_arcsec": 40.0,
+       "iso_psf_arcsec": 25.0,
+       "med_flux_radius_px": 2.84,
+       "faint_limit": 11.897833,
+       "gaia_g_max": 15.8,
+       "mag_comp_95": 11.83,
+       "eligible_area_frac": 0.639,
+       "n_star_iso": 2214,
+       "n_flaw_iso": 2243,
+       "open_frac_usable": 0.625,
+       "chance_gaia_assoc": 0.0701,
+       "chance_gaia_veto": 0.1885,
+       "chance_audit_ref": 0.0831,
+       "audit_raw_flaw_repeat": 0.0027,
+       "audit_star_repeat_eff": 0.8604,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.69,
+        "flaw_center": -2.32,
+        "star_dx": 0.364,
+        "flaw_dx": 0.43,
+        "star_bg_std": 0.55
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 4571,
+       "n_flaw": 4229,
+       "thr90": 0.5555,
+       "star_keep": 0.9,
+       "fpr90": 0.5576
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 4571,
+       "n_flaw": 4229,
+       "thr90": -1.4239,
+       "star_keep": 0.9,
+       "fpr90": 0.1218
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 4571,
+       "n_flaw": 4229,
+       "thr90": -0.5651,
+       "star_keep": 0.9,
+       "fpr90": 0.3355
+      },
+      "phase2_bamberg": {
+       "n_star": 4571,
+       "n_flaw": 4229,
+       "thr90": 0.3827,
+       "star_keep": 0.9,
+       "fpr90": 0.0362
+      }
+     }
+    },
+    {
+     "field_id": "a208_dense",
+     "archive": 208,
+     "archive_name": "Bamberg North",
+     "density_tag": "dense",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 91436,
+       "scan_id": 115967,
+       "shape": [
+        10760,
+        8092
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -10204.2,
+       "n_det_total": 32741,
+       "flag0_frac": 0.821,
+       "r_assoc_arcsec": 11.0,
+       "r_veto_arcsec": 17.6,
+       "iso_psf_arcsec": 25.0,
+       "med_flux_radius_px": 3.99,
+       "faint_limit": 13.918948,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 11.26,
+       "eligible_area_frac": 1.0,
+       "n_star_iso": 11663,
+       "n_flaw_iso": 621,
+       "open_frac_usable": 0.084,
+       "chance_gaia_assoc": 0.1105,
+       "chance_gaia_veto": 0.2576,
+       "chance_audit_ref": 0.0083,
+       "audit_raw_flaw_repeat": 0.0032,
+       "audit_star_repeat_eff": 0.9335,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.44,
+        "flaw_center": -1.84,
+        "star_dx": 0.304,
+        "flaw_dx": 0.371,
+        "star_bg_std": 0.504
+       }
+      },
+      {
+       "plate": 92283,
+       "scan_id": 116814,
+       "shape": [
+        10780,
+        8111
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -8461.2,
+       "n_det_total": 35910,
+       "flag0_frac": 0.804,
+       "r_assoc_arcsec": 10.99,
+       "r_veto_arcsec": 17.58,
+       "iso_psf_arcsec": 25.0,
+       "med_flux_radius_px": 4.19,
+       "faint_limit": 14.047306,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 11.31,
+       "eligible_area_frac": 1.0,
+       "n_star_iso": 12385,
+       "n_flaw_iso": 515,
+       "open_frac_usable": 0.112,
+       "chance_gaia_assoc": 0.11,
+       "chance_gaia_veto": 0.2656,
+       "chance_audit_ref": 0.0071,
+       "audit_raw_flaw_repeat": 0.0039,
+       "audit_star_repeat_eff": 0.9002,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.4,
+        "flaw_center": -1.99,
+        "star_dx": 0.278,
+        "flaw_dx": 0.306,
+        "star_bg_std": 0.47
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 5000,
+       "n_flaw": 1136,
+       "thr90": 0.0,
+       "star_keep": 0.9,
+       "fpr90": 0.4005
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 5000,
+       "n_flaw": 1136,
+       "thr90": -1.2133,
+       "star_keep": 0.9,
+       "fpr90": 0.1391
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 5000,
+       "n_flaw": 1136,
+       "thr90": -0.6793,
+       "star_keep": 0.9,
+       "fpr90": 0.2544
+      },
+      "phase2_bamberg": {
+       "n_star": 5000,
+       "n_flaw": 1136,
+       "thr90": 0.0095,
+       "star_keep": 0.9,
+       "fpr90": 0.0475
+      }
+     }
+    }
+   ]
+  },
+  "101": {
+   "name": "Hamburg Lippert",
+   "n_plates_audited": 4,
+   "mean_eligible_area_frac": 0.68,
+   "mean_est_contamination": 0.0014,
+   "total_iso_stars": 9434,
+   "total_iso_flaws": 2643,
+   "gate_passed": false,
+   "fields": [
+    {
+     "field_id": "a101_sparse",
+     "archive": 101,
+     "archive_name": "Hamburg Lippert",
+     "density_tag": "sparse",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 5205,
+       "scan_id": 6419,
+       "shape": [
+        12410,
+        17168
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -5851.4,
+       "n_det_total": 24395,
+       "flag0_frac": 0.73,
+       "r_assoc_arcsec": 3.62,
+       "r_veto_arcsec": 5.8,
+       "iso_psf_arcsec": 16.14,
+       "med_flux_radius_px": 2.79,
+       "faint_limit": 14.324633,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 12.64,
+       "eligible_area_frac": 0.444,
+       "n_star_iso": 2557,
+       "n_flaw_iso": 1650,
+       "open_frac_usable": 0.082,
+       "chance_gaia_assoc": 0.0076,
+       "chance_gaia_veto": 0.0173,
+       "chance_audit_ref": 0.0014,
+       "audit_raw_flaw_repeat": 0.0012,
+       "audit_star_repeat_eff": 0.8311,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.77,
+        "flaw_center": -2.09,
+        "star_dx": 0.409,
+        "flaw_dx": 0.395,
+        "star_bg_std": 0.554
+       }
+      },
+      {
+       "plate": 5778,
+       "scan_id": 7271,
+       "shape": [
+        8588,
+        11432
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -9372.9,
+       "n_det_total": 5781,
+       "flag0_frac": 0.675,
+       "r_assoc_arcsec": 3.62,
+       "r_veto_arcsec": 5.8,
+       "iso_psf_arcsec": 20.74,
+       "med_flux_radius_px": 3.58,
+       "faint_limit": 14.292418,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 11.59,
+       "eligible_area_frac": 0.806,
+       "n_star_iso": 1798,
+       "n_flaw_iso": 341,
+       "open_frac_usable": 0.108,
+       "chance_gaia_assoc": 0.0071,
+       "chance_gaia_veto": 0.017,
+       "chance_audit_ref": 0.0015,
+       "audit_raw_flaw_repeat": 0.0059,
+       "audit_star_repeat_eff": 0.8743,
+       "est_flaw_contamination": 0.005,
+       "pixel_physics": {
+        "star_center": -2.56,
+        "flaw_center": -2.08,
+        "star_dx": 0.313,
+        "flaw_dx": 0.326,
+        "star_bg_std": 0.493
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 4298,
+       "n_flaw": 1991,
+       "thr90": 0.9946,
+       "star_keep": 0.9,
+       "fpr90": 0.5203
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 4298,
+       "n_flaw": 1991,
+       "thr90": -1.787,
+       "star_keep": 0.9,
+       "fpr90": 0.3235
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 4298,
+       "n_flaw": 1991,
+       "thr90": -0.2338,
+       "star_keep": 0.9,
+       "fpr90": 0.3626
+      },
+      "phase2_bamberg": {
+       "n_star": 4298,
+       "n_flaw": 1991,
+       "thr90": -0.8366,
+       "star_keep": 0.9,
+       "fpr90": 0.2285
+      }
+     }
+    },
+    {
+     "field_id": "a101_dense",
+     "archive": 101,
+     "archive_name": "Hamburg Lippert",
+     "density_tag": "dense",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 8516,
+       "scan_id": 11241,
+       "shape": [
+        22997,
+        23048
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -6056.8,
+       "n_det_total": 268718,
+       "flag0_frac": 0.742,
+       "r_assoc_arcsec": 3.62,
+       "r_veto_arcsec": 5.78,
+       "iso_psf_arcsec": 25.0,
+       "med_flux_radius_px": 4.4,
+       "faint_limit": 16.275732,
+       "gaia_g_max": 17.83,
+       "mag_comp_95": 11.73,
+       "eligible_area_frac": 0.472,
+       "n_star_iso": 1418,
+       "n_flaw_iso": 275,
+       "open_frac_usable": 0.075,
+       "chance_gaia_assoc": 0.0639,
+       "chance_gaia_veto": 0.1625,
+       "chance_audit_ref": 0.0105,
+       "audit_raw_flaw_repeat": 0.0109,
+       "audit_star_repeat_eff": 0.9711,
+       "est_flaw_contamination": 0.0004,
+       "pixel_physics": {
+        "star_center": -2.53,
+        "flaw_center": -2.03,
+        "star_dx": 0.283,
+        "flaw_dx": 0.256,
+        "star_bg_std": 0.481
+       }
+      },
+      {
+       "plate": 8497,
+       "scan_id": 11203,
+       "shape": [
+        22835,
+        22888
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -7309.5,
+       "n_det_total": 274987,
+       "flag0_frac": 0.737,
+       "r_assoc_arcsec": 3.62,
+       "r_veto_arcsec": 5.78,
+       "iso_psf_arcsec": 23.87,
+       "med_flux_radius_px": 4.13,
+       "faint_limit": 16.32574,
+       "gaia_g_max": 17.83,
+       "mag_comp_95": 11.68,
+       "eligible_area_frac": 1.0,
+       "n_star_iso": 3661,
+       "n_flaw_iso": 377,
+       "open_frac_usable": 0.053,
+       "chance_gaia_assoc": 0.069,
+       "chance_gaia_veto": 0.1696,
+       "chance_audit_ref": 0.0142,
+       "audit_raw_flaw_repeat": 0.0027,
+       "audit_star_repeat_eff": 0.9552,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.55,
+        "flaw_center": -1.93,
+        "star_dx": 0.293,
+        "flaw_dx": 0.308,
+        "star_bg_std": 0.47
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 3918,
+       "n_flaw": 652,
+       "thr90": 1.0,
+       "star_keep": 0.8999,
+       "fpr90": 0.3712
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 3918,
+       "n_flaw": 652,
+       "thr90": -1.5534,
+       "star_keep": 0.8999,
+       "fpr90": 0.1656
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 3918,
+       "n_flaw": 652,
+       "thr90": -0.4779,
+       "star_keep": 0.8999,
+       "fpr90": 0.2561
+      },
+      "phase2_bamberg": {
+       "n_star": 3918,
+       "n_flaw": 652,
+       "thr90": 1.4886,
+       "star_keep": 0.8999,
+       "fpr90": 0.115
+      }
+     }
+    }
+   ]
+  },
+  "103": {
+   "name": "Hamburg 1m-Spiegel",
+   "n_plates_audited": 4,
+   "mean_eligible_area_frac": 0.097,
+   "mean_est_contamination": 0.0019,
+   "total_iso_stars": 1546,
+   "total_iso_flaws": 646,
+   "gate_passed": false,
+   "fields": [
+    {
+     "field_id": "a103_sparse",
+     "archive": 103,
+     "archive_name": "Hamburg 1m-Spiegel",
+     "density_tag": "sparse",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 17112,
+       "scan_id": 20078,
+       "shape": [
+        12024,
+        16768
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -13821.8,
+       "n_det_total": 19648,
+       "flag0_frac": 0.488,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 8.99,
+       "med_flux_radius_px": 3.03,
+       "faint_limit": 20.858713,
+       "gaia_g_max": 20.5,
+       "mag_comp_95": 12.05,
+       "eligible_area_frac": 0.111,
+       "n_star_iso": 596,
+       "n_flaw_iso": 234,
+       "open_frac_usable": 0.233,
+       "chance_gaia_assoc": 0.017,
+       "chance_gaia_veto": 0.0336,
+       "chance_audit_ref": 0.0076,
+       "audit_raw_flaw_repeat": 0.0085,
+       "audit_star_repeat_eff": 0.7802,
+       "est_flaw_contamination": 0.0012,
+       "pixel_physics": {
+        "star_center": -2.81,
+        "flaw_center": -2.54,
+        "star_dx": 0.265,
+        "flaw_dx": 0.41,
+        "star_bg_std": 0.454
+       }
+      },
+      {
+       "plate": 17108,
+       "scan_id": 20074,
+       "shape": [
+        12049,
+        16768
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -12287.8,
+       "n_det_total": 26376,
+       "flag0_frac": 0.523,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.79,
+       "med_flux_radius_px": 3.3,
+       "faint_limit": 20.572325,
+       "gaia_g_max": 20.5,
+       "mag_comp_95": 11.88,
+       "eligible_area_frac": 0.056,
+       "n_star_iso": 341,
+       "n_flaw_iso": 289,
+       "open_frac_usable": 0.153,
+       "chance_gaia_assoc": 0.015,
+       "chance_gaia_veto": 0.0323,
+       "chance_audit_ref": 0.0059,
+       "audit_raw_flaw_repeat": 0.0035,
+       "audit_star_repeat_eff": 0.7478,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.85,
+        "flaw_center": -2.68,
+        "star_dx": 0.25,
+        "flaw_dx": 0.359,
+        "star_bg_std": 0.455
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 937,
+       "n_flaw": 523,
+       "thr90": 0.9622,
+       "star_keep": 0.8997,
+       "fpr90": 0.8184
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 937,
+       "n_flaw": 523,
+       "thr90": 0.0227,
+       "star_keep": 0.8997,
+       "fpr90": 0.4054
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 937,
+       "n_flaw": 523,
+       "thr90": -0.3061,
+       "star_keep": 0.8997,
+       "fpr90": 0.4971
+      },
+      "phase2_bamberg": {
+       "n_star": 937,
+       "n_flaw": 523,
+       "thr90": -2.5591,
+       "star_keep": 0.8997,
+       "fpr90": 0.5927
+      }
+     }
+    },
+    {
+     "field_id": "a103_dense",
+     "archive": 103,
+     "archive_name": "Hamburg 1m-Spiegel",
+     "density_tag": "dense",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 16648,
+       "scan_id": 19610,
+       "shape": [
+        12172,
+        16992
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -7220.1,
+       "n_det_total": 66580,
+       "flag0_frac": 0.415,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.08,
+       "med_flux_radius_px": 3.06,
+       "faint_limit": 20.376543,
+       "gaia_g_max": 19.5,
+       "mag_comp_95": 11.43,
+       "eligible_area_frac": 0.111,
+       "n_star_iso": 318,
+       "n_flaw_iso": 53,
+       "open_frac_usable": 0.377,
+       "chance_gaia_assoc": 0.2188,
+       "chance_gaia_veto": 0.4236,
+       "chance_audit_ref": 0.0315,
+       "audit_raw_flaw_repeat": 0.0377,
+       "audit_star_repeat_eff": 0.9906,
+       "est_flaw_contamination": 0.0063,
+       "pixel_physics": {
+        "star_center": -1.95,
+        "flaw_center": -2.02,
+        "star_dx": 0.15,
+        "flaw_dx": 0.364,
+        "star_bg_std": 0.269
+       }
+      },
+      {
+       "plate": 16627,
+       "scan_id": 19589,
+       "shape": [
+        12147,
+        16992
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -8135.7,
+       "n_det_total": 66299,
+       "flag0_frac": 0.42,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.41,
+       "med_flux_radius_px": 3.16,
+       "faint_limit": 20.233763,
+       "gaia_g_max": 19.5,
+       "mag_comp_95": 11.4,
+       "eligible_area_frac": 0.111,
+       "n_star_iso": 291,
+       "n_flaw_iso": 70,
+       "open_frac_usable": 0.369,
+       "chance_gaia_assoc": 0.2191,
+       "chance_gaia_veto": 0.4202,
+       "chance_audit_ref": 0.0289,
+       "audit_raw_flaw_repeat": 0.0286,
+       "audit_star_repeat_eff": 0.9691,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.07,
+        "flaw_center": -2.32,
+        "star_dx": 0.171,
+        "flaw_dx": 0.343,
+        "star_bg_std": 0.289
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 609,
+       "n_flaw": 123,
+       "thr90": 0.0001,
+       "star_keep": 0.8998,
+       "fpr90": 0.626
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 609,
+       "n_flaw": 123,
+       "thr90": -0.4525,
+       "star_keep": 0.8998,
+       "fpr90": 0.0894
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 609,
+       "n_flaw": 123,
+       "thr90": -0.6234,
+       "star_keep": 0.8998,
+       "fpr90": 0.3496
+      },
+      "phase2_bamberg": {
+       "n_star": 609,
+       "n_flaw": 123,
+       "thr90": 0.0005,
+       "star_keep": 0.8998,
+       "fpr90": 0.0244
+      }
+     }
+    }
+   ]
+  },
+  "106": {
+   "name": "Hamburg AG",
+   "n_plates_audited": 4,
+   "mean_eligible_area_frac": 0.049,
+   "mean_est_contamination": 0.0,
+   "total_iso_stars": 219,
+   "total_iso_flaws": 246,
+   "gate_passed": false,
+   "fields": [
+    {
+     "field_id": "a106_sparse",
+     "archive": 106,
+     "archive_name": "Hamburg AG",
+     "density_tag": "sparse",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 60200,
+       "scan_id": 66369,
+       "shape": [
+        22815,
+        22808
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -1.0,
+       "n_det_total": 11055,
+       "flag0_frac": 0.728,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.62,
+       "med_flux_radius_px": 2.27,
+       "faint_limit": 12.952616,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 99.0,
+       "eligible_area_frac": 0.0,
+       "n_star_iso": 0,
+       "n_flaw_iso": 0,
+       "open_frac_usable": 1.0,
+       "chance_gaia_assoc": 0.0,
+       "chance_gaia_veto": 0.0,
+       "chance_audit_ref": 0.0,
+       "audit_raw_flaw_repeat": 0.0,
+       "audit_star_repeat_eff": 0.85,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": null,
+        "flaw_center": null,
+        "star_dx": null,
+        "flaw_dx": null,
+        "star_bg_std": null
+       }
+      },
+      {
+       "plate": 60235,
+       "scan_id": 66439,
+       "shape": [
+        22742,
+        22736
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -13999.6,
+       "n_det_total": 7752,
+       "flag0_frac": 0.493,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 10.43,
+       "med_flux_radius_px": 2.46,
+       "faint_limit": 12.647656,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 12.13,
+       "eligible_area_frac": 0.139,
+       "n_star_iso": 118,
+       "n_flaw_iso": 140,
+       "open_frac_usable": 0.032,
+       "chance_gaia_assoc": 0.0005,
+       "chance_gaia_veto": 0.0009,
+       "chance_audit_ref": 0.0,
+       "audit_raw_flaw_repeat": 0.0,
+       "audit_star_repeat_eff": 1.0,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -7.94,
+        "flaw_center": -7.94,
+        "star_dx": 0.975,
+        "flaw_dx": 0.875,
+        "star_bg_std": 0.0
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 118,
+       "n_flaw": 140,
+       "thr90": 0.0,
+       "star_keep": 0.8983,
+       "fpr90": 0.5643
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 118,
+       "n_flaw": 140,
+       "thr90": -1.9707,
+       "star_keep": 0.8983,
+       "fpr90": 0.4071
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 118,
+       "n_flaw": 140,
+       "thr90": -1.2555,
+       "star_keep": 0.8983,
+       "fpr90": 0.4286
+      },
+      "phase2_bamberg": {
+       "n_star": 118,
+       "n_flaw": 140,
+       "thr90": -82.155,
+       "star_keep": 0.8983,
+       "fpr90": 0.9857
+      }
+     }
+    },
+    {
+     "field_id": "a106_dense",
+     "archive": 106,
+     "archive_name": "Hamburg AG",
+     "density_tag": "dense",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 60124,
+       "scan_id": 66219,
+       "shape": [
+        22852,
+        22848
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -13787.8,
+       "n_det_total": 10455,
+       "flag0_frac": 0.743,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.57,
+       "med_flux_radius_px": 2.26,
+       "faint_limit": 12.437665,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 12.13,
+       "eligible_area_frac": 0.056,
+       "n_star_iso": 101,
+       "n_flaw_iso": 106,
+       "open_frac_usable": 0.131,
+       "chance_gaia_assoc": 0.0048,
+       "chance_gaia_veto": 0.0143,
+       "chance_audit_ref": 0.0,
+       "audit_raw_flaw_repeat": 0.0,
+       "audit_star_repeat_eff": 0.9208,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -7.94,
+        "flaw_center": -7.94,
+        "star_dx": 0.95,
+        "flaw_dx": 0.987,
+        "star_bg_std": 0.0
+       }
+      },
+      {
+       "plate": 59914,
+       "scan_id": 65817,
+       "shape": [
+        8541,
+        11368
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -1.0,
+       "n_det_total": 58165,
+       "flag0_frac": 0.642,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.75,
+       "med_flux_radius_px": 2.3,
+       "faint_limit": 12.963612,
+       "gaia_g_max": 16.0,
+       "mag_comp_95": 99.0,
+       "eligible_area_frac": 0.0,
+       "n_star_iso": 0,
+       "n_flaw_iso": 0,
+       "open_frac_usable": 1.0,
+       "chance_gaia_assoc": 0.0,
+       "chance_gaia_veto": 0.0,
+       "chance_audit_ref": 0.0,
+       "audit_raw_flaw_repeat": 0.0,
+       "audit_star_repeat_eff": 0.85,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": null,
+        "flaw_center": null,
+        "star_dx": null,
+        "flaw_dx": null,
+        "star_bg_std": null
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 101,
+       "n_flaw": 106,
+       "thr90": 0.0,
+       "star_keep": 0.901,
+       "fpr90": 0.5094
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 101,
+       "n_flaw": 106,
+       "thr90": -1.9402,
+       "star_keep": 0.901,
+       "fpr90": 0.4811
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 101,
+       "n_flaw": 106,
+       "thr90": 0.0067,
+       "star_keep": 0.901,
+       "fpr90": 0.2547
+      },
+      "phase2_bamberg": {
+       "n_star": 101,
+       "n_flaw": 106,
+       "thr90": -70.6365,
+       "star_keep": 0.901,
+       "fpr90": 0.8019
+      }
+     }
+    }
+   ]
+  },
+  "102": {
+   "name": "Hamburg Grosser Schmidt",
+   "n_plates_audited": 4,
+   "mean_eligible_area_frac": 0.625,
+   "mean_est_contamination": 0.0005,
+   "total_iso_stars": 79641,
+   "total_iso_flaws": 6085,
+   "gate_passed": false,
+   "fields": [
+    {
+     "field_id": "a102_sparse",
+     "archive": 102,
+     "archive_name": "Hamburg Grosser Schmidt",
+     "density_tag": "sparse",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 13586,
+       "scan_id": 16502,
+       "shape": [
+        22595,
+        22592
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -16071.4,
+       "n_det_total": 30315,
+       "flag0_frac": 0.798,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 11.64,
+       "med_flux_radius_px": 3.2,
+       "faint_limit": 20.738424,
+       "gaia_g_max": 20.5,
+       "mag_comp_95": 11.76,
+       "eligible_area_frac": 0.694,
+       "n_star_iso": 10436,
+       "n_flaw_iso": 1661,
+       "open_frac_usable": 0.191,
+       "chance_gaia_assoc": 0.0059,
+       "chance_gaia_veto": 0.011,
+       "chance_audit_ref": 0.0029,
+       "audit_raw_flaw_repeat": 0.0018,
+       "audit_star_repeat_eff": 0.9189,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -3.15,
+        "flaw_center": -2.17,
+        "star_dx": 0.377,
+        "flaw_dx": 0.375,
+        "star_bg_std": 0.527
+       }
+      },
+      {
+       "plate": 13639,
+       "scan_id": 16592,
+       "shape": [
+        22595,
+        22592
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -14295.3,
+       "n_det_total": 25005,
+       "flag0_frac": 0.779,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 12.33,
+       "med_flux_radius_px": 3.38,
+       "faint_limit": 20.135967,
+       "gaia_g_max": 20.5,
+       "mag_comp_95": 11.72,
+       "eligible_area_frac": 0.694,
+       "n_star_iso": 9056,
+       "n_flaw_iso": 764,
+       "open_frac_usable": 0.128,
+       "chance_gaia_assoc": 0.0047,
+       "chance_gaia_veto": 0.0114,
+       "chance_audit_ref": 0.0019,
+       "audit_raw_flaw_repeat": 0.0039,
+       "audit_star_repeat_eff": 0.9551,
+       "est_flaw_contamination": 0.0021,
+       "pixel_physics": {
+        "star_center": -3.03,
+        "flaw_center": -2.1,
+        "star_dx": 0.347,
+        "flaw_dx": 0.366,
+        "star_bg_std": 0.529
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 5000,
+       "n_flaw": 2425,
+       "thr90": 1.0,
+       "star_keep": 0.9,
+       "fpr90": 0.4647
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 5000,
+       "n_flaw": 2425,
+       "thr90": -0.4162,
+       "star_keep": 0.9,
+       "fpr90": 0.2214
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 5000,
+       "n_flaw": 2425,
+       "thr90": -0.0112,
+       "star_keep": 0.9,
+       "fpr90": 0.2421
+      },
+      "phase2_bamberg": {
+       "n_star": 5000,
+       "n_flaw": 2425,
+       "thr90": 1.2036,
+       "star_keep": 0.9,
+       "fpr90": 0.1295
+      }
+     }
+    },
+    {
+     "field_id": "a102_dense",
+     "archive": 102,
+     "archive_name": "Hamburg Grosser Schmidt",
+     "density_tag": "dense",
+     "n_prim_refs": 10,
+     "n_audit_refs": 2,
+     "plates": [
+      {
+       "plate": 11024,
+       "scan_id": 13557,
+       "shape": [
+        22507,
+        22576
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -7294.8,
+       "n_det_total": 344341,
+       "flag0_frac": 0.825,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 11.18,
+       "med_flux_radius_px": 3.07,
+       "faint_limit": 19.65373,
+       "gaia_g_max": 19.5,
+       "mag_comp_95": 12.02,
+       "eligible_area_frac": 0.611,
+       "n_star_iso": 28253,
+       "n_flaw_iso": 907,
+       "open_frac_usable": 0.015,
+       "chance_gaia_assoc": 0.107,
+       "chance_gaia_veto": 0.2279,
+       "chance_audit_ref": 0.0245,
+       "audit_raw_flaw_repeat": 0.0011,
+       "audit_star_repeat_eff": 0.953,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.68,
+        "flaw_center": -2.06,
+        "star_dx": 0.393,
+        "flaw_dx": 0.322,
+        "star_bg_std": 0.564
+       }
+      },
+      {
+       "plate": 11017,
+       "scan_id": 13543,
+       "shape": [
+        22476,
+        22552
+       ],
+       "bzero": 32768,
+       "inverted_polarity": false,
+       "med_pol_raw": -8031.2,
+       "n_det_total": 344463,
+       "flag0_frac": 0.846,
+       "r_assoc_arcsec": 3.0,
+       "r_veto_arcsec": 4.5,
+       "iso_psf_arcsec": 9.91,
+       "med_flux_radius_px": 2.72,
+       "faint_limit": 19.547676,
+       "gaia_g_max": 19.5,
+       "mag_comp_95": 12.04,
+       "eligible_area_frac": 0.5,
+       "n_star_iso": 31896,
+       "n_flaw_iso": 2753,
+       "open_frac_usable": 0.03,
+       "chance_gaia_assoc": 0.1131,
+       "chance_gaia_veto": 0.2265,
+       "chance_audit_ref": 0.0285,
+       "audit_raw_flaw_repeat": 0.0029,
+       "audit_star_repeat_eff": 0.9425,
+       "est_flaw_contamination": 0.0,
+       "pixel_physics": {
+        "star_center": -2.74,
+        "flaw_center": -2.18,
+        "star_dx": 0.412,
+        "flaw_dx": 0.381,
+        "star_bg_std": 0.572
+       }
+      }
+     ],
+     "zero_shot_transfer_matched90": {
+      "applause": {
+       "n_star": 5000,
+       "n_flaw": 3407,
+       "thr90": 0.8997,
+       "star_keep": 0.9,
+       "fpr90": 0.5451
+      },
+      "t0_gbdt_22feat": {
+       "n_star": 5000,
+       "n_flaw": 3407,
+       "thr90": -1.9975,
+       "star_keep": 0.9,
+       "fpr90": 0.3631
+      },
+      "t1_gbdt_9resid": {
+       "n_star": 5000,
+       "n_flaw": 3407,
+       "thr90": -0.139,
+       "star_keep": 0.9,
+       "fpr90": 0.3534
+      },
+      "phase2_bamberg": {
+       "n_star": 5000,
+       "n_flaw": 3407,
+       "thr90": -0.0896,
+       "star_keep": 0.9,
+       "fpr90": 0.2727
+      }
+     }
+    }
+   ]
+  }
+ },
+ "elapsed_seconds": 3943.7,
+ "summary": {
+  "archives_passed": 1,
+  "archives_total": 5,
+  "deep_archive_passed": false,
+  "stage0b_gate_passed": false
+ }
+}

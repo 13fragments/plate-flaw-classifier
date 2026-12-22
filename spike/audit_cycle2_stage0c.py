@@ -29,25 +29,38 @@ from astropy.io import fits
 import astropy.units as u
 from scipy.spatial import cKDTree
 
-from build_phase1_data import OUT_ROOT, fetch_gaia_tile, fetch_plate_det, tap_query_ok
+from build_phase1_data import OUT_ROOT, fetch_plate_det, tap_query_ok
 from data_set import FLAW, STAR
 from eval_phase2 import load_phase2_models
+from run_confirm_b_asteroids import OBSERVER, query_gaia_near, query_skybot_with_rates
 from train_phase2 import load_phase2_fields, make_3ch_batch
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = Path(__file__).resolve().parent / "results"
 INPUTS = Path(__file__).resolve().parent / "inputs"
-SKYBOT_URL = "https://ssp.imcce.fr/webservices/skybot/skybotconesearch_query.php"
 
 
 def decompose_phase2_head() -> dict:
     """Decompose phase2_plate_aware final linear logit into CNN, MLP, and bias terms."""
+    cache_path = OUT_ROOT / "cycle2" / "stage0c_head_decomp.json"
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    if cache_path.exists():
+        return json.loads(cache_path.read_text())
+    torch.set_num_threads(4)
     models = load_phase2_models(fuse=True)
     fields = load_phase2_fields(["dev_expanded"])
-    img_all, tab_all, bias_all, tot_all, lbl_all, iso_all, elong_all, zb_all = [], [], [], [], [], [], [], []
+    img_all, tab_all, bias_all, tot_all, lbl_all, elong_all, zb_all = [], [], [], [], [], [], []
+    xb_buf = torch.empty((512, 3, 32, 32), dtype=torch.float32, memory_format=torch.channels_last)
     with torch.inference_mode():
         for f in fields:
-            n = len(f["label"])
+            mask = f["iso20"] & ((f["label"] == STAR) | (f["label"] == FLAW))
+            idx = np.flatnonzero(mask)
+            n = len(idx)
+            p_f = f["patches_i8"][idx].astype("float32") * (1.0 / 16.0)
+            g_f = f["psf_grids"].astype("float32") * (1.0 / 16.0)
+            pidx = f["plate_idx"][idx]
+            gc = f["grid_cell"][idx]
+            z9 = f["z9"][idx]
             s_img = np.zeros(n, dtype="float64")
             s_tab = np.zeros(n, dtype="float64")
             s_b = np.zeros(n, dtype="float64")
@@ -57,27 +70,32 @@ def decompose_phase2_head() -> dict:
                 w_img, w_tab = w[:128], w[128:]
                 for i in range(0, n, 512):
                     j = min(i + 512, n)
-                    xb = torch.from_numpy(make_3ch_batch(f, np.arange(i, j))).to(memory_format=torch.channels_last)
-                    zb = torch.from_numpy(f["z9"][i:j])
-                    fi = m.features(xb).flatten(1).numpy()
-                    ft = m.tab(zb).numpy()
+                    bs = j - i
+                    xb = xb_buf[:bs]
+                    ct = torch.from_numpy(p_f[i:j])
+                    rt = torch.from_numpy(g_f[pidx[i:j], gc[i:j, 0], gc[i:j, 1], gc[i:j, 2]])
+                    xb[:, 0].copy_(ct); xb[:, 1].copy_(rt); torch.sub(ct, rt, out=xb[:, 2])
+                    zb = torch.from_numpy(z9[i:j])
+                    fi = m.cnn(xb).numpy()
+                    ft = m.psf_mlp(zb).numpy()
                     s_img[i:j] += fi @ w_img
                     s_tab[i:j] += ft @ w_tab
                     s_b[i:j] += b
             s_img /= len(models); s_tab /= len(models); s_b /= len(models)
             img_all.append(s_img); tab_all.append(s_tab); bias_all.append(s_b)
             tot_all.append(s_img + s_tab + s_b)
-            lbl_all.append(f["label"]); iso_all.append(f["iso20"])
-            elong_all.append(f["features_psf"][:, 0]); zb_all.append(f["features_psf"][:, 16])
+            lbl_all.append(f["label"][idx])
+            fp = np.load(OUT_ROOT / "fields" / f["split"] / f"{f['name']}.npz", allow_pickle=False)["features_psf"]
+            elong_all.append(fp[idx, 0]); zb_all.append(fp[idx, 16])
 
     img = np.concatenate(img_all); tab = np.concatenate(tab_all); bias = np.concatenate(bias_all)
-    tot = np.concatenate(tot_all); lbl = np.concatenate(lbl_all); iso = np.concatenate(iso_all)
+    tot = np.concatenate(tot_all); lbl = np.concatenate(lbl_all)
     el = np.concatenate(elong_all); zb = np.concatenate(zb_all)
 
     out = {"bias_mean": round(float(bias.mean()), 4), "slices": {}}
     for cls_name, cls_val in [("star", STAR), ("flaw", FLAW)]:
         for lo, hi, bname in [(1.0, 1.3, "1.0-1.3"), (1.3, 1.5, "1.3-1.5"), (1.5, 2.5, "1.5-2.5"), (2.5, 999.0, ">=2.5")]:
-            m = iso & (lbl == cls_val) & (el >= lo) & (el < hi)
+            m = (lbl == cls_val) & (el >= lo) & (el < hi)
             if not m.any():
                 continue
             out["slices"][f"{cls_name}_elong_{bname}"] = {
@@ -88,6 +106,7 @@ def decompose_phase2_head() -> dict:
                 "med_mlp": round(float(np.median(tab[m])), 3),
                 "med_z_b_source": round(float(np.median(zb[m])), 3),
             }
+    cache_path.write_text(json.dumps(out, indent=1))
     print("=== Phase 2 linear-head decomposition on dev_expanded ===", flush=True)
     for k, v in out["slices"].items():
         print(f"  {k:22s}: n={v['n']:>6} | pass={v['pass_03446_pct']:5.1f}% | tot={v['med_total']:+.2f} (cnn={v['med_cnn']:+.2f}, mlp={v['med_mlp']:+.2f}) | z_b={v['med_z_b_source']:+.2f}", flush=True)
@@ -97,54 +116,6 @@ def decompose_phase2_head() -> dict:
 def ecliptic_lat_deg(ra_deg: np.ndarray, dec_deg: np.ndarray) -> np.ndarray:
     c = SkyCoord(ra=ra_deg * u.deg, dec=dec_deg * u.deg, frame="icrs")
     return c.geocentrictrueecliptic.lat.deg
-
-
-def query_skybot_plate(ra: float, dec: float, jd: float, radius_deg: float = 6.2) -> list[dict]:
-    params = urllib.parse.urlencode({
-        "-ep": f"{jd:.6f}",
-        "-ra": f"{ra:.5f}",
-        "-dec": f"{dec:.5f}",
-        "-rd": f"{radius_deg:.2f}",
-        "-mime": "text",
-        "-output": "basic",
-        "-loc": "500",
-        "-filter": "120",
-    })
-    url = f"{SKYBOT_URL}?{params}"
-    for attempt in range(4):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "plate-flaw-audit/1.0"})
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                txt = resp.read().decode("utf-8", errors="replace")
-            rows = []
-            for line in txt.splitlines():
-                if not line or line.startswith("#") or line.startswith("No solar system"):
-                    continue
-                parts = [p.strip() for p in line.split("|")]
-                if len(parts) < 9:
-                    continue
-                try:
-                    # basic format: Num | Name | RA(h) | DE(deg) | Class | Mv | Err(arcsec) | d(arcsec) | dRAcosDec("/h) | dDEC("/h)
-                    ra_h = parts[2].split()
-                    r_deg = (float(ra_h[0]) + float(ra_h[1]) / 60.0 + float(ra_h[2]) / 3600.0) * 15.0
-                    de_p = parts[3].split()
-                    sgn = -1.0 if de_p[0].startswith("-") else 1.0
-                    d_deg = sgn * (abs(float(de_p[0])) + float(de_p[1]) / 60.0 + float(de_p[2]) / 3600.0)
-                    mv = float(parts[5])
-                    err = float(parts[6])
-                    dra = float(parts[8]) if len(parts) > 8 else 0.0
-                    ddec = float(parts[9]) if len(parts) > 9 else 0.0
-                except (ValueError, IndexError):
-                    continue
-                if mv <= 14.5:
-                    rows.append({
-                        "name": parts[1], "ra": r_deg, "dec": d_deg, "class": parts[4],
-                        "V": mv, "err": err, "rate": math.hypot(dra, ddec),
-                    })
-            return rows
-        except Exception:
-            time.sleep(3 * (attempt + 1))
-    return []
 
 
 def audit_bamberg_ecliptic_inventory() -> dict:
@@ -200,22 +171,21 @@ def audit_bamberg_ecliptic_inventory() -> dict:
     cb_plates = {int(x["plate"]) for x in cb_data["plates"]}
     used_ast = r3_plates | cb_plates
 
-    # All field centers from round0_partitions + legacy fields
+    # All field centers from round0_partitions + legacy fields (center=[ra_hours, dec_deg])
     parts = json.loads((INPUTS / "round0_partitions.json").read_text())
     legacy = json.loads((ROOT / "spike" / "data" / "fields.json").read_text())
     train_centers, retired_centers = [], []
     for k, v in legacy.items():
-        (train_centers if k.startswith("train_") else retired_centers).append((v["ra"], v["dec"]))
-    for split, flist in parts.get("partitions", parts).items():
-        if not isinstance(flist, list):
-            continue
-        for f in flist:
-            if not isinstance(f, dict) or "ra" not in f:
-                continue
-            if "train" in split:
-                train_centers.append((f["ra"], f["dec"]))
-            elif "confirm" in split or "test" in split:
-                retired_centers.append((f["ra"], f["dec"]))
+        ra_d, dec_d = v["center"][0] * 15.0, float(v["center"][1])
+        (train_centers if k.startswith("train_") else retired_centers).append((ra_d, dec_d))
+    for split_key, dest in [
+        ("round1_train_add", train_centers),
+        ("sealed_confirm_a_bamberg", retired_centers),
+        ("dev_expanded", retired_centers),
+    ]:
+        for f in parts.get(split_key, []):
+            if isinstance(f, dict) and "center" in f:
+                dest.append((f["center"][0] * 15.0, float(f["center"][1])))
 
     ras = np.array([p["ra"] for p in all_plates])
     decs = np.array([p["dec"] for p in all_plates])
@@ -256,11 +226,11 @@ def audit_bamberg_ecliptic_inventory() -> dict:
     for b, v in bands.items():
         print(f"  {b:>8}: excl_train+ast={v['excl_train_and_ast']:>4} {v['by_station']} | strict_excl_retired10deg={v['excl_train_ast_and_retired10deg']:>4} {v['by_station_strict']}", flush=True)
 
-    # Stratified 60-plate SkyBoT + SExtractor catalog-only yield pilot in 5-10 deg (strict pool)
+    # Stratified 30-plate SkyBoT + SExtractor catalog-only yield pilot in 5-10 deg (strict pool)
     rng = np.random.default_rng(20261222)
     by_st = {st: [x for x in pool_5_10 if x["archive"] == st] for st in (203, 204, 205)}
     pilot = []
-    for st, quota in [(203, 30), (204, 20), (205, 10)]:
+    for st, quota in [(203, 15), (204, 10), (205, 5)]:
         cand = sorted(by_st[st], key=lambda x: x["plate"])
         if len(cand) <= quota:
             pilot.extend(cand)
@@ -269,51 +239,53 @@ def audit_bamberg_ecliptic_inventory() -> dict:
             pilot.extend([cand[int(i)] for i in sorted(pick)])
 
     pilot_cache = OUT_ROOT / "cycle2" / "stage0c_skybot_pilot_5_10.json"
-    if pilot_cache.exists():
-        pilot_res = json.loads(pilot_cache.read_text())
-    else:
-        print(f"\nRunning SkyBoT + catalog-only yield check on {len(pilot)} plates in 5-10 deg (zero FITS downloads)...", flush=True)
-        pilot_res = []
+    pilot_res = json.loads(pilot_cache.read_text()) if pilot_cache.exists() else []
+    done_pids = {x["plate"] for x in pilot_res}
+    if len(done_pids) < len(pilot):
+        print(f"\nRunning SkyBoT + catalog-only yield check on {len(pilot)} plates in 5-10 deg (zero FITS downloads, {len(done_pids)} cached)...", flush=True)
         for idx, p in enumerate(pilot):
-            known = query_skybot_plate(p["ra"], p["dec"], p["jd"])
-            # Predict trail_px = rate * (exptime/3600) / pixel_scale
-            trails_ge5 = [a for a in known if a["rate"] * (p["exptime"] / 3600.0) / p["pixel_scale"] >= 5.0]
-            trails_lt5 = [a for a in known if a["rate"] * (p["exptime"] / 3600.0) / p["pixel_scale"] < 5.0]
+            if p["plate"] in done_pids:
+                continue
+            known = query_skybot_with_rates(p["jd"], p["ra"], p["dec"], OBSERVER[p["archive"]])
+            trails_ge5 = [a for a in known if a["rate_arcsec_h"] * (p["exptime"] / 3600.0) / p["pixel_scale"] >= 5.0]
             matched_ge5 = 0
             matched_lt5 = 0
             if known:
-                det = fetch_plate_det(p["plate"], full=False)
-                time.sleep(0.3)
-                if det is not None and len(det["ra"]) >= 1500:
-                    # Fast 10" match in source catalog (without Gaia veto yet -> upper bound, then note ~0.85 iso factor)
-                    c_det = SkyCoord(ra=det["ra"] * u.deg, dec=det["dec"] * u.deg)
-                    for a in known:
-                        ca = SkyCoord(ra=a["ra"] * u.deg, dec=a["dec"] * u.deg)
-                        sep = ca.separation(c_det).arcsec.min()
-                        if sep <= 10.0:
-                            tpx = a["rate"] * (p["exptime"] / 3600.0) / p["pixel_scale"]
-                            if tpx >= 5.0:
-                                matched_ge5 += 1
-                            else:
-                                matched_lt5 += 1
+                gaia_pts = query_gaia_near([(a["ra"], a["dec"]) for a in known])
+                if gaia_pts:
+                    cg = SkyCoord(ra=[g[0] for g in gaia_pts] * u.deg, dec=[g[1] for g in gaia_pts] * u.deg)
+                    alone = [a for a in known if SkyCoord(ra=a["ra"] * u.deg, dec=a["dec"] * u.deg).separation(cg).arcsec.min() >= 20.0]
+                else:
+                    alone = known
+                if alone:
+                    det = fetch_plate_det(p["plate"], full=False)
+                    time.sleep(0.3)
+                    if det is not None and len(det["ra"]) >= 1500:
+                        c_det = SkyCoord(ra=det["ra"] * u.deg, dec=det["dec"] * u.deg)
+                        for a in alone:
+                            ca = SkyCoord(ra=a["ra"] * u.deg, dec=a["dec"] * u.deg)
+                            if ca.separation(c_det).arcsec.min() <= 10.0:
+                                tpx = a["rate_arcsec_h"] * (p["exptime"] / 3600.0) / p["pixel_scale"]
+                                if tpx >= 5.0:
+                                    matched_ge5 += 1
+                                else:
+                                    matched_lt5 += 1
             pilot_res.append({
                 "plate": p["plate"], "archive": p["archive"], "abs_beta": p["abs_beta"],
                 "skybot_v145": len(known), "skybot_ge5px": len(trails_ge5),
                 "det_matched_ge5px": matched_ge5, "det_matched_lt5px": matched_lt5,
             })
-            if (idx + 1) % 10 == 0 or idx + 1 == len(pilot):
-                g5_sum = sum(x["det_matched_ge5px"] for x in pilot_res)
-                print(f"  [{idx+1:>2}/{len(pilot)}] cum det_matched_ge5px={g5_sum} ({g5_sum/(idx+1):.3f}/plate)", flush=True)
+            pilot_cache.write_text(json.dumps(pilot_res, indent=1))
+            g5_sum = sum(x["det_matched_ge5px"] for x in pilot_res)
+            sb_sum = sum(x["skybot_ge5px"] for x in pilot_res)
+            print(f"  [{len(pilot_res):>2}/{len(pilot)}] plate {p['plate']} (|b|={p['abs_beta']}°): skybot_ge5={len(trails_ge5)} iso_match={matched_ge5} | cum={g5_sum} ({g5_sum/len(pilot_res):.3f}/plate)", flush=True)
             time.sleep(0.3)
-        pilot_cache.write_text(json.dumps(pilot_res, indent=1))
 
     n_p = len(pilot_res)
     tot_sb_g5 = sum(x["skybot_ge5px"] for x in pilot_res)
     tot_det_g5 = sum(x["det_matched_ge5px"] for x in pilot_res)
     tot_det_l5 = sum(x["det_matched_lt5px"] for x in pilot_res)
-    # Apply empirical ~0.80 Gaia-isolation survival discount to catalog match rate for realistic isolated yield
-    raw_yield = tot_det_g5 / max(n_p, 1)
-    est_iso_yield = raw_yield * 0.80
+    est_iso_yield = tot_det_g5 / max(n_p, 1)
     avail_0_5 = bands["0-5deg"]["excl_train_ast_and_retired10deg"]
     avail_5_10 = bands["5-10deg"]["excl_train_ast_and_retired10deg"]
     proj_trails_total = avail_0_5 * 0.671 + avail_5_10 * est_iso_yield
@@ -322,10 +294,9 @@ def audit_bamberg_ecliptic_inventory() -> dict:
         "bands": bands,
         "pilot_5_10_n_plates": n_p,
         "pilot_5_10_skybot_ge5px": tot_sb_g5,
-        "pilot_5_10_det_matched_ge5px": tot_det_g5,
-        "pilot_5_10_det_matched_lt5px": tot_det_l5,
-        "pilot_5_10_raw_ge5px_per_plate": round(raw_yield, 3),
-        "pilot_5_10_est_isolated_ge5px_per_plate": round(est_iso_yield, 3),
+        "pilot_5_10_isolated_matched_ge5px": tot_det_g5,
+        "pilot_5_10_isolated_matched_lt5px": tot_det_l5,
+        "pilot_5_10_isolated_ge5px_per_plate": round(est_iso_yield, 3),
         "strict_total_plates_0_10deg": avail_0_5 + avail_5_10,
         "projected_total_isolated_ge5px_trails_0_10deg": round(proj_trails_total, 1),
         "meets_448_plates_and_301_trails_gate": bool((avail_0_5 + avail_5_10) >= 448 and proj_trails_total >= 290),
