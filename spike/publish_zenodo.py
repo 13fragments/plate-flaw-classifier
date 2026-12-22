@@ -145,7 +145,7 @@ def build_description(hf_commit: str) -> str:
         "<p>Validated only for static and point-source transients (&lt; 5 px trail) on Bamberg "
         "Southern Sky Patrol plates (APPLAUSE archives 203, 204, 205). Not suitable for trailed "
         "moving objects (&gt;= 5 px), non-Bamberg telescopes without retraining, or isolated 32x32 "
-        "cutouts without plate local-PSF context. This model did not discover the Cen X-4 eruption.</p>"
+        "cutouts without plate local-PSF context.</p>"
     )
 
 
