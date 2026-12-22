@@ -1,0 +1,9 @@
+model,parameters,one_core_cutouts_per_sec,confirm_a_iso20_flaw_pass_pct,confirm_a_iso20_stars_kept_pct,ms_per_1000_cutouts_one_core,family
+"APPLAUSE (0.9)",370817,,32.95,74.25,,"Archive CNN"
+"APPLAUSE (matched 90%)",370817,,51.48,90.0,,"Archive CNN"
+"gbdt_local_psf (0 px)",0,,13.39,90.06,,"Tabular PSF"
+"frozen_first (1-cutout)",78819,1400,13.21,91.41,714.3,"1-cutout CNN"
+"frozen_second (1-cutout)",78819,1400,12.06,91.05,714.3,"1-cutout CNN"
+"phase1_full (1-cutout)",78819,1865,9.9,90.86,536.2,"1-cutout CNN"
+"phase2_plate_aware (locked 0.3446, ONNX)",82707,2753,7.12,93.31,363.2,"Plate-aware CNN"
+"phase2_plate_aware (matched 90%, ONNX)",82707,2753,5.51,90.0,363.2,"Plate-aware CNN"

@@ -1,0 +1,67 @@
+{
+  "model_id": "13fragments/plate-flaw-classifier",
+  "version": "1.0.0",
+  "architecture": "PlateAwareNetwork (3-seed fused Conv2d+BatchNorm2d depthwise-separable CNN + 9->24->24 local-PSF MLP)",
+  "parameters_per_seed": 27569,
+  "parameters_total": 82707,
+  "num_seeds": 3,
+  "locked_threshold_logit": 0.3446,
+  "threshold_calibration_split": "dev_expanded (12 fresh Bamberg fields, 90 plates, dev-93% weighted iso20 star recall)",
+  "input_contract": {
+    "image_3ch": {
+      "shape": [
+        "batch",
+        3,
+        32,
+        32
+      ],
+      "dtype": "float32",
+      "channels": [
+        "cutout_norm",
+        "local_psf_norm",
+        "cutout_norm - local_psf_norm"
+      ]
+    },
+    "z9": {
+      "shape": [
+        "batch",
+        9
+      ],
+      "dtype": "float32",
+      "features": [
+        "z_elongation",
+        "z_flux_radius",
+        "z_a_source",
+        "z_b_source",
+        "z_isoarea",
+        "z_flux_max",
+        "z_background",
+        "z_conc",
+        "z_snr_proxy"
+      ],
+      "scale": "clipped [-15, 15] / 5.0"
+    },
+    "normalization": "per-cutout full-patch arcsinh((x - median) / max(1.4826 * MAD, 1.0)), clipped [-8, 8], quantized int8 * 16 / 16",
+    "local_psf_grid": "6x6 spatial x 5 mag_auto bins [8.5, 9.5, 10.5, 11.5] subpixel-registered median of clean detections on same plate"
+  },
+  "scope": {
+    "in_scope": "Static and point-source transients (<5 px trail) on Bamberg Southern Sky Patrol glass plates (APPLAUSE DR4 archives 203, 204, 205)",
+    "out_of_scope": [
+      "Trailed moving objects (>=5 px streak)",
+      "Zero-shot transfer to non-Bamberg surveys (failed on Hamburg 110/111)",
+      "Isolated 32x32 cutouts without plate local-PSF context"
+    ]
+  },
+  "license": "CC-BY-NC-4.0",
+  "export_verification": {
+    "onnx_bytes": 338140,
+    "pytorch_bytes_3seeds": 401049,
+    "max_diff_onnx_vs_pytorch_unfused": 1.9e-06,
+    "max_diff_onnx_vs_pytorch_fused": 1.9e-06,
+    "singleton_vs_batch_max_diff": 0.0,
+    "onnx_one_core_cutouts_per_sec": 2753,
+    "onnx_ms_per_1000_cutouts_one_core": 363.2,
+    "pytorch_fused_one_core_cutouts_per_sec": 1880,
+    "pytorch_ms_per_1000_cutouts_one_core": 531.9
+  }
+}

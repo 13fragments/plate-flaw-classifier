@@ -1,0 +1,36 @@
+plate-flaw-classifier (13fragments)
+
+Model weights and worked example assets are licensed under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). Code and inference
+scripts are licensed under the MIT License (see LICENSE).
+
+Data sources and required attributions
+
+- Gaia Data Release 3 (Gaia DR3)
+  This work has made use of data from the European Space Agency (ESA) mission
+  Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing
+  and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium).
+  Funding for the DPAC has been provided by national institutions, in particular
+  the institutions participating in the Gaia Multilateral Agreement.
+  Gaia DR3 catalog access: https://gea.esac.esa.int/archive/ (and GAVO / NOIRLab
+  mirrors). License: ESA CC BY-NC 3.0 IGO.
+
+- APPLAUSE Data Release 4 (APPLAUSE DR4)
+  Funding for APPLAUSE has been provided by DFG (German Research Foundation,
+  Grant), Leibniz Institute for Astrophysics Potsdam (AIP), Dr. Remeis
+  Sternwarte Bamberg (University Nuernberg/Erlangen), the Hamburger Sternwarte
+  (University of Hamburg) and Tartu Observatory. Plate material also has been
+  made available from Thueringer Landessternwarte Tautenburg and Vatican
+  Observatory.
+  Archive: https://www.plate-archive.org/. Stated license: CC0 1.0.
+
+- SkyBoT (IMCCE)
+  Known solar system object ephemerides and apparent angular rates for moving-object
+  validation (Confirmation B) were queried from the SkyBoT service of IMCCE
+  (Institut de Mecanique Celeste et de Calcul des Ephemerides):
+  https://ssp.imcce.fr/webservices/skybot/
+
+Software dependencies
+
+- PyTorch (BSD-3-Clause), ONNX and ONNX Runtime (MIT), NumPy (BSD-3-Clause),
+  SciPy (BSD-3-Clause), scikit-learn (BSD-3-Clause), Astropy (BSD-3-Clause).
