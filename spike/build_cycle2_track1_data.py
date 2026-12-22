@@ -77,7 +77,7 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
         return out
 
     cols = T2_SOURCE_COLS if full_t2 else POS_COLS
-    for retry in range(2):
+    for retry in range(4):
         try:
             where = f"plate_id={plate} AND scan_id={scan_id} AND solution_num=1" if scan_id is not None else f"plate_id={plate} AND solution_num=1"
             sol = tap_query_ok(f"SELECT scan_id, header_wcs, scamp_sigma_mean, pixel_scale FROM applause_dr4.solution WHERE {where}")
@@ -120,9 +120,10 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
             np.savez_compressed(cpath, **save_d)
             return out
         except ConnectionError:
-            if retry == 0:
-                print(f"    APPLAUSE slots busy on plate={plate}; waiting 30s politely...", flush=True)
-                time.sleep(30)
+            if retry < 3:
+                wait_s = 45 * (retry + 1)
+                print(f"    APPLAUSE slots busy on plate={plate}; waiting {wait_s}s politely...", flush=True)
+                time.sleep(wait_s)
                 continue
             raise
         except Exception as exc:

@@ -249,13 +249,40 @@ def eval_operating_masks(fields: list[dict], keep_masks: list[np.ndarray]) -> di
     }
 
 
-def calibrate_unsupervised_q_on_train(
-    train_groups: dict[str, list[dict]], feat_key: str, target_star: float = 0.915, target_faint: float = 0.87
-) -> tuple[float, float]:
-    """Select unsupervised anchor quantile q strictly via leave-one-archive-out on training archives."""
+def apply_upper_mode_adaptation(
+    fld: dict, s_main: np.ndarray, s_anc: np.ndarray, tau_global: float, mu_global: float, slope: float = 0.50, n0: float = 100.0
+) -> np.ndarray:
+    """Dust-immune shrunk upper-mode plate adaptation using label-free bright anchors only.
+
+    Estimates plate upper stellar mode mu_p = q75(bright anchors, mag_rank <= 0.40), shrunk toward
+    mu_global, and shifts the global cutoff proportionally: tau_p = tau_global + slope * (mu_p - mu_global).
+    """
+    pidx = fld["plate_idx"]
+    apidx = fld["anchor_plate_idx"]
+    amr = fld["anchor_mag_rank"]
+    keep = np.zeros(len(s_main), dtype=bool)
+    for p in np.unique(pidx):
+        pm = pidx == p
+        am = apidx == p
+        br = am & (amr <= 0.40)
+        sa = s_anc[br] if br.sum() >= 25 else s_anc[am]
+        if len(sa) < 15:
+            mu_p = mu_global
+        else:
+            mu_raw = float(np.quantile(sa, 0.75))
+            w = len(sa) / (len(sa) + n0)
+            mu_p = w * mu_raw + (1.0 - w) * mu_global
+        keep[pm] = s_main[pm] >= (tau_global + slope * (mu_p - mu_global))
+    return keep
+
+
+def calibrate_unsupervised_on_train(
+    train_groups: dict[str, list[dict]], feat_key: str, target_star: float = 0.905, target_faint: float = 0.78
+) -> dict:
+    """Freeze both tail-quantile q and upper-mode offset delta strictly via LOO-archive CV on train."""
     arch_names = list(train_groups.keys())
     oof_fields, oof_sm, oof_sa = [], [], []
-    all_star_scores = []
+    all_star_scores, all_br_anc = [], []
 
     for hold in arch_names:
         tr_sub = {k: v for k, v in train_groups.items() if k != hold}
@@ -269,16 +296,24 @@ def calibrate_unsupervised_q_on_train(
             st = fld["iso_psf"] & (fld["label"] == STAR)
             if st.any():
                 all_star_scores.append(sm[st])
+            br = fld["anchor_mag_rank"] <= 0.40
+            if br.any():
+                all_br_anc.append(sa[br])
 
     tau_global = float(np.quantile(np.concatenate(all_star_scores), 0.10))
+    mu_global = float(np.quantile(np.concatenate(all_br_anc), 0.75))
+
     best_q = 0.05
-    # Choose the LARGEST q (strictest threshold = fewest flaws) that still satisfies recall & faint recall on LOO train!
     for q in np.linspace(0.01, 0.22, 43):
         masks = [apply_unsupervised_adaptation(f, sm, sa, float(q), tau_global) for f, sm, sa in zip(oof_fields, oof_sm, oof_sa)]
         res = eval_operating_masks(oof_fields, masks)
         if res["star_keep"] >= target_star and res["faint_star_keep"] >= target_faint:
             best_q = float(q)
-    return round(best_q, 4), round(tau_global, 4)
+
+    return {
+        "q": round(best_q, 4), "tau_global": round(tau_global, 4),
+        "slope": 0.50, "mu_global": round(mu_global, 4),
+    }
 
 
 def benchmark_speed_1core(model, det_sample_path: Path) -> dict:
@@ -336,17 +371,17 @@ def main() -> None:
         global_cutoffs[name] = float(np.quantile(st_scores, 0.10))
         print(f"Trained {name:12s}: X={X.shape}, global_thr90={global_cutoffs[name]:.4f}", flush=True)
 
-    # 2. Freeze unsupervised plate adaptation quantile q strictly on training archives via LOO-archive CV
+    # 2. Freeze unsupervised plate adaptation params strictly on training archives via LOO-archive CV
     print("\nCalibrating zero-label unsupervised plate adaptation strictly on training archives (203/204/205, 208, 101)...", flush=True)
     tr_multi = {"bamberg": b_train, "208": a208, "101": a101}
-    q_t2, tau_t2 = calibrate_unsupervised_q_on_train(tr_multi, "X_t2")
-    q_t1, tau_t1 = calibrate_unsupervised_q_on_train(tr_multi, "X_t1")
-    print(f"  Frozen unsupervised params: T2 (q={q_t2}, tau_global={tau_t2}), T1 (q={q_t1}, tau_global={tau_t1})", flush=True)
+    cal_t2 = calibrate_unsupervised_on_train(tr_multi, "X_t2")
+    cal_t1 = calibrate_unsupervised_on_train(tr_multi, "X_t1")
+    print(f"  Frozen unsupervised params: T2={cal_t2}, T1={cal_t1}", flush=True)
 
     # 3. Evaluate all models on unseen dev_transfer archives (106, 102) + Bamberg dev_expanded
     eval_sets = {"106_hamburg_ag": a106, "102_hamburg_gs": a102, "bamberg_dev_expanded": b_dev}
     report = {
-        "frozen_unsupervised_params": {"t2_multi": {"q": q_t2, "tau_global": tau_t2}, "t1_multi": {"q": q_t1, "tau_global": tau_t1}},
+        "frozen_unsupervised_params": {"t2_multi": cal_t2, "t1_multi": cal_t1},
         "eval": {},
         "top_features_t2_multi": {},
     }
@@ -354,9 +389,8 @@ def main() -> None:
     for ename, fields in eval_sets.items():
         print(f"\n=== Evaluating on {ename} ({len(fields)} fields) ===", flush=True)
         app_scores = [score_field(None, f, "applause")[0] for f in fields]
-        res_e = {"matched90_vs_applause": {}, "fixed_cutoff": {}, "unsupervised_adaptation": {}}
+        res_e = {"matched90_vs_applause": {}, "fixed_cutoff": {}, "unsupervised_tail_quantile": {}, "unsupervised_upper_mode": {}}
 
-        # APPLAUSE baseline at standard >= 0.90 cutoff and matched-90
         res_e["fixed_cutoff"]["applause_0.9"] = eval_operating_masks(fields, [s >= 0.90 for s in app_scores])
         res_e["matched90_vs_applause"]["applause"] = paired_field_bootstrap_ratio(fields, app_scores, app_scores)
 
@@ -367,18 +401,16 @@ def main() -> None:
             m90 = paired_field_bootstrap_ratio(fields, sm_list, app_scores)
             res_e["matched90_vs_applause"][name] = m90
             res_e["fixed_cutoff"][name] = eval_operating_masks(fields, [s >= global_cutoffs[name] for s in sm_list])
-            if name in ("t1_bamberg", "t1_multi"):
-                q_use, tg_use = q_t1, tau_t1
-            elif name in ("t2_bamberg", "t2_multi"):
-                q_use, tg_use = q_t2, tau_t2
-            else:
-                q_use, tg_use = q_t2, global_cutoffs[name]
-            adapt_masks = [apply_unsupervised_adaptation(f, sm, sa, q_use, tg_use) for f, sm, sa in zip(fields, sm_list, sa_list)]
-            res_e["unsupervised_adaptation"][name] = eval_operating_masks(fields, adapt_masks)
+            cal = cal_t1 if name in ("t1_bamberg", "t1_multi") else cal_t2
+            tail_masks = [apply_unsupervised_adaptation(f, sm, sa, cal["q"], cal["tau_global"]) for f, sm, sa in zip(fields, sm_list, sa_list)]
+            um_masks = [apply_upper_mode_adaptation(f, sm, sa, global_cutoffs[name], cal["mu_global"], slope=cal["slope"]) for f, sm, sa in zip(fields, sm_list, sa_list)]
+            res_e["unsupervised_tail_quantile"][name] = eval_operating_masks(fields, tail_masks)
+            res_e["unsupervised_upper_mode"][name] = eval_operating_masks(fields, um_masks)
+            um = res_e["unsupervised_upper_mode"][name]
             print(
-                f"  {name:12s} | matched90 FPR={m90['fpr90']*100:5.1f}% (vs APP {m90['ref_fpr90']*100:4.1f}%, {m90['reduction_pct']:+5.1f}%, CI {m90['ci95_ratio']}) "
-                f"| adapt: star={res_e['unsupervised_adaptation'][name]['star_keep']*100:5.1f}% (faint {res_e['unsupervised_adaptation'][name]['faint_star_keep']*100:5.1f}%), "
-                f"flaw={res_e['unsupervised_adaptation'][name]['flaw_fpr']*100:5.1f}%, ops/pl={res_e['unsupervised_adaptation'][name]['mean_ops_per_plate']:6.1f}",
+                f"  {name:12s} | m90 FPR={m90['fpr90']*100:5.1f}% (vs APP {m90['ref_fpr90']*100:4.1f}%, {m90['reduction_pct']:+5.1f}%, CI {m90['ci95_ratio']}) "
+                f"| upper-mode: star={um['star_keep']*100:5.1f}% (faint {um['faint_star_keep']*100:5.1f}%), "
+                f"flaw={um['flaw_fpr']*100:5.1f}%, ops/pl={um['mean_ops_per_plate']:6.1f}",
                 flush=True,
             )
 
@@ -411,8 +443,8 @@ def main() -> None:
     pass_102 = e102["matched90_vs_applause"]["t2_multi"]["reduction_pct"] >= 25.0 and e102["matched90_vs_applause"]["t2_multi"]["ci95_ratio"][1] < 1.0
     pass_dev = edev["matched90_vs_applause"]["t2_multi"]["fpr90"] <= edev["matched90_vs_applause"]["t0_bamberg"]["fpr90"] + 0.005
     pass_speed = report.get("speed_benchmark_1core", {}).get("candidates_per_sec_1core", 0.0) >= 1000.0
-    ad_106 = e106["unsupervised_adaptation"]["t2_multi"]
-    ad_102 = e102["unsupervised_adaptation"]["t2_multi"]
+    ad_106 = e106["unsupervised_upper_mode"]["t2_multi"]
+    ad_102 = e102["unsupervised_upper_mode"]["t2_multi"]
     pass_adapt = ad_106["star_keep"] >= 0.85 and ad_102["star_keep"] >= 0.85 and (0.5 * (ad_106["star_keep"] + ad_102["star_keep"])) >= 0.90
     report["gate_summary"] = {
         "pass_106_ge25pct": bool(pass_106),
