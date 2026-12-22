@@ -83,8 +83,10 @@ Downloadable assets: [pareto_metrics.csv](eval/pareto_metrics.csv) | [pareto_fla
 - `docs/experiments.md`: full preregistered plans, decision rules, Round 0–Phase 3 logs, and decision log.
 - `spike/`: data pipeline, training, and single-use confirmation scripts (`spike/results/` holds raw JSON traces).
 
-## Sources
+## Sources and citation
 
+- Zenodo archive (`v1.0.0`): [doi:10.5281/zenodo.25520966](https://doi.org/10.5281/zenodo.25520966) (see [CITATION.cff](CITATION.cff))
+- Hugging Face model: [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier)
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections (CC0 1.0)
 - [Gaia DR3](https://gea.esac.esa.int/archive/): star positions and magnitudes (ESA CC BY-NC 3.0 IGO)
 - [SkyBoT](https://ssp.imcce.fr/webservices/skybot/), IMCCE: known asteroid positions and rates

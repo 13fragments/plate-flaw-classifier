@@ -137,5 +137,5 @@ is_star = logits >= 0.3446
 ## Sources and code
 
 - GitHub repository (training code, sealed evaluation scripts, full experiment log): [13fragments/plate-flaw-classifier](https://github.com/13fragments/plate-flaw-classifier)
-- Citation metadata: [CITATION.cff](CITATION.cff)
+- Zenodo archive (`v1.0.0`): [doi:10.5281/zenodo.25520966](https://doi.org/10.5281/zenodo.25520966) ([CITATION.cff](CITATION.cff))
 - Data attributions: [NOTICE](NOTICE) (Gaia DR3 ESA/DPAC, APPLAUSE DR4, SkyBoT IMCCE)

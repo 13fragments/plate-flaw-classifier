@@ -19,6 +19,7 @@ authors:
     affiliation: "13fragments"
     orcid: "https://orcid.org/0009-0004-8520-1529"
 version: "1.0.0"
+doi: "10.5281/zenodo.25520966"
 date-released: "2026-12-22"
 repository-code: "https://github.com/13fragments/plate-flaw-classifier"
 url: "https://huggingface.co/13fragments/plate-flaw-classifier"
