@@ -637,6 +637,43 @@ Per the Phase 3 stop rule, model development stops here (no retraining and no po
 
 Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `spike/run_confirm_c_hamburg.py`, `spike/inputs/confirm_b_plates.json`, `spike/inputs/confirm_c_hamburg_fields.json`, `spike/results/phase3_confirm_a_bamberg.json`, `spike/results/phase3_confirm_b_asteroids.json`, and `spike/results/phase3_confirm_c_hamburg.json`.
 
+## Cycle 2 Round 0 plan — cross-archive generalization (Track 1) and trailed moving objects (Track 2)
+
+Written on 2026-12-22, after publishing `plate_flaw_bamberg_v1` (`v1.0.0`, Zenodo `10.5281/zenodo.25520966`) and reviewing both proposed follow-on tracks with Codex (`gpt-6.3-astra`, `xhigh`). `plate_flaw_bamberg_v1` stays frozen and untouched. No CNN training campaign is authorized in Round 0.
+
+### Motivation and newly measured baseline diagnostics
+
+- **Track 1 (cross-archive generalization):** APPLAUSE DR4 holds `68,399` solved plates across `25` archives; Bamberg South (`203/204/205`, `18,566` plates) is `27%`. Cached Confirmation C cutouts explain why Bamberg CNNs failed on Hamburg `110/111`: Bamberg stars are soft (`|dx| = 0.17` vs flaws `0.34`, core `-2.18`, corner std `0.37`), whereas Hamburg stars are sharp (`|dx| = 0.37`, core `-2.79`, corner std `0.55`). Every Bamberg CNN learned a raw sharpness/contrast shortcut, while `gbdt_local_psf` cut Hamburg flaws `44%` zero-shot (`38.5%` vs APPLAUSE `69.0%`).
+- **Track 2 (trailed moving objects, `>= 5` px):** On Confirmation B, `302/473` (`64%`) of matched SkyBoT asteroids trail `5` to `15` px (`median 6.27`, `max 14.85`). `frozen_second` already retains `91.1%` (`275/302`), whereas `phase2_plate_aware` drops to `69.2%` (`209/302`). On `dev_expanded`, `64.3%` (`49,077/76,359`) of flaws have `elong >= 1.5` (`~545` elongated flaws per plate, median `z_b_source = -0.84`). The real bottleneck is false-alarm inspection workload per full plate (`W_p`) and remaining unused ecliptic inventory (`337` plates left in `|β| < 5°`, all South Africa `203`).
+
+### Archive split frozen before Round 0 (Track 1)
+
+- **Existing training:** Bamberg South `203/204/205` (`22` training fields).
+- **New training candidates:** `208` (Bamberg North), `101` (Hamburg Lippert), `103` (Hamburg 1m-Spiegel).
+- **Development transfer (authorized in `AGENTS.md`):** `106` (Hamburg AG-Teleskop), `102` (Hamburg Grosser Schmidt).
+- **Sealed single-use confirmation (no downloads, scoring, or tuning in dev):** `301` (Tartu Old Observatory) and `401` (Tautenburg 2m Schmidt). Metadata-only inspection of `301`/`401` table structure (`phot_calib`, strip/process multiplicity) is allowed in Stage 0A without downloading any scans or source tables.
+- **Retired (no reuse):** all Phase 1–3 retired sets including Confirmation C (`110/111`).
+
+### Round 0 stages (single serial TAP queue, `/mnt/data` only, `<= 4 GB` RAM)
+
+1. **Stage 0A — TAP completeness fix and archive metadata audit (`spike/audit_cycle2_stage0a.py`):**
+   - Fix `tap_query_ok()` and `archive.py` to parse every `QUERY_STATUS` element in VOTable responses (rejecting trailing `OVERFLOW`/`ERROR` after `<TABLE>`) and abort immediately on `remaining connection slots`.
+   - Query APPLAUSE metadata (`plate`, `exposure`, `solution`, `phot_calib`, `scan`) across `208`, `101`, `103`, `106`, `102` (plus structure-only metadata for `301`, `401`) to measure direct single-exposure counts, `method_code`/`prism`/`grating` traps, photometric depth distributions, pixel scales, scan dimensions, and multi-strip/process multiplicity per physical glass plate.
+2. **Stage 0B — Cross-archive 20-scan ground-truth and physics audit (`spike/audit_cycle2_stage0b.py`):**
+   - Select `2` fields (`1` dense, `1` sparse) × `2` image plates (`20` image scans max) plus `12` independent reference catalogs per field across `208`, `101`, `103`, `106`, `102` (sampling deep exposures in `103`/`102`), strictly disjoint from retired sets.
+   - Stream one scan at a time (`<= 2 GB` retained on `/mnt/data`). Infer polarity automatically, query epoch-propagated Gaia DR3 to archive-appropriate depth (`G <= 20.5` where needed), measure shifted-position chance-neighbor rates across density strata, audit `sextractor_flags` bit frequencies, estimate usable image area, and reserve `2` independent references to estimate flaw-pool contamination.
+   - Measure baseline transfer of `T0` (existing 22-feature GBDT) vs `T1` (strictly 9-residual GBDT, zero raw units) on the audited plates.
+3. **Stage 0C — Catalog-only Track 2 feasibility audit (`spike/audit_cycle2_stage0c.py`, zero FITS downloads):**
+   - Decompose `phase2_plate_aware`'s linear head (`128`-dim CNN embedding vs `24`-dim MLP embedding + bias) on `dev_expanded` elongated stars/flaws to isolate image vs tabular causality.
+   - Inventory ALL unused Bamberg (`203/204/205`) solved single-exposure direct plates in `|β| < 5°` and `5° <= |β| < 10°` (strictly excluding Round 3's `240` plates, Confirmation B's `450` plates, and all train/dev/sealed footprints), and estimate matched `>= 5` px trail yield via SkyBoT catalog queries on a stratified `60`-plate sample in `5° <= |β| < 10°` (zero scan downloads).
+
+### Decision rules
+
+- **Track 1 (0A + 0B) advances to Phase 1 (plate-relative tabular transfer `T1`/`T2` and unsupervised plate adaptation)** if at least `4` of `5` audit archives (`208`, `101`, `103`, `106`, `102`), including at least one deep archive (`103` or `102`), achieve `< 10%` estimated contamination (independent repeat + shifted-position checks), `>= 70%` eligible image area, and sufficient matched stars/flaws across brightness strata. If fewer than `4` archives clear label integrity, stop and narrow scope to the passing archives only.
+- **Track 2 (0C) advances to a 32-plate real-trail physical-fitter pilot** only if unused Bamberg ecliptic inventory supports `>= 448` suitable plates and `>= 204` expected `>= 5` px trails in a sealed `320`-plate confirmation split (accounting for clustering). Otherwise, keep Track 2 exploratory and preserve remaining confirmation plates.
+
+Cost cap: no cash, Hetzner 4-core CPU server, `<= 2 GB` retained disk on `/mnt/data` (keeping `>= 6 GB` free), one serial APPLAUSE TAP request in flight.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -662,3 +699,4 @@ Files: `spike/run_confirm_a_bamberg.py`, `spike/run_confirm_b_asteroids.py`, `sp
 - 2026-12-18: Confirmation A (`sealed_confirm_a_bamberg`, `11/12` astrometrically usable fields, `100` plates, `76,068` `iso20` flaws) passed all `7/7` preregistered checks: `-40.93%` flaws vs `frozen_second` (`CI [0.538, 0.663]`) with `+2.27` pp higher star recall (`93.31%` vs `91.05%`), `-51.61%` at matched exact 90% recall, `11/11` fields improved, and `1,995` cutouts/s/core. Confirmation B Stage 1 finished `450/450` plates (`473` asteroids, `40` `< 1.5` px), then Stage 2 and Confirmation C paused on an upstream APPLAUSE DR4 PostgreSQL `remaining connection slots` outage; checking once daily at 09:00Z to resume automatically. Reason: record Confirmation A immediately and avoid hammering a wedged public database over the weekend.
 - 2026-12-21: Phase 3 complete and model development stopped per stop rule. Confirmation B (`242/242` plates, `473` asteroids, `0.019%` chance rate) kept `37/40` (`92.5%`) of `< 1.5` px static-like asteroids vs `38/40` (`95.0%`) for `frozen_second` (`-2.5` pp; formal lower-95% CI `-10.26` pp missed `-3` pp due to `n = 40` sample width), kept `158/171` (`92.4%`) up to `5` px vs `151/171` (`88.3%`) for APPLAUSE `0.9`, and dropped sharply on `>= 5` px streaked trails (`77.6%` / `60.3%`), confirming Specialist #1's point-source boundary. Confirmation C (`7/8` Hamburg `110/111` fields, `55` plates, `45,967` flaws) returned `FAIL_BAMBERG_ONLY` (`38.7%` star keep at Bamberg cutoff; `70.1%` vs `69.0%` APPLAUSE at matched 90% `iso20`, while pixel-free `gbdt_local_psf` hit `38.5%`). Reason: `phase2_plate_aware` (`0.3446`, `82.7k` params, `1,995` cutouts/s/core) is validated strictly as a Bamberg Southern Sky Patrol point-source transient classifier; stop training and proceed only to pre-release visual spot-check and packaging if desired.
 - 2026-12-22: Completed the 100-cutout blind visual spot-check on Confirmation A errors (zero systematic pipeline defects) and packaged `plate_flaw_bamberg_v1` (`338 KB` fused ONNX at `2,753` cutouts/s/core, `401 KB` PyTorch, `classify_plates.py`, CC BY-NC 4.0 weights with Gaia DR3/APPLAUSE/SkyBoT attribution) for release to `13fragments/plate-flaw-classifier` on GitHub and Hugging Face. Reason: owner approved publishing the sealed Bamberg point-source release.
+- 2026-12-22: Published `plate_flaw_bamberg_v1` (`v1.0.0`, Zenodo `10.5281/zenodo.25520966`, Hugging Face, GitHub public, `13fragments.com/models/`) and started Cycle 2 Round 0 (`0A` TAP overflow fix + metadata audit, `0B` 20-scan cross-archive ground-truth audit across `208/101/103/106/102`, `0C` catalog-only Track 2 ecliptic inventory + logit decomposition). Extended `AGENTS.md` to designate `106` and `102` as Track 1 dev archives while sealing `301` (Tartu) and `401` (Tautenburg) untouched for single-use confirmation. Reason: Codex (`gpt-6.3-astra`, `xhigh`) review showed Track 1 has strong tabular transfer evidence and Track 2 requires catalog-only yield verification before any FITS downloads or CNN training.

@@ -65,21 +65,28 @@ SEED = 20261217
 
 
 def tap_query_ok(sql, maxrec=500000):
-    """Query APPLAUSE TAP strictly rejecting OVERFLOW."""
+    """Query APPLAUSE TAP inspecting every QUERY_STATUS tag (including trailing OVERFLOW/ERROR)."""
     data = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": maxrec, "QUERY": sql}).encode()
     for attempt in range(5):
         try:
             req = urllib.request.Request(APPLAUSE_URL, data, {"User-Agent": "research-client"})
             with urllib.request.urlopen(req, timeout=300) as ans:
                 out = ans.read().decode("utf-8", "replace")
-            st = re.search(r'QUERY_STATUS" value="(\w+)"', out)
-            if st and st.group(1) == "OK":
-                return [[c.strip() for c in re.findall(r"<TD>(.*?)</TD>|<TD/>", row, re.S)] for row in re.findall(r"<TR>(.*?)</TR>", out, re.S)]
-            if st and st.group(1) == "OVERFLOW":
+            if "remaining connection slots" in out.lower():
+                raise ConnectionError("APPLAUSE PostgreSQL connection slots exhausted; aborting politely.")
+            statuses = re.findall(r'QUERY_STATUS"\s+value="(\w+)"', out)
+            if "OVERFLOW" in statuses:
                 raise OverflowError(sql[:140])
+            if statuses and "ERROR" not in statuses and all(s == "OK" for s in statuses):
+                return [[c.strip() for c in re.findall(r"<TD>(.*?)</TD>|<TD/>", row, re.S)] for row in re.findall(r"<TR>(.*?)</TR>", out, re.S)]
             err = out[:300]
+        except (OverflowError, ConnectionError):
+            raise
         except OSError as failure:
-            err = repr(failure)[:300]
+            body = failure.read().decode("utf-8", "replace") if hasattr(failure, "read") else ""
+            if "remaining connection slots" in body.lower():
+                raise ConnectionError("APPLAUSE PostgreSQL connection slots exhausted; aborting politely.") from failure
+            err = f"{failure} {body[:250]}"
         time.sleep(5 * (attempt + 1))
     raise RuntimeError(err)
 
