@@ -805,6 +805,38 @@ Run on 2026-12-23 on `ubuntu-8gb-hel1-1` (`32/32` stratified `pilot_32` scans st
 
 Files: `spike/features_t2.py`, `spike/cycle2_track1_manifest.py`, `spike/build_cycle2_track1_data.py`, `spike/eval_cycle2_track1.py`, `spike/inputs/cycle2_track1_manifest.json`, `spike/results/cycle2_track1_build_summary.json`, `spike/results/cycle2_track1_phase1_eval.json`, `spike/build_track2_partitions.py`, `spike/track2_physics.py`, `spike/build_track2_pilot.py`, `spike/eval_track2_pilot.py`, `spike/inputs/track2_partitions.json`, `spike/results/cycle2_track2_pilot_build.json`, and `spike/results/cycle2_track2_pilot_eval.json`.
 
+## Cycle 2 phase 2 — single-use sealed confirmation of `T2_multi` on `301` (Tartu) and `401` (Tautenburg)
+
+Preregistered on 2026-12-23 before fetching any source tables or scores from `301` or `401`. Owner approved proceeding directly to single-use sealed confirmation of our frozen zero-pixel catalog classifier `T2_multi`. Both archives will be permanently retired immediately after this single run.
+
+### Frozen model and operating rules (zero retraining, zero threshold changes)
+
+- **Model artifact:** `spike/data/phase1/cycle2/t1_phase1/models/t2_multi.joblib` (`994.1 KB`, `SHA-256: 7c226b29c149957aaca59959a8e77c139cd975c42a66c941a13e6f36419993c1`), trained solely on Bamberg South (`203/204/205`) + Bamberg North (`208`) + Hamburg Lippert (`101`) using the 64 strictly dimensionless features in `spike/features_t2.py`.
+- **Primary zero-label operating point (shrunk upper-mode plate adaptation):** `tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`, where `mu_p` is the `75th` percentile of bright (`mag_rank <= 0.40`) label-free anchors on physical plate `p` shrunk toward `5.1125` (`n0 = 100`).
+- **Secondary reporting point:** fixed global cutoff `score >= 0.1959`, plus diagnostic comparators `APPLAUSE` (`model_prediction` and `>= 0.90`), `T0_bamberg`, and `T1_multi` (comparators do not alter the confirmation verdict).
+
+### Sealed confirmation manifests and 5-strip ingestion (`spike/cycle2_confirm_manifest.py`, `spike/run_cycle2_confirm_301_401.py`)
+
+1. **`301` (Tartu Old Observatory, `4.13 "/px` Petzval and `8.1 "/px` Zeiss):** `12` footprint-disjoint fields × `4` physical plates (`48` plates total): all `5` native same-archive Tartu fields (`>= 16` Tartu plates each, `10` primary + `2` audit Tartu refs) plus `7` sky-disjoint Tartu fields (`>= 7°` apart, supplemented with non-overlapping `101`/`208` sky-repeat refs excluding all training image plates). Report both all `12` fields and the `5` pure native fields separately.
+2. **`401` (Tautenburg 2m Schmidt, `0.514 "/px`, ultra-deep `16.4–19.8` mag, 5 overlapping strips/plate):** `12` footprint-disjoint native fields (`>= 3.5°` apart, spanning sparse to dense sky) × `4` complete 5-strip physical plates (`48` physical glass plates, `~240` strips) + `12` independent physical reference plates (`10` primary + `2` audit) per field.
+   - **Mandatory physical-plate 5-strip handling:** Compute `T2` features per strip in each strip's own SExtractor coordinate frame, then deduplicate strip-overlap detections within each physical `plate_id` via a `2.0"` sky KD-tree keeping the detection with larger `dist_edge` (strictly inference-available). Deduplicate each reference physical plate's strips identically so each independent glass plate contributes at most `+1` to coverage/repeat counts, never self-matching across strips of the same glass plate.
+3. **Ground-truth and operational rules:** Zero FITS downloads; single serial APPLAUSE TAP queue (`1` metadata JOIN per physical plate + `2.5–3.5 s` polite spacing); `Gaia -> plate` `6×6` bright-star cell screening (`G < min(13.5, faint_limit - 2.0)`, `>= 65%` recovery and `>= 8` physical ref coverage); `2`-held-out physical reference contamination audit + 8-angle shifted controls; track `STAR`, `FLAW`, and `OPEN` counts/weights per physical plate.
+
+### Preregistered confirmation decision rule
+
+Each sealed archive (`301` Tartu and `401` Tautenburg) must pass **independently**:
+
+1. **Label integrity:** Mean estimated flaw contamination `< 10%` and `>= 8` usable fields (`>= 50` isolated stars and `>= 50` isolated flaws per field).
+2. **Ranking superiority:** `T2_multi` achieves **`>= 30%` fewer surviving flaws than APPLAUSE** at matched 90% star recall (`ratio <= 0.70`) with upper paired field-cluster 95% bootstrap CI ratio `< 1.0`.
+3. **Deployed zero-label operating point (shrunk upper-mode adaptation):** retains `>= 85%` stars on that archive (`>= 90%` equal-archive mean across passing sealed archives), faint-quartile star retention within `3 pp` of `APPLAUSE >= 0.90` (or higher), and strictly lower labeled flaw pass rate than `APPLAUSE >= 0.90`.
+4. **Compute speed:** `>= 1,000` candidates/s on 1 CPU core verified on a full `401` physical plate.
+
+- **PASS_PORTABLE_APPLAUSE:** Both `301` and `401` pass independently → ready to package and release `plate_flaw_applause_tabular_v1`.
+- **PARTIAL_SCOPE:** Only one sealed archive passes → publish strictly the validated scope and diagnose the failing archive without reusing `301`/`401`.
+- **FAIL:** Neither passes → halt Track 1 tabular release and diagnose cleanly.
+
+Cost cap: no cash, Hetzner 4-core CPU server, `<= 4 GB` RAM, `>= 6 GB` free on `/mnt/data`, catalog-only (zero FITS downloads).
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -835,3 +867,4 @@ Files: `spike/features_t2.py`, `spike/cycle2_track1_manifest.py`, `spike/build_c
 - 2026-12-22: Owner approved Option 3 — run Track 1 Phase 1 (catalog-only `T0`/`T1`/`T2` + unsupervised plate adaptation on `203/204/205` + `208` + `101` train vs `106` + `102` + `dev_expanded` dev) first, then follow with Track 2's 32-plate real-trail physical-fitter pilot. Reason: both tracks cleared Round 0; landing CPU-only tabular transfer first requires zero FITS downloads and establishes the bar before any neural work.
 - 2026-12-23: Track 1 Phase 1 finalized across all `12/12` `dev_expanded` fields (`90` plates) after switching APPLAUSE catalog fetches to a 2-query-per-plate SQL JOIN (`3.5–4.0 s` spacing): `T2_multi` (`994 KB`, `18,895` candidates/s/core) achieved `-82.1%` matched-90% flaws vs APPLAUSE on `dev_expanded` (`6.7%` vs `37.4%`, CI `[0.156, 0.200]`; `90.9%` star / `78.2%` faint / `7.3%` flaw / `173` ops with shrunk upper-mode adaptation), alongside `-81.2%` on unseen deep `102` (`9.4%`) and `-46.5%` on unseen `106` (`33.1%`), passing all 5/5 gates cleanly; launched Track 2's 32-plate real-trail physical-fitter pilot (`build_track2_pilot.py` -> `eval_track2_pilot.py`). Reason: throttled SQL JOIN eliminated APPLAUSE connection-slot exhaustion and completed the full Track 1 development benchmark.
 - 2026-12-23: Track 2 32-plate real-trail pilot complete (`spike/results/cycle2_track2_pilot_eval.json`); verdict `STOP_DIAGNOSE_HIGH_WORKLOAD` per preregistered stop rule. Across `32` unbiased Bamberg exposures (`15` matched isolated `>= 5` px trails, `0.469`/plate, `DEFF = 1.061`, `21/32` zero-trail plates), `8/9` `5–8` px trails were near-round (shorter than bright-star PSF diameter) and already kept by `plate_flaw_bamberg_v1`, yielding `W_p = 9,351` pre-Gaia (`5,079` star FA/`10k`) and `659–1,567` post-Gaia `G < 15` survivors/plate at `80%` CV recall; even in the true `>= 8` px streak regime (`6/6` kept by `frozen_second >= 0.85` + 6 physical streak rules), `363` non-Gaia survivors/plate (`133` blended stars, `70` flaws; `78` rescued from `p2 < 0.34`) remained vs the `<= 10` target (`<= 30` advance gate). Halting Track 2 on Bamberg before any `dev_64` / `sealed_confirm_360` downloads or neural training. Reason: coarse `3.55 "/px` Bamberg patrol plates cannot separate short asteroid streaks from stars and blended pairs on a single plate without prior deep static-sky subtraction or finer-scale optics (`0.5"–1.4"/px`).
+- 2026-12-23: Owner approved Option 1 — run single-use sealed confirmation of frozen `T2_multi` (`SHA-256: 7c226b29...`, shrunk upper-mode adaptation `tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`) on sealed archives `301` (Tartu, `12` fields × `4` plates) and `401` (Tautenburg 2m Schmidt, `12` native 5-strip fields × `4` physical plates with `2.0"` strip-overlap deduplication). Reason: `T2_multi` cleared all 5/5 Track 1 Phase 1 gates with zero FITS downloads at `18,895` candidates/s/core; confirming independently on Tartu and Tautenburg tests true multi-institution, multi-scale transfer before any public release.
