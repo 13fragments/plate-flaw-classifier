@@ -229,11 +229,11 @@ def process_pilot_plate(pinfo: dict, f2_models, p2_models) -> dict:
         sb_path.write_text(json.dumps(known, indent=1))
         time.sleep(0.35)
 
-    # 2. Gaia DR3 over plate footprint (G < 16.0 for stationary-star false-alarm rate + asteroid isolation)
+    # 2. Gaia DR3 over plate footprint (G < 15.0 for stationary-star false-alarm rate; G < 18 near asteroids below)
     year_mid = 2000.0 + (pinfo["jd"] - 2451545.0) / 365.25
     box_ra = (float(np.min(d["ra"])) - 0.2, float(np.max(d["ra"])) + 0.2)
     box_dec = (float(np.min(d["dec"])) - 0.2, float(np.max(d["dec"])) + 0.2)
-    gaia_raw = fetch_gaia_cone_pm(f"t2_p{pid}", pinfo["ra"], pinfo["dec"], 8.5, 16.0, box_ra=box_ra, box_dec=box_dec)
+    gaia_raw = fetch_gaia_cone_pm(f"t2_p{pid}", pinfo["ra"], pinfo["dec"], 8.5, 15.0, box_ra=box_ra, box_dec=box_dec)
     gra, gdec = propagate_gaia(gaia_raw, year_mid)
     g_tree = cKDTree(unit_vecs(gra, gdec))
 
@@ -277,11 +277,14 @@ def process_pilot_plate(pinfo: dict, f2_models, p2_models) -> dict:
     is_gaia_star = (g_dist < chord(8.0)) & (~ast_isolated)
 
     # 3. Stream single FITS scan via memmap (< 50 MB RAM!)
-    srow = tap_query_ok(f"SELECT filename_scan FROM applause_dr4.scan WHERE scan_id={d['scan']}")
-    time.sleep(0.3)
-    if not srow:
-        return {"plate": pid, "status": "no_scan_url"}
-    mm, h_img, w_img, bzero = stream_scan_memmap(srow[0][0])
+    scan_url = d.get("filename_scan")
+    if not scan_url:
+        srow = tap_query_ok(f"SELECT filename_scan FROM applause_dr4.scan WHERE scan_id={d['scan']}")
+        time.sleep(3.5)
+        if not srow:
+            return {"plate": pid, "status": "no_scan_url"}
+        scan_url = srow[0][0]
+    mm, h_img, w_img, bzero = stream_scan_memmap(scan_url)
 
     # Compute T2 + catalog excess covariance across ALL detections (strictly inference-available)
     X_t2_all, anc_mask, mag_rank_all, t2_stats = compute_t2_features(d, float(w_img), float(h_img))
@@ -350,9 +353,9 @@ def process_pilot_plate(pinfo: dict, f2_models, p2_models) -> dict:
         if ast_isolated[k] and ast_l_pred[k] >= 2.0:
             saved_48[int(pos)] = c48.astype("float16")
 
-    # Score frozen_second (3-seed ensemble) & plate_flaw_bamberg_v1 (phase2 3-seed ensemble)
+    # Score frozen_second (3-seed ensemble on int8 normalized cutouts) & plate_flaw_bamberg_v1 (phase2 3-seed ensemble)
     cuts_i8 = normalize_patch_i8(cuts32)
-    f2_scores = np.mean([predict_frozen_second(m, cuts32) for m in f2_models], axis=0).astype("float32")
+    f2_scores = np.mean([predict_frozen_second(m, cuts_i8) for m in f2_models], axis=0).astype("float32")
 
     mag_edges, _, _ = choose_plate_mag_edges(d, adaptive=False)
     psf_grid_i8, _ = build_plate_psf_grid(mm, d, mag_edges=mag_edges)
@@ -417,7 +420,7 @@ def main() -> None:
     t0 = time.time()
     parts = json.loads((INPUTS / "track2_partitions.json").read_text())
     pilot = parts["pilot_32"]
-    f2_models = load_frozen_second()
+    f2_models = load_frozen_second("second")
     p2_models = load_phase2_models(fuse=True)
 
     reports = [process_pilot_plate(p, f2_models, p2_models) for p in pilot]

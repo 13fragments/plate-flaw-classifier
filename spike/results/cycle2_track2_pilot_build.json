@@ -1,0 +1,1709 @@
+{
+ "n_plates": 32,
+ "total_skybot_iso_ge5px": 68,
+ "total_matched_iso_ge5px": 15,
+ "plates": [
+  {
+   "plate": 28074,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438228,
+   "abs_beta": 7.92,
+   "exptime": 3600.0,
+   "med_el_plate": 1.109,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 11255,
+   "n_cand_soft": 7361,
+   "n_eval_saved": 8861,
+   "n_gaia_stars_elig": 7535,
+   "n_skybot_iso_ge5px": 4,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Montefiore",
+     "mv": null,
+     "L_pred_px": 10.04,
+     "theta_pred_deg": -28.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Jugurtha",
+     "mv": null,
+     "L_pred_px": 8.49,
+     "theta_pred_deg": -33.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Virtus",
+     "mv": null,
+     "L_pred_px": 7.36,
+     "theta_pred_deg": -24.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Pandora",
+     "mv": null,
+     "L_pred_px": 8.3,
+     "theta_pred_deg": -18.4,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 4704
+    }
+   ]
+  },
+  {
+   "plate": 28502,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438261,
+   "abs_beta": 7.45,
+   "exptime": 3600.0,
+   "med_el_plate": 1.13,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 11744,
+   "n_cand_soft": 7718,
+   "n_eval_saved": 9218,
+   "n_gaia_stars_elig": 8584,
+   "n_skybot_iso_ge5px": 6,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Mashona",
+     "mv": null,
+     "L_pred_px": 9.52,
+     "theta_pred_deg": 18.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Philomela",
+     "mv": null,
+     "L_pred_px": 7.53,
+     "theta_pred_deg": -16.0,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 6590
+    },
+    {
+     "name": "Hakone",
+     "mv": null,
+     "L_pred_px": 9.87,
+     "theta_pred_deg": 6.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Amicitia",
+     "mv": null,
+     "L_pred_px": 10.01,
+     "theta_pred_deg": -17.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Klio",
+     "mv": null,
+     "L_pred_px": 10.63,
+     "theta_pred_deg": 23.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Virtus",
+     "mv": null,
+     "L_pred_px": 7.32,
+     "theta_pred_deg": -7.6,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 31645,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438528,
+   "abs_beta": 8.69,
+   "exptime": 3600.0,
+   "med_el_plate": 1.144,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 8209,
+   "n_cand_soft": 5622,
+   "n_eval_saved": 7122,
+   "n_gaia_stars_elig": 5562,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Judith",
+     "mv": null,
+     "L_pred_px": 7.95,
+     "theta_pred_deg": 28.6,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 31688,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438529,
+   "abs_beta": 7.73,
+   "exptime": 3600.0,
+   "med_el_plate": 1.101,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 13247,
+   "n_cand_soft": 8443,
+   "n_eval_saved": 9943,
+   "n_gaia_stars_elig": 9216,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Brunsia",
+     "mv": null,
+     "L_pred_px": 11.51,
+     "theta_pred_deg": 21.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 31742,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438530,
+   "abs_beta": 7.68,
+   "exptime": 3600.0,
+   "med_el_plate": 1.104,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 11089,
+   "n_cand_soft": 6977,
+   "n_eval_saved": 8477,
+   "n_gaia_stars_elig": 7348,
+   "n_skybot_iso_ge5px": 3,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Tata",
+     "mv": null,
+     "L_pred_px": 8.26,
+     "theta_pred_deg": 23.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Brunsia",
+     "mv": null,
+     "L_pred_px": 11.54,
+     "theta_pred_deg": 22.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Seraphina",
+     "mv": null,
+     "L_pred_px": 9.17,
+     "theta_pred_deg": 29.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 32669,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438589,
+   "abs_beta": 7.5,
+   "exptime": 3600.0,
+   "med_el_plate": 1.107,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 12346,
+   "n_cand_soft": 7428,
+   "n_eval_saved": 8928,
+   "n_gaia_stars_elig": 9755,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 32674,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438589,
+   "abs_beta": 8.82,
+   "exptime": 3600.0,
+   "med_el_plate": 1.21,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 22617,
+   "n_cand_soft": 18124,
+   "n_eval_saved": 19624,
+   "n_gaia_stars_elig": 19406,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Tauris",
+     "mv": null,
+     "L_pred_px": 4.96,
+     "theta_pred_deg": -33.8,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Dorothea",
+     "mv": null,
+     "L_pred_px": 2.54,
+     "theta_pred_deg": -50.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 32915,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2438613,
+   "abs_beta": 2.69,
+   "exptime": 3600.0,
+   "med_el_plate": 1.123,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 56332,
+   "n_cand_soft": 33287,
+   "n_eval_saved": 34787,
+   "n_gaia_stars_elig": 51265,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 32975,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438614,
+   "abs_beta": 8.23,
+   "exptime": 3600.0,
+   "med_el_plate": 1.103,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 24136,
+   "n_cand_soft": 13118,
+   "n_eval_saved": 14618,
+   "n_gaia_stars_elig": 20699,
+   "n_skybot_iso_ge5px": 4,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Irmgard",
+     "mv": null,
+     "L_pred_px": 9.96,
+     "theta_pred_deg": 0.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Robelmonte",
+     "mv": null,
+     "L_pred_px": 10.17,
+     "theta_pred_deg": -3.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Irene",
+     "mv": null,
+     "L_pred_px": 9.57,
+     "theta_pred_deg": -22.6,
+     "isolated_20arcsec": false,
+     "matched_det": true,
+     "det_idx": 7093
+    },
+    {
+     "name": "Liguria",
+     "mv": null,
+     "L_pred_px": 9.37,
+     "theta_pred_deg": -8.5,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 7851
+    },
+    {
+     "name": "Nassovia",
+     "mv": null,
+     "L_pred_px": 8.69,
+     "theta_pred_deg": -19.3,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 33185,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2438622,
+   "abs_beta": 2.73,
+   "exptime": 3600.0,
+   "med_el_plate": 1.182,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 18320,
+   "n_cand_soft": 14476,
+   "n_eval_saved": 15976,
+   "n_gaia_stars_elig": 13902,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 33245,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2438636,
+   "abs_beta": 2.58,
+   "exptime": 3600.0,
+   "med_el_plate": 1.192,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 55949,
+   "n_cand_soft": 44607,
+   "n_eval_saved": 46107,
+   "n_gaia_stars_elig": 51374,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 33281,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438638,
+   "abs_beta": 5.1,
+   "exptime": 3600.0,
+   "med_el_plate": 1.163,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 25804,
+   "n_cand_soft": 19494,
+   "n_eval_saved": 20994,
+   "n_gaia_stars_elig": 22265,
+   "n_skybot_iso_ge5px": 2,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Nanon",
+     "mv": null,
+     "L_pred_px": 3.63,
+     "theta_pred_deg": -30.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Kunigunde",
+     "mv": null,
+     "L_pred_px": 2.61,
+     "theta_pred_deg": -1.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Annika",
+     "mv": null,
+     "L_pred_px": 6.27,
+     "theta_pred_deg": -33.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gretia",
+     "mv": null,
+     "L_pred_px": 4.89,
+     "theta_pred_deg": 25.8,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Lumen",
+     "mv": null,
+     "L_pred_px": 6.53,
+     "theta_pred_deg": 31.8,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 22396
+    }
+   ]
+  },
+  {
+   "plate": 33311,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2438640,
+   "abs_beta": 2.71,
+   "exptime": 3600.0,
+   "med_el_plate": 1.19,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 60628,
+   "n_cand_soft": 48004,
+   "n_eval_saved": 49504,
+   "n_gaia_stars_elig": 55660,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Iva",
+     "mv": null,
+     "L_pred_px": 2.55,
+     "theta_pred_deg": -68.9,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Aglaja",
+     "mv": null,
+     "L_pred_px": 2.89,
+     "theta_pred_deg": -52.5,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 15143
+    },
+    {
+     "name": "Flora",
+     "mv": null,
+     "L_pred_px": 1.34,
+     "theta_pred_deg": -74.1,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 30533
+    },
+    {
+     "name": "Zomba",
+     "mv": null,
+     "L_pred_px": 10.36,
+     "theta_pred_deg": -49.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 33365,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438641,
+   "abs_beta": 5.06,
+   "exptime": 3600.0,
+   "med_el_plate": 1.161,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 31805,
+   "n_cand_soft": 23918,
+   "n_eval_saved": 25418,
+   "n_gaia_stars_elig": 28474,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Nanon",
+     "mv": null,
+     "L_pred_px": 2.84,
+     "theta_pred_deg": -34.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hansen",
+     "mv": null,
+     "L_pred_px": 22.16,
+     "theta_pred_deg": -64.6,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gretia",
+     "mv": null,
+     "L_pred_px": 4.17,
+     "theta_pred_deg": 32.3,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Lumen",
+     "mv": null,
+     "L_pred_px": 5.81,
+     "theta_pred_deg": 37.3,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 27336
+    }
+   ]
+  },
+  {
+   "plate": 33413,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2438642,
+   "abs_beta": 4.92,
+   "exptime": 3600.0,
+   "med_el_plate": 1.169,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 29520,
+   "n_cand_soft": 22505,
+   "n_eval_saved": 24005,
+   "n_gaia_stars_elig": 27007,
+   "n_skybot_iso_ge5px": 2,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Nanon",
+     "mv": null,
+     "L_pred_px": 2.57,
+     "theta_pred_deg": -36.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hansen",
+     "mv": null,
+     "L_pred_px": 22.44,
+     "theta_pred_deg": -63.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gretia",
+     "mv": null,
+     "L_pred_px": 3.94,
+     "theta_pred_deg": 35.0,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Lumen",
+     "mv": null,
+     "L_pred_px": 5.57,
+     "theta_pred_deg": 39.5,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 25483
+    }
+   ]
+  },
+  {
+   "plate": 35048,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438855,
+   "abs_beta": 8.49,
+   "exptime": 3600.0,
+   "med_el_plate": 1.179,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 20626,
+   "n_cand_soft": 16157,
+   "n_eval_saved": 17657,
+   "n_gaia_stars_elig": 17039,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Thetis",
+     "mv": null,
+     "L_pred_px": 2.19,
+     "theta_pred_deg": -88.3,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 36090,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2438972,
+   "abs_beta": 8.2,
+   "exptime": 3600.0,
+   "med_el_plate": 1.261,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 43519,
+   "n_cand_soft": 36716,
+   "n_eval_saved": 38216,
+   "n_gaia_stars_elig": 30134,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Papagena",
+     "mv": null,
+     "L_pred_px": 4.99,
+     "theta_pred_deg": -20.0,
+     "isolated_20arcsec": false,
+     "matched_det": true,
+     "det_idx": 30439
+    },
+    {
+     "name": "Amphitrite",
+     "mv": null,
+     "L_pred_px": 4.1,
+     "theta_pred_deg": 27.9,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 20666
+    }
+   ]
+  },
+  {
+   "plate": 37888,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2439294,
+   "abs_beta": 1.6,
+   "exptime": 3600.0,
+   "med_el_plate": 1.199,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 41189,
+   "n_cand_soft": 32852,
+   "n_eval_saved": 34352,
+   "n_gaia_stars_elig": 37116,
+   "n_skybot_iso_ge5px": 2,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Lowell",
+     "mv": null,
+     "L_pred_px": 11.55,
+     "theta_pred_deg": -24.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Tolosa",
+     "mv": null,
+     "L_pred_px": 9.36,
+     "theta_pred_deg": -0.2,
+     "isolated_20arcsec": false,
+     "matched_det": true,
+     "det_idx": 24687
+    },
+    {
+     "name": "Lacrimosa",
+     "mv": null,
+     "L_pred_px": 8.06,
+     "theta_pred_deg": 7.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 38248,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2439326,
+   "abs_beta": 6.88,
+   "exptime": 3600.0,
+   "med_el_plate": 1.154,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    8151,
+    10801
+   ],
+   "n_elig_total": 14128,
+   "n_cand_soft": 10238,
+   "n_eval_saved": 11738,
+   "n_gaia_stars_elig": 12848,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 38254,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2439326,
+   "abs_beta": 1.72,
+   "exptime": 3600.0,
+   "med_el_plate": 1.167,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    8175,
+    10795
+   ],
+   "n_elig_total": 19627,
+   "n_cand_soft": 14829,
+   "n_eval_saved": 16329,
+   "n_gaia_stars_elig": 18433,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Moira",
+     "mv": null,
+     "L_pred_px": 4.41,
+     "theta_pred_deg": -34.5,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 38260,
+   "archive": 203,
+   "band": "0-5deg",
+   "night": 2439326,
+   "abs_beta": 1.02,
+   "exptime": 3600.0,
+   "med_el_plate": 1.16,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    8155,
+    10785
+   ],
+   "n_elig_total": 31184,
+   "n_cand_soft": 23519,
+   "n_eval_saved": 25019,
+   "n_gaia_stars_elig": 29311,
+   "n_skybot_iso_ge5px": 3,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Amicitia",
+     "mv": null,
+     "L_pred_px": 7.87,
+     "theta_pred_deg": -3.3,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Vibilia",
+     "mv": null,
+     "L_pred_px": 7.71,
+     "theta_pred_deg": -5.6,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Wallenbergia",
+     "mv": null,
+     "L_pred_px": 5.88,
+     "theta_pred_deg": 21.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Raissa",
+     "mv": null,
+     "L_pred_px": 6.87,
+     "theta_pred_deg": -6.8,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Barry",
+     "mv": null,
+     "L_pred_px": 7.81,
+     "theta_pred_deg": -20.6,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Armida",
+     "mv": null,
+     "L_pred_px": 5.9,
+     "theta_pred_deg": 7.4,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Vanadis",
+     "mv": null,
+     "L_pred_px": 6.96,
+     "theta_pred_deg": -2.9,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Montefiore",
+     "mv": null,
+     "L_pred_px": 6.79,
+     "theta_pred_deg": -9.5,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Arsinoe",
+     "mv": null,
+     "L_pred_px": 6.7,
+     "theta_pred_deg": -41.1,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Anacostia",
+     "mv": null,
+     "L_pred_px": 10.1,
+     "theta_pred_deg": 31.8,
+     "isolated_20arcsec": false,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Tokio",
+     "mv": null,
+     "L_pred_px": 8.92,
+     "theta_pred_deg": -23.3,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 38404,
+   "archive": 203,
+   "band": "5-10deg",
+   "night": 2439358,
+   "abs_beta": 7.51,
+   "exptime": 3600.0,
+   "med_el_plate": 1.156,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14500
+   ],
+   "n_elig_total": 48056,
+   "n_cand_soft": 36788,
+   "n_eval_saved": 38288,
+   "n_gaia_stars_elig": 34960,
+   "n_skybot_iso_ge5px": 8,
+   "n_matched_iso_ge5px": 4,
+   "asteroids": [
+    {
+     "name": "Mette",
+     "mv": null,
+     "L_pred_px": 17.78,
+     "theta_pred_deg": -53.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hermentaria",
+     "mv": null,
+     "L_pred_px": 8.29,
+     "theta_pred_deg": -21.5,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 14430
+    },
+    {
+     "name": "Felicitas",
+     "mv": null,
+     "L_pred_px": 9.26,
+     "theta_pred_deg": -3.1,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 13072
+    },
+    {
+     "name": "Tama",
+     "mv": null,
+     "L_pred_px": 9.53,
+     "theta_pred_deg": -15.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Tirza",
+     "mv": null,
+     "L_pred_px": 7.29,
+     "theta_pred_deg": -14.7,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 15153
+    },
+    {
+     "name": "Chacornac",
+     "mv": null,
+     "L_pred_px": 10.15,
+     "theta_pred_deg": 5.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Arnolda",
+     "mv": null,
+     "L_pred_px": 8.1,
+     "theta_pred_deg": 19.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Teutonia",
+     "mv": null,
+     "L_pred_px": 8.84,
+     "theta_pred_deg": -12.4,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 28578
+    }
+   ]
+  },
+  {
+   "plate": 43318,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441395,
+   "abs_beta": 7.13,
+   "exptime": 3600.0,
+   "med_el_plate": 1.244,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 12055,
+   "n_cand_soft": 10100,
+   "n_eval_saved": 11600,
+   "n_gaia_stars_elig": 11175,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Eurykleia",
+     "mv": null,
+     "L_pred_px": 2.48,
+     "theta_pred_deg": -41.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Phocaea",
+     "mv": null,
+     "L_pred_px": 5.44,
+     "theta_pred_deg": -77.4,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 10092
+    },
+    {
+     "name": "Dido",
+     "mv": null,
+     "L_pred_px": 2.81,
+     "theta_pred_deg": -32.3,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hygiea",
+     "mv": null,
+     "L_pred_px": 1.66,
+     "theta_pred_deg": -13.3,
+     "isolated_20arcsec": false,
+     "matched_det": true,
+     "det_idx": 9481
+    }
+   ]
+  },
+  {
+   "plate": 43538,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441505,
+   "abs_beta": 6.97,
+   "exptime": 3600.0,
+   "med_el_plate": 1.298,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 18468,
+   "n_cand_soft": 16057,
+   "n_eval_saved": 17557,
+   "n_gaia_stars_elig": 13360,
+   "n_skybot_iso_ge5px": 8,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Vala",
+     "mv": null,
+     "L_pred_px": 7.38,
+     "theta_pred_deg": -31.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Davida",
+     "mv": null,
+     "L_pred_px": 6.96,
+     "theta_pred_deg": -38.2,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 10408
+    },
+    {
+     "name": "Gunhild",
+     "mv": null,
+     "L_pred_px": 7.31,
+     "theta_pred_deg": -45.6,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Etheridgea",
+     "mv": null,
+     "L_pred_px": 6.32,
+     "theta_pred_deg": -24.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Colchis",
+     "mv": null,
+     "L_pred_px": 7.18,
+     "theta_pred_deg": -16.3,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Jugurtha",
+     "mv": null,
+     "L_pred_px": 6.59,
+     "theta_pred_deg": -42.6,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Klytia",
+     "mv": null,
+     "L_pred_px": 7.49,
+     "theta_pred_deg": -17.8,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Padua",
+     "mv": null,
+     "L_pred_px": 5.61,
+     "theta_pred_deg": -37.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 43546,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441505,
+   "abs_beta": 7.38,
+   "exptime": 3600.0,
+   "med_el_plate": 1.334,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 18480,
+   "n_cand_soft": 16513,
+   "n_eval_saved": 18013,
+   "n_gaia_stars_elig": 16099,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 43551,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441505,
+   "abs_beta": 8.55,
+   "exptime": 3600.0,
+   "med_el_plate": 1.193,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 12673,
+   "n_cand_soft": 9297,
+   "n_eval_saved": 10797,
+   "n_gaia_stars_elig": 10823,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Althaea",
+     "mv": null,
+     "L_pred_px": 2.69,
+     "theta_pred_deg": 1.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gerlinde",
+     "mv": null,
+     "L_pred_px": 2.34,
+     "theta_pred_deg": 60.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Pittsburghia",
+     "mv": null,
+     "L_pred_px": 5.71,
+     "theta_pred_deg": -48.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 43574,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441506,
+   "abs_beta": 7.31,
+   "exptime": 3600.0,
+   "med_el_plate": 1.246,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 19873,
+   "n_cand_soft": 16522,
+   "n_eval_saved": 18022,
+   "n_gaia_stars_elig": 17092,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": []
+  },
+  {
+   "plate": 43638,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441531,
+   "abs_beta": 7.27,
+   "exptime": 3600.0,
+   "med_el_plate": 1.354,
+   "poorly_guided": true,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 12244,
+   "n_cand_soft": 11015,
+   "n_eval_saved": 11822,
+   "n_gaia_stars_elig": 8609,
+   "n_skybot_iso_ge5px": 7,
+   "n_matched_iso_ge5px": 1,
+   "asteroids": [
+    {
+     "name": "Padua",
+     "mv": null,
+     "L_pred_px": 9.07,
+     "theta_pred_deg": -20.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Pels",
+     "mv": null,
+     "L_pred_px": 10.22,
+     "theta_pred_deg": -25.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gunhild",
+     "mv": null,
+     "L_pred_px": 9.5,
+     "theta_pred_deg": -32.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Jugurtha",
+     "mv": null,
+     "L_pred_px": 9.3,
+     "theta_pred_deg": -24.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Vala",
+     "mv": null,
+     "L_pred_px": 9.98,
+     "theta_pred_deg": -19.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Davida",
+     "mv": null,
+     "L_pred_px": 8.51,
+     "theta_pred_deg": -29.9,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 4862
+    },
+    {
+     "name": "Wisibada",
+     "mv": null,
+     "L_pred_px": 8.4,
+     "theta_pred_deg": -12.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 43694,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441534,
+   "abs_beta": 7.45,
+   "exptime": 3600.0,
+   "med_el_plate": 1.574,
+   "poorly_guided": true,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 15530,
+   "n_cand_soft": 14658,
+   "n_eval_saved": 14909,
+   "n_gaia_stars_elig": 10446,
+   "n_skybot_iso_ge5px": 7,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Pels",
+     "mv": null,
+     "L_pred_px": 10.14,
+     "theta_pred_deg": -24.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Padua",
+     "mv": null,
+     "L_pred_px": 9.09,
+     "theta_pred_deg": -19.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gunhild",
+     "mv": null,
+     "L_pred_px": 9.35,
+     "theta_pred_deg": -32.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Jugurtha",
+     "mv": null,
+     "L_pred_px": 9.22,
+     "theta_pred_deg": -23.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Tycho Brahe",
+     "mv": null,
+     "L_pred_px": 11.45,
+     "theta_pred_deg": 12.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Vala",
+     "mv": null,
+     "L_pred_px": 9.69,
+     "theta_pred_deg": -18.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Wisibada",
+     "mv": null,
+     "L_pred_px": 8.45,
+     "theta_pred_deg": -13.1,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 43735,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2441536,
+   "abs_beta": 5.3,
+   "exptime": 3600.0,
+   "med_el_plate": 1.185,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14000,
+    14600
+   ],
+   "n_elig_total": 12420,
+   "n_cand_soft": 9334,
+   "n_eval_saved": 10834,
+   "n_gaia_stars_elig": 10075,
+   "n_skybot_iso_ge5px": 5,
+   "n_matched_iso_ge5px": 2,
+   "asteroids": [
+    {
+     "name": "Sirona",
+     "mv": null,
+     "L_pred_px": 7.1,
+     "theta_pred_deg": -27.6,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 6601
+    },
+    {
+     "name": "Minerva",
+     "mv": null,
+     "L_pred_px": 6.86,
+     "theta_pred_deg": -13.4,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 4844
+    },
+    {
+     "name": "Malmquista",
+     "mv": null,
+     "L_pred_px": 5.61,
+     "theta_pred_deg": -15.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Union",
+     "mv": null,
+     "L_pred_px": 10.3,
+     "theta_pred_deg": -66.0,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Gothlandia",
+     "mv": null,
+     "L_pred_px": 3.23,
+     "theta_pred_deg": -6.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hakone",
+     "mv": null,
+     "L_pred_px": 7.95,
+     "theta_pred_deg": 4.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  },
+  {
+   "plate": 45118,
+   "archive": 204,
+   "band": "5-10deg",
+   "night": 2442604,
+   "abs_beta": 7.59,
+   "exptime": 3600.0,
+   "med_el_plate": 1.269,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14500,
+    14600
+   ],
+   "n_elig_total": 17601,
+   "n_cand_soft": 14854,
+   "n_eval_saved": 16354,
+   "n_gaia_stars_elig": 15121,
+   "n_skybot_iso_ge5px": 0,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Budrosa",
+     "mv": null,
+     "L_pred_px": 2.0,
+     "theta_pred_deg": -53.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Dembowska",
+     "mv": null,
+     "L_pred_px": 0.87,
+     "theta_pred_deg": 20.8,
+     "isolated_20arcsec": true,
+     "matched_det": true,
+     "det_idx": 13693
+    }
+   ]
+  },
+  {
+   "plate": 45909,
+   "archive": 205,
+   "band": "5-10deg",
+   "night": 2440502,
+   "abs_beta": 5.25,
+   "exptime": 1800.0,
+   "med_el_plate": 1.277,
+   "poorly_guided": false,
+   "inverted": false,
+   "shape": [
+    14600,
+    14000
+   ],
+   "n_elig_total": 23304,
+   "n_cand_soft": 21141,
+   "n_eval_saved": 21933,
+   "n_gaia_stars_elig": 5606,
+   "n_skybot_iso_ge5px": 1,
+   "n_matched_iso_ge5px": 0,
+   "asteroids": [
+    {
+     "name": "Bali",
+     "mv": null,
+     "L_pred_px": 3.11,
+     "theta_pred_deg": 2.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Chicago",
+     "mv": null,
+     "L_pred_px": 2.25,
+     "theta_pred_deg": -22.5,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Eukrate",
+     "mv": null,
+     "L_pred_px": 6.15,
+     "theta_pred_deg": 28.7,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Prokne",
+     "mv": null,
+     "L_pred_px": 3.39,
+     "theta_pred_deg": -81.4,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Florentina",
+     "mv": null,
+     "L_pred_px": 3.21,
+     "theta_pred_deg": -14.9,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    },
+    {
+     "name": "Hecuba",
+     "mv": null,
+     "L_pred_px": 2.39,
+     "theta_pred_deg": -14.2,
+     "isolated_20arcsec": true,
+     "matched_det": false,
+     "det_idx": -1
+    }
+   ]
+  }
+ ],
+ "elapsed_seconds": 8570.9
+}

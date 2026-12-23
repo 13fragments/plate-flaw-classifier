@@ -1,0 +1,1462 @@
+{
+ "cross_archive": {},
+ "bamberg_south": {
+  "train": [
+   {
+    "field_id": "train_a",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 38105,
+      "station": 203,
+      "matched": 4964,
+      "total": 4964,
+      "match_frac": 1.0,
+      "n_anchors": 3212
+     },
+     {
+      "plate": 28022,
+      "station": 203,
+      "matched": 6750,
+      "total": 6750,
+      "match_frac": 1.0,
+      "n_anchors": 6410
+     },
+     {
+      "plate": 45014,
+      "station": 204,
+      "matched": 5974,
+      "total": 5974,
+      "match_frac": 1.0,
+      "n_anchors": 38927
+     }
+    ]
+   },
+   {
+    "field_id": "train_b",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 28696,
+      "station": 203,
+      "matched": 4012,
+      "total": 4012,
+      "match_frac": 1.0,
+      "n_anchors": 1913
+     },
+     {
+      "plate": 28726,
+      "station": 203,
+      "matched": 4352,
+      "total": 4352,
+      "match_frac": 1.0,
+      "n_anchors": 1743
+     },
+     {
+      "plate": 29080,
+      "station": 203,
+      "matched": 5220,
+      "total": 5220,
+      "match_frac": 1.0,
+      "n_anchors": 1691
+     }
+    ]
+   },
+   {
+    "field_id": "train_c",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 31094,
+      "station": 203,
+      "matched": 7261,
+      "total": 7261,
+      "match_frac": 1.0,
+      "n_anchors": 15546
+     },
+     {
+      "plate": 34725,
+      "station": 203,
+      "matched": 6241,
+      "total": 6241,
+      "match_frac": 1.0,
+      "n_anchors": 18932
+     },
+     {
+      "plate": 35145,
+      "station": 203,
+      "matched": 5186,
+      "total": 5186,
+      "match_frac": 1.0,
+      "n_anchors": 12468
+     }
+    ]
+   },
+   {
+    "field_id": "train_d",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 29759,
+      "station": 203,
+      "matched": 4339,
+      "total": 4339,
+      "match_frac": 1.0,
+      "n_anchors": 24720
+     },
+     {
+      "plate": 34562,
+      "station": 203,
+      "matched": 4989,
+      "total": 4989,
+      "match_frac": 1.0,
+      "n_anchors": 10802
+     },
+     {
+      "plate": 40758,
+      "station": 204,
+      "matched": 5204,
+      "total": 5204,
+      "match_frac": 1.0,
+      "n_anchors": 25896
+     }
+    ]
+   },
+   {
+    "field_id": "train_e",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45880,
+      "station": 205,
+      "matched": 3538,
+      "total": 3538,
+      "match_frac": 1.0,
+      "n_anchors": 5694
+     },
+     {
+      "plate": 45879,
+      "station": 205,
+      "matched": 2896,
+      "total": 2896,
+      "match_frac": 1.0,
+      "n_anchors": 4792
+     },
+     {
+      "plate": 45881,
+      "station": 205,
+      "matched": 2302,
+      "total": 2302,
+      "match_frac": 1.0,
+      "n_anchors": 3516
+     }
+    ]
+   },
+   {
+    "field_id": "train_f",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45439,
+      "station": 205,
+      "matched": 4247,
+      "total": 4247,
+      "match_frac": 1.0,
+      "n_anchors": 6854
+     },
+     {
+      "plate": 51982,
+      "station": 205,
+      "matched": 5264,
+      "total": 5264,
+      "match_frac": 1.0,
+      "n_anchors": 4289
+     },
+     {
+      "plate": 45502,
+      "station": 205,
+      "matched": 4242,
+      "total": 4242,
+      "match_frac": 1.0,
+      "n_anchors": 2279
+     }
+    ]
+   },
+   {
+    "field_id": "train_g",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 46010,
+      "station": 205,
+      "matched": 4272,
+      "total": 4272,
+      "match_frac": 1.0,
+      "n_anchors": 6526
+     },
+     {
+      "plate": 46009,
+      "station": 205,
+      "matched": 2754,
+      "total": 2754,
+      "match_frac": 1.0,
+      "n_anchors": 3242
+     },
+     {
+      "plate": 46013,
+      "station": 205,
+      "matched": 4038,
+      "total": 4038,
+      "match_frac": 1.0,
+      "n_anchors": 4498
+     }
+    ]
+   },
+   {
+    "field_id": "train_h",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45545,
+      "station": 205,
+      "matched": 3221,
+      "total": 3221,
+      "match_frac": 1.0,
+      "n_anchors": 17202
+     },
+     {
+      "plate": 45597,
+      "station": 205,
+      "matched": 3667,
+      "total": 3667,
+      "match_frac": 1.0,
+      "n_anchors": 17483
+     },
+     {
+      "plate": 45568,
+      "station": 205,
+      "matched": 2965,
+      "total": 2965,
+      "match_frac": 1.0,
+      "n_anchors": 15517
+     }
+    ]
+   },
+   {
+    "field_id": "f_00_m12",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45858,
+      "station": 205,
+      "matched": 2663,
+      "total": 2663,
+      "match_frac": 1.0,
+      "n_anchors": 5926
+     },
+     {
+      "plate": 45856,
+      "station": 205,
+      "matched": 2736,
+      "total": 2736,
+      "match_frac": 1.0,
+      "n_anchors": 5547
+     },
+     {
+      "plate": 33034,
+      "station": 203,
+      "matched": 3339,
+      "total": 3339,
+      "match_frac": 1.0,
+      "n_anchors": 3564
+     }
+    ]
+   },
+   {
+    "field_id": "f_01_m51",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 46027,
+      "station": 205,
+      "matched": 2588,
+      "total": 2588,
+      "match_frac": 1.0,
+      "n_anchors": 6363
+     },
+     {
+      "plate": 28385,
+      "station": 203,
+      "matched": 3999,
+      "total": 3999,
+      "match_frac": 1.0,
+      "n_anchors": 1873
+     },
+     {
+      "plate": 43915,
+      "station": 204,
+      "matched": 2980,
+      "total": 2980,
+      "match_frac": 1.0,
+      "n_anchors": 2690
+     }
+    ]
+   },
+   {
+    "field_id": "f_03_m64",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 46085,
+      "station": 205,
+      "matched": 2054,
+      "total": 2054,
+      "match_frac": 1.0,
+      "n_anchors": 3585
+     },
+     {
+      "plate": 29044,
+      "station": 203,
+      "matched": 2815,
+      "total": 2815,
+      "match_frac": 1.0,
+      "n_anchors": 1526
+     },
+     {
+      "plate": 29200,
+      "station": 203,
+      "matched": 1968,
+      "total": 1968,
+      "match_frac": 1.0,
+      "n_anchors": 1344
+     }
+    ]
+   },
+   {
+    "field_id": "f_06_m64",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45429,
+      "station": 205,
+      "matched": 2039,
+      "total": 2039,
+      "match_frac": 1.0,
+      "n_anchors": 2170
+     },
+     {
+      "plate": 34489,
+      "station": 203,
+      "matched": 2235,
+      "total": 2235,
+      "match_frac": 1.0,
+      "n_anchors": 18723
+     },
+     {
+      "plate": 34531,
+      "station": 203,
+      "matched": 2167,
+      "total": 2167,
+      "match_frac": 1.0,
+      "n_anchors": 18733
+     }
+    ]
+   },
+   {
+    "field_id": "f_07_m25",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45443,
+      "station": 205,
+      "matched": 1555,
+      "total": 1555,
+      "match_frac": 1.0,
+      "n_anchors": 9760
+     },
+     {
+      "plate": 29791,
+      "station": 203,
+      "matched": 1919,
+      "total": 1919,
+      "match_frac": 1.0,
+      "n_anchors": 51568
+     },
+     {
+      "plate": 44021,
+      "station": 204,
+      "matched": 1951,
+      "total": 1951,
+      "match_frac": 1.0,
+      "n_anchors": 38984
+     }
+    ]
+   },
+   {
+    "field_id": "f_08_m38",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 34199,
+      "station": 203,
+      "matched": 1949,
+      "total": 1949,
+      "match_frac": 1.0,
+      "n_anchors": 37475
+     },
+     {
+      "plate": 37068,
+      "station": 203,
+      "matched": 2051,
+      "total": 2051,
+      "match_frac": 1.0,
+      "n_anchors": 29692
+     },
+     {
+      "plate": 36750,
+      "station": 203,
+      "matched": 1817,
+      "total": 1817,
+      "match_frac": 1.0,
+      "n_anchors": 29951
+     }
+    ]
+   },
+   {
+    "field_id": "f_10_m12",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 37114,
+      "station": 203,
+      "matched": 2804,
+      "total": 2804,
+      "match_frac": 1.0,
+      "n_anchors": 16067
+     },
+     {
+      "plate": 37395,
+      "station": 203,
+      "matched": 3111,
+      "total": 3111,
+      "match_frac": 1.0,
+      "n_anchors": 14521
+     },
+     {
+      "plate": 34814,
+      "station": 203,
+      "matched": 2949,
+      "total": 2949,
+      "match_frac": 1.0,
+      "n_anchors": 15224
+     }
+    ]
+   },
+   {
+    "field_id": "f_10_m38",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 37445,
+      "station": 203,
+      "matched": 3115,
+      "total": 3115,
+      "match_frac": 1.0,
+      "n_anchors": 30597
+     },
+     {
+      "plate": 43309,
+      "station": 204,
+      "matched": 2377,
+      "total": 2377,
+      "match_frac": 1.0,
+      "n_anchors": 26542
+     },
+     {
+      "plate": 44124,
+      "station": 204,
+      "matched": 2465,
+      "total": 2465,
+      "match_frac": 1.0,
+      "n_anchors": 25195
+     }
+    ]
+   },
+   {
+    "field_id": "f_11_m51",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45585,
+      "station": 205,
+      "matched": 2367,
+      "total": 2367,
+      "match_frac": 1.0,
+      "n_anchors": 30678
+     },
+     {
+      "plate": 34997,
+      "station": 203,
+      "matched": 2110,
+      "total": 2110,
+      "match_frac": 1.0,
+      "n_anchors": 35491
+     },
+     {
+      "plate": 43444,
+      "station": 204,
+      "matched": 2335,
+      "total": 2335,
+      "match_frac": 1.0,
+      "n_anchors": 39586
+     }
+    ]
+   },
+   {
+    "field_id": "f_15_m77",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 37652,
+      "station": 203,
+      "matched": 3821,
+      "total": 3821,
+      "match_frac": 1.0,
+      "n_anchors": 15795
+     },
+     {
+      "plate": 27979,
+      "station": 203,
+      "matched": 3319,
+      "total": 3319,
+      "match_frac": 1.0,
+      "n_anchors": 4573
+     },
+     {
+      "plate": 41719,
+      "station": 204,
+      "matched": 1605,
+      "total": 1605,
+      "match_frac": 1.0,
+      "n_anchors": 31528
+     }
+    ]
+   },
+   {
+    "field_id": "f_19_m12",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 32417,
+      "station": 203,
+      "matched": 2385,
+      "total": 2385,
+      "match_frac": 1.0,
+      "n_anchors": 30390
+     },
+     {
+      "plate": 32065,
+      "station": 203,
+      "matched": 2135,
+      "total": 2135,
+      "match_frac": 1.0,
+      "n_anchors": 14392
+     },
+     {
+      "plate": 43810,
+      "station": 204,
+      "matched": 2088,
+      "total": 2088,
+      "match_frac": 1.0,
+      "n_anchors": 21497
+     }
+    ]
+   },
+   {
+    "field_id": "f_20_m12",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 45892,
+      "station": 205,
+      "matched": 2607,
+      "total": 2607,
+      "match_frac": 1.0,
+      "n_anchors": 14507
+     },
+     {
+      "plate": 45889,
+      "station": 205,
+      "matched": 2021,
+      "total": 2021,
+      "match_frac": 1.0,
+      "n_anchors": 13087
+     },
+     {
+      "plate": 33502,
+      "station": 203,
+      "matched": 1862,
+      "total": 1862,
+      "match_frac": 1.0,
+      "n_anchors": 1680
+     }
+    ]
+   },
+   {
+    "field_id": "f_21_m51",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 38490,
+      "station": 203,
+      "matched": 3054,
+      "total": 3054,
+      "match_frac": 1.0,
+      "n_anchors": 22007
+     },
+     {
+      "plate": 33319,
+      "station": 203,
+      "matched": 3517,
+      "total": 3517,
+      "match_frac": 1.0,
+      "n_anchors": 12105
+     },
+     {
+      "plate": 43516,
+      "station": 204,
+      "matched": 2927,
+      "total": 2927,
+      "match_frac": 1.0,
+      "n_anchors": 4165
+     }
+    ]
+   },
+   {
+    "field_id": "f_23_m51",
+    "group": "train",
+    "plates": [
+     {
+      "plate": 46065,
+      "station": 205,
+      "matched": 2580,
+      "total": 2580,
+      "match_frac": 1.0,
+      "n_anchors": 4479
+     },
+     {
+      "plate": 29181,
+      "station": 203,
+      "matched": 2213,
+      "total": 2213,
+      "match_frac": 1.0,
+      "n_anchors": 1845
+     },
+     {
+      "plate": 33667,
+      "station": 203,
+      "matched": 2358,
+      "total": 2358,
+      "match_frac": 1.0,
+      "n_anchors": 1434
+     }
+    ]
+   }
+  ],
+  "dev_expanded": [
+   {
+    "field_id": "f_01_m77",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 46134,
+      "station": 205,
+      "matched": 2531,
+      "total": 2531,
+      "match_frac": 1.0,
+      "n_anchors": 5808
+     },
+     {
+      "plate": 46135,
+      "station": 205,
+      "matched": 2162,
+      "total": 2162,
+      "match_frac": 1.0,
+      "n_anchors": 4189
+     },
+     {
+      "plate": 46138,
+      "station": 205,
+      "matched": 2331,
+      "total": 2331,
+      "match_frac": 1.0,
+      "n_anchors": 4656
+     },
+     {
+      "plate": 38786,
+      "station": 203,
+      "matched": 2865,
+      "total": 2865,
+      "match_frac": 1.0,
+      "n_anchors": 11596
+     },
+     {
+      "plate": 28381,
+      "station": 203,
+      "matched": 4873,
+      "total": 4873,
+      "match_frac": 1.0,
+      "n_anchors": 1726
+     },
+     {
+      "plate": 28913,
+      "station": 203,
+      "matched": 3430,
+      "total": 3430,
+      "match_frac": 1.0,
+      "n_anchors": 3900
+     },
+     {
+      "plate": 41236,
+      "station": 204,
+      "matched": 1856,
+      "total": 1856,
+      "match_frac": 1.0,
+      "n_anchors": 15354
+     },
+     {
+      "plate": 42219,
+      "station": 204,
+      "matched": 2298,
+      "total": 2298,
+      "match_frac": 1.0,
+      "n_anchors": 13066
+     }
+    ]
+   },
+   {
+    "field_id": "f_02_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45398,
+      "station": 205,
+      "matched": 2214,
+      "total": 2214,
+      "match_frac": 1.0,
+      "n_anchors": 3140
+     },
+     {
+      "plate": 51957,
+      "station": 205,
+      "matched": 2741,
+      "total": 2741,
+      "match_frac": 1.0,
+      "n_anchors": 4302
+     },
+     {
+      "plate": 38832,
+      "station": 203,
+      "matched": 2756,
+      "total": 2756,
+      "match_frac": 1.0,
+      "n_anchors": 6169
+     },
+     {
+      "plate": 36282,
+      "station": 203,
+      "matched": 3001,
+      "total": 3001,
+      "match_frac": 1.0,
+      "n_anchors": 3263
+     },
+     {
+      "plate": 39593,
+      "station": 203,
+      "matched": 2997,
+      "total": 2997,
+      "match_frac": 1.0,
+      "n_anchors": 4161
+     },
+     {
+      "plate": 44932,
+      "station": 204,
+      "matched": 3092,
+      "total": 3092,
+      "match_frac": 1.0,
+      "n_anchors": 9798
+     },
+     {
+      "plate": 43790,
+      "station": 204,
+      "matched": 3249,
+      "total": 3249,
+      "match_frac": 1.0,
+      "n_anchors": 2815
+     }
+    ]
+   },
+   {
+    "field_id": "f_03_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45392,
+      "station": 205,
+      "matched": 3028,
+      "total": 3028,
+      "match_frac": 1.0,
+      "n_anchors": 5636
+     },
+     {
+      "plate": 45690,
+      "station": 205,
+      "matched": 2712,
+      "total": 2712,
+      "match_frac": 1.0,
+      "n_anchors": 4455
+     },
+     {
+      "plate": 45870,
+      "station": 205,
+      "matched": 3288,
+      "total": 3288,
+      "match_frac": 1.0,
+      "n_anchors": 6729
+     },
+     {
+      "plate": 34263,
+      "station": 203,
+      "matched": 4944,
+      "total": 4944,
+      "match_frac": 1.0,
+      "n_anchors": 5297
+     },
+     {
+      "plate": 34101,
+      "station": 203,
+      "matched": 3893,
+      "total": 3893,
+      "match_frac": 1.0,
+      "n_anchors": 4986
+     },
+     {
+      "plate": 34203,
+      "station": 203,
+      "matched": 3416,
+      "total": 3416,
+      "match_frac": 1.0,
+      "n_anchors": 4842
+     },
+     {
+      "plate": 43946,
+      "station": 204,
+      "matched": 3390,
+      "total": 3390,
+      "match_frac": 1.0,
+      "n_anchors": 3440
+     },
+     {
+      "plate": 43794,
+      "station": 204,
+      "matched": 3523,
+      "total": 3523,
+      "match_frac": 1.0,
+      "n_anchors": 3235
+     }
+    ]
+   },
+   {
+    "field_id": "f_04_m51",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 46037,
+      "station": 205,
+      "matched": 3001,
+      "total": 3001,
+      "match_frac": 1.0,
+      "n_anchors": 6954
+     },
+     {
+      "plate": 45698,
+      "station": 205,
+      "matched": 2512,
+      "total": 2512,
+      "match_frac": 1.0,
+      "n_anchors": 6719
+     },
+     {
+      "plate": 46036,
+      "station": 205,
+      "matched": 3661,
+      "total": 3661,
+      "match_frac": 1.0,
+      "n_anchors": 6270
+     },
+     {
+      "plate": 33757,
+      "station": 203,
+      "matched": 4183,
+      "total": 4183,
+      "match_frac": 1.0,
+      "n_anchors": 3307
+     },
+     {
+      "plate": 29985,
+      "station": 203,
+      "matched": 2631,
+      "total": 2631,
+      "match_frac": 1.0,
+      "n_anchors": 1666
+     },
+     {
+      "plate": 36536,
+      "station": 203,
+      "matched": 2236,
+      "total": 2236,
+      "match_frac": 1.0,
+      "n_anchors": 11030
+     },
+     {
+      "plate": 41430,
+      "station": 204,
+      "matched": 2071,
+      "total": 2071,
+      "match_frac": 1.0,
+      "n_anchors": 10952
+     },
+     {
+      "plate": 42209,
+      "station": 204,
+      "matched": 2720,
+      "total": 2720,
+      "match_frac": 1.0,
+      "n_anchors": 5146
+     }
+    ]
+   },
+   {
+    "field_id": "f_06_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45448,
+      "station": 205,
+      "matched": 2110,
+      "total": 2110,
+      "match_frac": 1.0,
+      "n_anchors": 9431
+     },
+     {
+      "plate": 34317,
+      "station": 203,
+      "matched": 3198,
+      "total": 3198,
+      "match_frac": 1.0,
+      "n_anchors": 7418
+     },
+     {
+      "plate": 39176,
+      "station": 203,
+      "matched": 2401,
+      "total": 2401,
+      "match_frac": 1.0,
+      "n_anchors": 33050
+     },
+     {
+      "plate": 33909,
+      "station": 203,
+      "matched": 4240,
+      "total": 4240,
+      "match_frac": 1.0,
+      "n_anchors": 7279
+     },
+     {
+      "plate": 44497,
+      "station": 204,
+      "matched": 1783,
+      "total": 1783,
+      "match_frac": 1.0,
+      "n_anchors": 38282
+     },
+     {
+      "plate": 44541,
+      "station": 204,
+      "matched": 1899,
+      "total": 1899,
+      "match_frac": 1.0,
+      "n_anchors": 39582
+     }
+    ]
+   },
+   {
+    "field_id": "f_08_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45506,
+      "station": 205,
+      "matched": 2147,
+      "total": 2147,
+      "match_frac": 1.0,
+      "n_anchors": 23329
+     },
+     {
+      "plate": 30895,
+      "station": 203,
+      "matched": 2698,
+      "total": 2698,
+      "match_frac": 1.0,
+      "n_anchors": 3978
+     },
+     {
+      "plate": 37120,
+      "station": 203,
+      "matched": 2194,
+      "total": 2194,
+      "match_frac": 1.0,
+      "n_anchors": 37785
+     },
+     {
+      "plate": 34287,
+      "station": 203,
+      "matched": 2551,
+      "total": 2551,
+      "match_frac": 1.0,
+      "n_anchors": 39860
+     },
+     {
+      "plate": 30787,
+      "station": 203,
+      "matched": 2737,
+      "total": 2737,
+      "match_frac": 1.0,
+      "n_anchors": 5510
+     },
+     {
+      "plate": 44565,
+      "station": 204,
+      "matched": 2122,
+      "total": 2122,
+      "match_frac": 1.0,
+      "n_anchors": 70510
+     },
+     {
+      "plate": 44176,
+      "station": 204,
+      "matched": 2146,
+      "total": 2146,
+      "match_frac": 1.0,
+      "n_anchors": 52504
+     },
+     {
+      "plate": 44154,
+      "station": 204,
+      "matched": 1874,
+      "total": 1874,
+      "match_frac": 1.0,
+      "n_anchors": 46219
+     }
+    ]
+   },
+   {
+    "field_id": "f_09_m25",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45513,
+      "station": 205,
+      "matched": 1816,
+      "total": 1816,
+      "match_frac": 1.0,
+      "n_anchors": 11388
+     },
+     {
+      "plate": 30614,
+      "station": 203,
+      "matched": 2920,
+      "total": 2920,
+      "match_frac": 1.0,
+      "n_anchors": 28159
+     },
+     {
+      "plate": 30457,
+      "station": 203,
+      "matched": 2756,
+      "total": 2756,
+      "match_frac": 1.0,
+      "n_anchors": 28659
+     },
+     {
+      "plate": 30602,
+      "station": 203,
+      "matched": 1764,
+      "total": 1764,
+      "match_frac": 1.0,
+      "n_anchors": 1949
+     },
+     {
+      "plate": 44253,
+      "station": 204,
+      "matched": 2101,
+      "total": 2101,
+      "match_frac": 1.0,
+      "n_anchors": 54117
+     },
+     {
+      "plate": 44049,
+      "station": 204,
+      "matched": 2375,
+      "total": 2375,
+      "match_frac": 1.0,
+      "n_anchors": 14909
+     },
+     {
+      "plate": 44588,
+      "station": 204,
+      "matched": 2150,
+      "total": 2150,
+      "match_frac": 1.0,
+      "n_anchors": 66760
+     }
+    ]
+   },
+   {
+    "field_id": "f_09_m51",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45521,
+      "station": 205,
+      "matched": 2087,
+      "total": 2087,
+      "match_frac": 1.0,
+      "n_anchors": 13803
+     },
+     {
+      "plate": 45515,
+      "station": 205,
+      "matched": 1967,
+      "total": 1967,
+      "match_frac": 1.0,
+      "n_anchors": 7408
+     },
+     {
+      "plate": 30321,
+      "station": 203,
+      "matched": 3241,
+      "total": 3241,
+      "match_frac": 1.0,
+      "n_anchors": 32942
+     },
+     {
+      "plate": 34578,
+      "station": 203,
+      "matched": 2076,
+      "total": 2076,
+      "match_frac": 1.0,
+      "n_anchors": 30449
+     },
+     {
+      "plate": 34961,
+      "station": 203,
+      "matched": 2707,
+      "total": 2707,
+      "match_frac": 1.0,
+      "n_anchors": 31903
+     },
+     {
+      "plate": 44051,
+      "station": 204,
+      "matched": 2078,
+      "total": 2078,
+      "match_frac": 1.0,
+      "n_anchors": 29879
+     },
+     {
+      "plate": 41530,
+      "station": 204,
+      "matched": 1659,
+      "total": 1659,
+      "match_frac": 1.0,
+      "n_anchors": 29598
+     },
+     {
+      "plate": 40740,
+      "station": 204,
+      "matched": 1699,
+      "total": 1699,
+      "match_frac": 1.0,
+      "n_anchors": 35320
+     }
+    ]
+   },
+   {
+    "field_id": "f_12_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45576,
+      "station": 205,
+      "matched": 2451,
+      "total": 2451,
+      "match_frac": 1.0,
+      "n_anchors": 5501
+     },
+     {
+      "plate": 45535,
+      "station": 205,
+      "matched": 2347,
+      "total": 2347,
+      "match_frac": 1.0,
+      "n_anchors": 5040
+     },
+     {
+      "plate": 37401,
+      "station": 203,
+      "matched": 3519,
+      "total": 3519,
+      "match_frac": 1.0,
+      "n_anchors": 9862
+     },
+     {
+      "plate": 35268,
+      "station": 203,
+      "matched": 3245,
+      "total": 3245,
+      "match_frac": 1.0,
+      "n_anchors": 8820
+     },
+     {
+      "plate": 35454,
+      "station": 203,
+      "matched": 3893,
+      "total": 3893,
+      "match_frac": 1.0,
+      "n_anchors": 8753
+     },
+     {
+      "plate": 44182,
+      "station": 204,
+      "matched": 2828,
+      "total": 2828,
+      "match_frac": 1.0,
+      "n_anchors": 8144
+     },
+     {
+      "plate": 44627,
+      "station": 204,
+      "matched": 2109,
+      "total": 2109,
+      "match_frac": 1.0,
+      "n_anchors": 7740
+     }
+    ]
+   },
+   {
+    "field_id": "f_17_m51",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 51951,
+      "station": 205,
+      "matched": 2170,
+      "total": 2170,
+      "match_frac": 1.0,
+      "n_anchors": 27562
+     },
+     {
+      "plate": 51953,
+      "station": 205,
+      "matched": 2249,
+      "total": 2249,
+      "match_frac": 1.0,
+      "n_anchors": 24697
+     },
+     {
+      "plate": 51955,
+      "station": 205,
+      "matched": 2071,
+      "total": 2071,
+      "match_frac": 1.0,
+      "n_anchors": 12469
+     },
+     {
+      "plate": 32342,
+      "station": 203,
+      "matched": 2141,
+      "total": 2141,
+      "match_frac": 1.0,
+      "n_anchors": 31442
+     },
+     {
+      "plate": 31018,
+      "station": 203,
+      "matched": 2419,
+      "total": 2419,
+      "match_frac": 1.0,
+      "n_anchors": 27229
+     },
+     {
+      "plate": 31894,
+      "station": 203,
+      "matched": 2318,
+      "total": 2318,
+      "match_frac": 1.0,
+      "n_anchors": 32729
+     },
+     {
+      "plate": 43620,
+      "station": 204,
+      "matched": 2015,
+      "total": 2015,
+      "match_frac": 1.0,
+      "n_anchors": 41024
+     },
+     {
+      "plate": 40900,
+      "station": 204,
+      "matched": 1653,
+      "total": 1653,
+      "match_frac": 1.0,
+      "n_anchors": 27227
+     }
+    ]
+   },
+   {
+    "field_id": "f_22_m12",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45899,
+      "station": 205,
+      "matched": 2816,
+      "total": 2816,
+      "match_frac": 1.0,
+      "n_anchors": 7852
+     },
+     {
+      "plate": 45900,
+      "station": 205,
+      "matched": 2553,
+      "total": 2553,
+      "match_frac": 1.0,
+      "n_anchors": 7969
+     },
+     {
+      "plate": 33700,
+      "station": 203,
+      "matched": 2861,
+      "total": 2861,
+      "match_frac": 1.0,
+      "n_anchors": 11512
+     },
+     {
+      "plate": 36378,
+      "station": 203,
+      "matched": 2015,
+      "total": 2015,
+      "match_frac": 1.0,
+      "n_anchors": 13077
+     },
+     {
+      "plate": 32932,
+      "station": 203,
+      "matched": 2872,
+      "total": 2872,
+      "match_frac": 1.0,
+      "n_anchors": 3763
+     },
+     {
+      "plate": 43878,
+      "station": 204,
+      "matched": 2701,
+      "total": 2701,
+      "match_frac": 1.0,
+      "n_anchors": 2559
+     },
+     {
+      "plate": 43930,
+      "station": 204,
+      "matched": 2765,
+      "total": 2765,
+      "match_frac": 1.0,
+      "n_anchors": 8719
+     }
+    ]
+   },
+   {
+    "field_id": "f_23_m25",
+    "group": "dev_expanded",
+    "plates": [
+     {
+      "plate": 45960,
+      "station": 205,
+      "matched": 3579,
+      "total": 3579,
+      "match_frac": 1.0,
+      "n_anchors": 5783
+     },
+     {
+      "plate": 45668,
+      "station": 205,
+      "matched": 2314,
+      "total": 2314,
+      "match_frac": 1.0,
+      "n_anchors": 4631
+     },
+     {
+      "plate": 45963,
+      "station": 205,
+      "matched": 2618,
+      "total": 2618,
+      "match_frac": 1.0,
+      "n_anchors": 3958
+     },
+     {
+      "plate": 36480,
+      "station": 203,
+      "matched": 2315,
+      "total": 2315,
+      "match_frac": 1.0,
+      "n_anchors": 9511
+     },
+     {
+      "plate": 39778,
+      "station": 203,
+      "matched": 2326,
+      "total": 2326,
+      "match_frac": 1.0,
+      "n_anchors": 9038
+     },
+     {
+      "plate": 39706,
+      "station": 203,
+      "matched": 2221,
+      "total": 2221,
+      "match_frac": 1.0,
+      "n_anchors": 9825
+     },
+     {
+      "plate": 44305,
+      "station": 204,
+      "matched": 3307,
+      "total": 3307,
+      "match_frac": 1.0,
+      "n_anchors": 10735
+     },
+     {
+      "plate": 44367,
+      "station": 204,
+      "matched": 3148,
+      "total": 3148,
+      "match_frac": 1.0,
+      "n_anchors": 10723
+     }
+    ]
+   }
+  ]
+ },
+ "elapsed_seconds": 717.7
+}

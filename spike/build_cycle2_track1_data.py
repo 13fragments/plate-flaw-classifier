@@ -74,40 +74,43 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
         out["pixel_scale"] = float(z["pixel_scale"])
         if "header_wcs" in z.files:
             out["header_wcs"] = str(z["header_wcs"].item())
+        if "filename_scan" in z.files:
+            out["filename_scan"] = str(z["filename_scan"].item())
         return out
 
     cols = T2_SOURCE_COLS if full_t2 else POS_COLS
     for retry in range(4):
         try:
-            where = f"plate_id={plate} AND scan_id={scan_id} AND solution_num=1" if scan_id is not None else f"plate_id={plate} AND solution_num=1"
-            sol = tap_query_ok(f"SELECT scan_id, header_wcs, scamp_sigma_mean, pixel_scale FROM applause_dr4.solution WHERE {where}")
-            time.sleep(0.35)
+            where = f"s.plate_id={plate} AND s.scan_id={scan_id} AND s.solution_num=1" if scan_id is not None else f"s.plate_id={plate} AND s.solution_num=1"
+            sol = tap_query_ok(
+                "SELECT s.scan_id, s.header_wcs, s.scamp_sigma_mean, s.pixel_scale, p.process_id, sc.filename_scan "
+                "FROM applause_dr4.solution AS s "
+                "JOIN applause_dr4.process AS p ON s.plate_id = p.plate_id AND s.scan_id = p.scan_id "
+                "JOIN applause_dr4.scan AS sc ON s.scan_id = sc.scan_id "
+                f"WHERE {where}"
+            )
+            time.sleep(3.5)
             sol = [r for r in sol if "TPV" in r[1]]
             if not sol:
                 return None
-            # Deterministic scan choice if scan_id was unspecified (Bamberg South plates)
-            scan, header, sigma, pscale = max(sol, key=lambda r: int(r[0]))
-            scan_int = int(scan)
-            prc = tap_query_ok(f"SELECT process_id FROM applause_dr4.process WHERE plate_id={plate} AND scan_id={scan_int}")
-            time.sleep(0.35)
-            if not prc:
-                return None
-            run = max(int(r[0]) for r in prc)
+            # Deterministic scan & max process_id choice (immune to archive 208 solution.process_id +1 shift!)
+            scan, header, sigma, pscale, run_s, fname_scan = max(sol, key=lambda r: (int(r[0]), int(r[4])))
+            scan_int, run = int(scan), int(run_s)
             first = 4 * 10 ** 13 + run * 10 ** 7
-            chk = tap_query_ok(f"SELECT TOP 2 plate_id, scan_id FROM applause_dr4.source WHERE source_id BETWEEN {first + 1} AND {first + 1000}")
-            if not chk or int(chk[0][0]) != plate or int(chk[0][1]) != scan_int:
-                print(f"    OWNERSHIP MISMATCH plate={plate} scan={scan_int} proc={run}: {chk}", flush=True)
-                return None
-            rows = _fetch_cols_paged(cols, first + 1, first + 9999999)
-            time.sleep(0.45)
+            rows = _fetch_cols_paged(["plate_id", "scan_id"] + cols, first + 1, first + 9999999)
+            time.sleep(4.0)
             if len(rows) < 400:
                 return None
+            if int(rows[0][0]) != plate or int(rows[0][1]) != scan_int:
+                print(f"    OWNERSHIP MISMATCH plate={plate} scan={scan_int} proc={run}: got {rows[0][:2]}", flush=True)
+                return None
+            rows = [r[2:] for r in rows]
             table = np.array([[float(v) if v not in ("", None) else np.nan for v in r[1:]] for r in rows], dtype="float64")
             wcs = WCS(fits.Header.fromstring(header.replace("\\n", "\n"), sep="\n"))
             ra, dec = wcs.all_pix2world(table[:, 0], table[:, 1], 1)
             out = {
                 "ra": ra.astype("float64"), "dec": dec.astype("float64"),
-                "scan": scan_int,
+                "scan": scan_int, "filename_scan": fname_scan,
                 "sigma": float(sigma) if sigma else np.nan,
                 "pixel_scale": float(pscale) if pscale else np.nan,
             }
@@ -121,7 +124,7 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
             return out
         except ConnectionError:
             if retry < 3:
-                wait_s = 45 * (retry + 1)
+                wait_s = 60 * (retry + 1)
                 print(f"    APPLAUSE slots busy on plate={plate}; waiting {wait_s}s politely...", flush=True)
                 time.sleep(wait_s)
                 continue
