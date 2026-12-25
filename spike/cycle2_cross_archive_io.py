@@ -311,14 +311,12 @@ def fetch_plate_det_by_proc(plate: int, scan_id: int, full: bool) -> dict | None
 
 def fetch_gaia_range_pm(lo_id: int, hi_id: int, g_max: float) -> np.ndarray:
     """Fetch Gaia DR3 (ra, dec, pmra, pmdec, g) for an indexed source_id range, bisecting if >= 90k rows."""
-    mirrors = (
-        ("https://dc.g-vo.org/tap/sync", "gaia.dr3lite"),
-        ("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source"),
-        ("https://datalab.noirlab.edu/tap/sync", "gaia_dr3.gaia_source"),
-    )
+    esa = ("https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gaia_source", 90)
+    gavo = ("https://dc.g-vo.org/tap/sync", "gaia.dr3lite", 60)
+    noir = ("https://datalab.noirlab.edu/tap/sync", "gaia_dr3.gaia_source", 45)
+    schedule = (esa, esa, esa, gavo, esa, noir, esa, esa, gavo, esa)
     raw_txt = None
-    for attempt in range(6):
-        url, tbl = mirrors[attempt % len(mirrors)]
+    for attempt, (url, tbl, t_out) in enumerate(schedule):
         q = (
             f"SELECT ra, dec, pmra, pmdec, phot_g_mean_mag FROM {tbl} "
             f"WHERE source_id BETWEEN {lo_id} AND {hi_id} AND phot_g_mean_mag < {g_max:.2f}"
@@ -326,7 +324,7 @@ def fetch_gaia_range_pm(lo_id: int, hi_id: int, g_max: float) -> np.ndarray:
         body = urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": 3000000, "QUERY": q}).encode()
         try:
             req = urllib.request.Request(url, body, {"User-Agent": "plate-flaw-audit/1.0"})
-            with urllib.request.urlopen(req, timeout=180) as rep:
+            with urllib.request.urlopen(req, timeout=t_out) as rep:
                 cand = rep.read()
             cand = gzip.decompress(cand) if cand[:2] == b"\x1f\x8b" else cand
             txt = cand.decode("utf-8", "replace")
@@ -335,7 +333,7 @@ def fetch_gaia_range_pm(lo_id: int, hi_id: int, g_max: float) -> np.ndarray:
                 break
         except (OSError, http.client.HTTPException):
             pass
-        time.sleep(2 * (attempt + 1))
+        time.sleep(min(30, 3 * (attempt + 1)))
     if raw_txt is None:
         raise RuntimeError(f"Gaia tile range {lo_id}..{hi_id} failed on all mirrors")
     reader = csv.reader(io.StringIO(raw_txt))
@@ -388,10 +386,10 @@ def fetch_gaia_cone_pm(
         else:
             arr = fetch_gaia_range_pm(t * tile_size, (t + 1) * tile_size - 1, g_max)
             np.savez_compressed(tpath, arr=arr.astype("float32", copy=False))
+            time.sleep(0.5)
         return crop_arr(arr)
 
-    with ThreadPoolExecutor(2) as pool:
-        chunks = list(pool.map(get_one_tile, tiles))
+    chunks = [get_one_tile(t) for t in tiles]
     all_arr = np.concatenate(chunks, axis=0) if chunks else np.zeros((0, 5), dtype="float32")
     del chunks
     gc.collect()

@@ -89,7 +89,7 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
                 "JOIN applause_dr4.scan AS sc ON s.scan_id = sc.scan_id "
                 f"WHERE {where}"
             )
-            time.sleep(3.5)
+            time.sleep(5.0)
             sol = [r for r in sol if "TPV" in r[1]]
             if not sol:
                 return None
@@ -98,7 +98,7 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
             scan_int, run = int(scan), int(run_s)
             first = 4 * 10 ** 13 + run * 10 ** 7
             rows = _fetch_cols_paged(["plate_id", "scan_id"] + cols, first + 1, first + 9999999)
-            time.sleep(4.0)
+            time.sleep(5.0)
             if len(rows) < 400:
                 return None
             if int(rows[0][0]) != plate or int(rows[0][1]) != scan_int:
@@ -124,7 +124,7 @@ def fetch_plate_catalog(plate: int, scan_id: int | None, full_t2: bool) -> dict 
             return out
         except ConnectionError:
             if retry < 3:
-                wait_s = 60 * (retry + 1)
+                wait_s = (180, 300, 600)[retry]
                 print(f"    APPLAUSE slots busy on plate={plate}; waiting {wait_s}s politely...", flush=True)
                 time.sleep(wait_s)
                 continue

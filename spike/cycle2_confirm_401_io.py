@@ -84,11 +84,11 @@ def fetch_401_physical_plate(pinfo: dict, full_t2: bool) -> dict | None:
                 "JOIN applause_dr4.process AS p ON s.plate_id = p.plate_id AND s.scan_id = p.scan_id "
                 f"WHERE s.plate_id={pid} AND s.solution_num=1"
             )
-            time.sleep(2.5)
+            time.sleep(5.0)
             break
         except ConnectionError:
             if retry < 3:
-                w_s = 60 * (retry + 1)
+                w_s = (180, 300, 600)[retry]
                 print(f"    APPLAUSE slots busy on 401 p{pid}; waiting {w_s}s politely...", flush=True)
                 time.sleep(w_s)
                 continue
@@ -115,11 +115,11 @@ def fetch_401_physical_plate(pinfo: dict, full_t2: bool) -> dict | None:
         for retry in range(4):
             try:
                 rows = _fetch_cols_paged(["plate_id", "scan_id"] + cols, first + 1, first + 9999999)
-                time.sleep(3.0)
+                time.sleep(5.0)
                 break
             except ConnectionError:
                 if retry < 3:
-                    w_s = 60 * (retry + 1)
+                    w_s = (180, 300, 600)[retry]
                     print(f"    APPLAUSE slots busy on 401 p{pid}/s{scan_int}; waiting {w_s}s...", flush=True)
                     time.sleep(w_s)
                     continue
