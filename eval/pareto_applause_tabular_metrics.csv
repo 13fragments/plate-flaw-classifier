@@ -1,0 +1,6 @@
+domain,split,applause_fpr90_pct,t0_bamberg_fpr90_pct,t1_multi_fpr90_pct,t2_multi_fpr90_pct,t2_reduction_vs_applause_pct,t2_ci95_ratio_lo,t2_ci95_ratio_hi
+"Bamberg dev (203-205)",dev,37.41,9.7,19.66,6.68,82.14,0.156,0.2003
+"Hamburg AG 106",dev,61.75,56.27,53.83,33.06,46.45,0.42,0.737
+"Hamburg Gr. Schmidt 102",dev,49.71,19.81,18.52,9.36,81.17,0.1504,0.2762
+"Tartu 301 (sealed)",sealed,53.21,26.48,29.74,14.77,72.25,0.177,0.398
+"Tautenburg 401 (sealed)",sealed,43.15,18.02,13.15,9.95,76.95,0.1486,0.3108

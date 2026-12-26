@@ -1,16 +1,19 @@
 cff-version: 1.2.0
-title: "plate-flaw-classifier (plate_flaw_bamberg_v1)"
-message: "If you use this model, evaluation results, or inference code, please cite it using the metadata below."
+title: "plate-flaw-classifier (plate_flaw_applause_tabular_v1 and plate_flaw_bamberg_v1)"
+message: "If you use these models, evaluation results, or inference code, please cite them using the metadata below."
 type: software
 abstract: >-
-  A 338 KB (82,707-parameter) plate-aware convolutional classifier that
-  separates static stars and point-source transients (<5 px trail) from dust,
-  scratches, and emulsion flaws on digitized Bamberg Southern Sky Patrol glass
-  plates (APPLAUSE DR4 archives 203, 204, and 205, 1963-1976). Evaluated on
-  single-use sealed confirmation sets (11 unseen Bamberg fields, 450
-  near-ecliptic asteroid plates, and 7 Hamburg 110/111 zero-shot fields).
-  Model weights and worked sample: CC BY-NC 4.0 (compatible with ESA Gaia DR3
-  CC BY-NC 3.0 IGO); code and scripts: MIT.
+  Two CPU-first ONNX classifiers that separate static stars from dust,
+  scratches, and emulsion flaws on digitized historical glass plates from
+  APPLAUSE DR4. plate_flaw_applause_tabular_v1 (481 KB ONNX tree ensemble,
+  zero FITS pixel downloads, 16,747 candidates/s on 1 CPU core) transfers
+  across APPLAUSE DR4 archives using 64 dimensionless plate-relative catalog
+  features, validated on single-use sealed Tartu (301) and 5-strip Tautenburg
+  (401) fields (24/24 field wins, -72% to -77% flaws vs APPLAUSE at matched
+  90% star recall). plate_flaw_bamberg_v1 (338 KB fused CNN, frozen at v1.0.0,
+  2,753 cutouts/s on 1 CPU core) specializes in Bamberg Southern Sky Patrol
+  (203/204/205) cutouts. Model weights and worked samples: CC BY-NC 4.0
+  (compatible with ESA Gaia DR3 CC BY-NC 3.0 IGO); code and scripts: MIT.
 authors:
   - name: "13fragments"
     website: "https://github.com/13fragments"
@@ -18,18 +21,21 @@ authors:
     given-names: "Christian"
     affiliation: "13fragments"
     orcid: "https://orcid.org/0009-0004-8520-1529"
-version: "1.0.0"
-doi: "10.5281/zenodo.25520966"
-date-released: "2026-12-22"
+version: "2.0.0"
+doi: "10.5281/zenodo.25520965"
+date-released: "2026-12-26"
 repository-code: "https://github.com/13fragments/plate-flaw-classifier"
-url: "https://huggingface.co/13fragments/plate-flaw-classifier"
+url: "https://huggingface.co/13fragments/plate-flaw-applause-tabular"
 license: "CC-BY-NC-4.0"
 keywords:
   - astronomy
   - astronomical-plates
   - applause
   - bamberg-southern-sky-patrol
+  - tartu-observatory
+  - tautenburg-schmidt
   - transient-detection
   - plate-flaw-classification
   - onnx
+  - tabular-classification
   - computer-vision

@@ -66,7 +66,7 @@ uv run https://huggingface.co/13fragments/plate-flaw-classifier/resolve/main/cla
 - **In scope:** Static and point-source transients (novae, stellar flares, uncataloged stars, and slow moving objects with `< 5` px trail) on **Bamberg Southern Sky Patrol** direct-imaging plates (`203` South Africa, `204` New Zealand, `205` Argentina).
 - **Out of scope:**
   - **Trailed moving objects (`>= 5` px streak):** recall drops to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px) because streaks diverge from the plate's circular local star profile.
-  - **Zero-shot non-Bamberg telescopes:** failed on Hamburg `110/111` direct-imaging plates (`38.7%` star recall at Bamberg's cutoff; `70.1%` vs `69.0%` APPLAUSE flaws at matched 90% recall).
+  - **Zero-shot non-Bamberg telescopes:** failed on Hamburg `110/111` direct-imaging plates (`38.7%` star recall at Bamberg's cutoff; `70.1%` vs `69.0%` APPLAUSE flaws at matched 90% recall). For non-Bamberg APPLAUSE DR4 archives without FITS downloads, use the cross-archive sibling model [13fragments/plate-flaw-applause-tabular](https://huggingface.co/13fragments/plate-flaw-applause-tabular).
   - **Standalone isolated cutouts:** requires each plate's local `6x6x5` star-PSF reference grid and 9 dimensionless plate-relative SExtractor z-scores alongside each `32x32` cutout.
 
 ## Capability matrix
@@ -135,6 +135,7 @@ is_star = logits >= 0.3446
 
 ## Sources and code
 
+- Cross-archive zero-pixel sibling model (validated on Tartu `301` and Tautenburg `401`): [13fragments/plate-flaw-applause-tabular](https://huggingface.co/13fragments/plate-flaw-applause-tabular)
 - GitHub repository (training code, sealed evaluation scripts, full experiment log): [13fragments/plate-flaw-classifier](https://github.com/13fragments/plate-flaw-classifier)
 - Zenodo archive (`v1.0.0`): [doi:10.5281/zenodo.25520966](https://doi.org/10.5281/zenodo.25520966) ([CITATION.cff](CITATION.cff))
 - Data attributions: [NOTICE](NOTICE) (Gaia DR3 ESA/DPAC, APPLAUSE DR4, SkyBoT IMCCE)

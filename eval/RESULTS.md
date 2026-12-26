@@ -66,3 +66,42 @@ Measured on a Hetzner x86_64 CPU (`1` thread, end-to-end including deterministic
 - **ONNX Runtime (`plate_flaw_bamberg_v1.onnx`, `338 KB`):** `2,753` cutouts/s (`363.2 ms` per 1,000 cutouts). Max logit difference vs unfused PyTorch: `1.9e-6`. Singleton-vs-batch max difference: `0.0`.
 - **PyTorch fused (`models/third/network_{0,1,2}.pt`, `401 KB`):** `1,880` cutouts/s (`531.9 ms` per 1,000 cutouts).
 - Pareto plots and CSV: `eval/pareto_metrics.csv`, `eval/pareto_flaws_vs_size.{png,svg}`, and `eval/pareto_flaws_vs_latency.{png,svg}`.
+
+# Cycle 2 sealed cross-archive results (`plate_flaw_applause_tabular_v1`)
+
+All numbers below come from freezing `T2_multi` (`spike/data/phase1/cycle2/t1_phase1/models/t2_multi.joblib`, SHA-256 `7c226b29c149957aaca59959a8e77c139cd975c42a66c941a13e6f36419993c1`) after Phase 1 development on `106` (Hamburg AG), `102` (Hamburg Grosser Schmidt), and Bamberg `dev_expanded`, then running a single-use sealed confirmation on `301` (Tartu Old Observatory) and `401` (Tautenburg 2m Schmidt, 5 overlapping strips/plate) with zero FITS downloads and zero threshold changes. Full JSON traces live in `spike/results/cycle2_track1_phase1_eval.json` and `spike/results/cycle2_confirm_301_401_eval.json`.
+
+## Single-use sealed confirmation (`301` Tartu and `401` Tautenburg, verdict `PASS_PORTABLE_APPLAUSE`)
+
+| Sealed observatory | Usable fields (plates) | Isolated stars / flaws | Contam | `APPLAUSE` (90%) | `T0_bamberg` (22f) | `T1_multi` (9r) | `plate_flaw_applause_tabular_v1` | Reduction vs `APPLAUSE` (95% CI) | Wins |
+|---|---|---|---:|---:|---:|---:|---:|---|---:|
+| `301` Tartu (all `12` fields) | `12/12` (`42/48`) | `55,795` / `13,537` | `0.02%` | `53.21%` | `26.48%` | `29.74%` | **`14.77%`** | **`-72.25%`** (`[0.177, 0.398]`) | **`12/12`** |
+| `301` Tartu (`5` pure native) | `5/5` (`18/20`) | `28,905` / `5,333` | `0.04%` | `58.30%` | `23.48%` | `23.29%` | **`9.60%`** | **`-83.53%`** (`[0.142, 0.238]`) | **`5/5`** |
+| `401` Tautenburg (`5`-strip) | `12/12` (`48/48`, `239` strips) | `800,399` / `8,768` | `1.46%` | `43.15%` | `18.02%` | `13.15%` | **`9.95%`** | **`-76.95%`** (`[0.149, 0.311]`) | **`12/12`** |
+
+### Deployed zero-label operating points (`301` and `401`)
+
+| Sealed archive | `APPLAUSE >= 0.90` (star / faint / flaw / fl/pl / ops) | `T0_bamberg` fixed (star / faint / flaw) | `high-precision` fixed `>= 0.1959` (star / faint / flaw / fl/pl / ops) | `recall-safe` shrunk upper-mode (PRIMARY) |
+|---|---|---|---|---|
+| `301` Tartu (`42` plates) | `83.9%` / `74.0%` / `39.9%` / `129` / `600` | `49.1%` / `16.9%` / `4.8%` | **`89.7%` / `84.3%` / `14.5%` / `47` / `480`** | **`92.5%` / `88.0%` / `24.1%` / `78` / `559`** |
+| `301` Tartu (`5` native, `18` pl) | `81.4%` / `72.2%` / `40.5%` / `120` / `352` | `41.6%` / `10.4%` / `3.2%` | **`89.0%` / `84.2%` / `8.9%` / `26` / `163`** | **`92.5%` / `89.0%` / `13.0%` / `39` / `205`** |
+| `401` Tautenburg (`48` plates) | `94.8%` / `94.0%` / `48.8%` / `89` / `1,369` | `61.6%` / `39.7%` / `6.3%` | **`94.9%` / `91.8%` / `14.6%` / `27` / `1,314`** | **`98.1%` / `97.5%` / `22.6%` / `41` / `1,578`** |
+
+- Equal-archive mean star retention under `recall-safe` mode: **`95.29%`** (`>= 90%` gate passed).
+- Cross-strip deduplication on `401` (`2.0"` sky KD-tree keeping larger `dist_edge`) removed `273,791` seam duplicates across `239` solved strips.
+
+## Unseen development archives (Cycle 2 Phase 1)
+
+| Development set | `APPLAUSE` (90%) | `T0_bamberg` (22f) | `T1_multi` (9r) | `plate_flaw_applause_tabular_v1` | Reduction vs `APPLAUSE` (95% CI) |
+|---|---:|---:|---:|---:|---|
+| `106` Hamburg AG (`8` fields, `28` usable pl) | `61.8%` | `56.3%` | `53.8%` | **`33.1%`** | **`-46.5%`** (`[0.420, 0.737]`) |
+| `102` Hamburg Gr. Schmidt (`8` deep fields, `32` pl) | `49.7%` | `19.8%` | `18.5%` | **`9.4%`** | **`-81.2%`** (`[0.150, 0.276]`) |
+| Bamberg `dev_expanded` (`12` fields, `90` pl) | `37.4%` | `9.7%` | `19.7%` | **`6.7%`** | **`-82.1%`** (`[0.156, 0.200]`) |
+
+## Measured local single-core CPU speed and ONNX parity (`plate_flaw_applause_tabular_v1.onnx`)
+
+Measured on a Hetzner x86_64 CPU (`1` thread) on full 5-strip Tautenburg plate `p71826` (`131,275` deduplicated detections):
+
+- **ONNX Runtime (`plate_flaw_applause_tabular_v1.onnx`, `481 KB`):** `16,747` candidates/s end-to-end (`59.7 ms` per 1,000 candidates: `7.015 s` feature extraction + `0.824 s` scoring; `159,394` candidates/s score-only).
+- **Exact parity vs frozen `scikit-learn` (`t2_multi.joblib`):** max logit difference `5.83e-6`, `0` classification flips across `131,275` detections, `3.87e-6` max difference under 15% random `NaN` stress, and `0.0` singleton-vs-batch difference.
+- Pareto plots and CSV: `eval/pareto_applause_tabular_metrics.csv`, `eval/pareto_cross_archive_flaws.{png,svg}`, and `eval/pareto_cross_archive_latency.{png,svg}`.
