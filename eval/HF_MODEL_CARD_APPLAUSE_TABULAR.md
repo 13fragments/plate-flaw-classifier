@@ -54,9 +54,11 @@ model-index:
 
 # plate-flaw-applause-tabular (`plate_flaw_applause_tabular_v1`)
 
-A `481 KB` zero-pixel ONNX gradient-boosted tree classifier (`250` trees, `15,250` nodes, pickle-free `ai.onnx.ml.TreeEnsembleRegressor`) that separates stars from dust, scratches, and emulsion flaws across multiple digitized photographic glass-plate observatories in [APPLAUSE DR4](https://www.plate-archive.org/) without downloading FITS images.
+A `481 KB` zero-pixel ONNX tree classifier (`250` trees, `15,250` nodes) separates stars from dust and scratches across [APPLAUSE DR4](https://www.plate-archive.org/) observatories. It needs no FITS image downloads and ships as a pickle-free `ai.onnx.ml.TreeEnsembleRegressor`.
 
-Runs end-to-end at **`16,747` candidates/s** (`59.7 ms` per 1,000 candidates) on **1 CPU core** including 64-feature extraction (`159,394` candidates/s score-only), with bit-exact singleton-vs-batch parity (`0.0` drift), `5.83e-6` max logit difference, and `0` classification flips across `131,275` detections relative to the frozen `scikit-learn` training artifact. Licensed under **CC BY-NC 4.0** (matching ESA [Gaia DR3](https://gea.esac.esa.int/archive/) CC BY-NC 3.0 IGO; code under MIT; see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+On one CPU core, it runs end-to-end at **`16,747` candidates/s** (`59.7 ms` per 1,000 candidates), including 64-feature extraction (`159,394`/s score-only). Singleton and batch scores match with `0.0` drift. Across `131,275` detections, max logit difference against the frozen `scikit-learn` artifact is `5.83e-6` with `0` flips.
+
+Weights and the worked sample use **CC BY-NC 4.0**, matching ESA [Gaia DR3](https://gea.esac.esa.int/archive/) CC BY-NC 3.0 IGO. Code uses MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ```bash
 uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py --example --json
@@ -64,12 +66,9 @@ uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/ma
 
 ## Scope
 
-- **In scope:** Catalog-only point-source star vs dust/scratch/emulsion flaw classification on direct-imaging single-exposure glass plates (`method_code = 1`) in **APPLAUSE DR4**, validated across a `16x` pixel-scale span (`0.514` to `8.63 "/px`) and `~8` magnitudes of depth (`11.7` to `19.6` mag) without image downloads.
-- **Out of scope:**
-  - **Trailed moving objects (`>= 5` px streak):** circular local star morphology rejects elongated streaks; a separate moving-object specialist is needed.
-  - **Non-direct or multi-exposure plates (`method_code != 1`):** objective-prism, grating, and multi-exposure plates do not share a single-point stellar locus.
-  - **Strong off-axis parabolic coma:** excluded archive `103` (Hamburg 1m-Spiegel), where off-axis coma reduced usable plate area to `27.1%`.
-  - **Non-APPLAUSE catalogs:** requires the 35 SExtractor source columns listed in [config.json](config.json) (computed on the full physical plate or per solved strip before strip-overlap deduplication).
+This model screens point-source stars from plate flaws on APPLAUSE DR4 direct-imaging single-exposure catalogs (`method_code = 1`). Sealed validation spans a `16x` pixel-scale range (`0.514` to `8.63 "/px`) and `~8` magnitudes of depth (`11.7` to `19.6` mag).
+
+Four cases sit out of scope. First, trailed moving objects (`>= 5` px streak) diverge from the circular local star locus and need a dedicated moving-object model. Second, objective-prism, grating, and multi-exposure plates (`method_code != 1`) lack a single-point stellar locus. Third, parabolic reflector plates with strong off-axis coma are excluded after archive `103` (Hamburg 1m-Spiegel) dropped to `27.1%` usable plate area. Fourth, non-APPLAUSE tables without the 35 SExtractor source columns in [config.json](config.json) are unsupported. Compute features on the full physical plate, or per solved strip before cross-strip deduplication.
 
 ## Capability matrix
 
@@ -83,7 +82,7 @@ uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/ma
 
 ## Sealed observatory confirmation
 
-Trained on Bamberg South (`203/204/205`), Bamberg North (`208`), and Hamburg Lippert (`101`), calibrated on unseen Hamburg AG (`106`), Hamburg Grosser Schmidt (`102`), and Bamberg `dev_expanded`, then frozen before a single-use sealed test on two unseen observatories: **Tartu Old Observatory (`301`)** and **Tautenburg 2m Schmidt (`401`, 5 overlapping strips/plate)**. Full metrics and confidence intervals live in [eval/RESULTS.md](eval/RESULTS.md) and [PROVENANCE.md](PROVENANCE.md).
+Training used Bamberg South (`203/204/205`), Bamberg North (`208`), and Hamburg Lippert (`101`). Development calibration ran on unseen Hamburg AG (`106`), Hamburg Grosser Schmidt (`102`), and Bamberg `dev_expanded`. We then froze all weights and cutoffs before a single-use sealed test on **Tartu Old Observatory (`301`)** and **Tautenburg 2m Schmidt (`401`, 5 overlapping strips per plate)**. Full metrics and confidence intervals live in [eval/RESULTS.md](eval/RESULTS.md) and [PROVENANCE.md](PROVENANCE.md).
 
 ### Single-use sealed confirmation (`24/24` field wins, verdict `PASS_PORTABLE_APPLAUSE`)
 
@@ -93,8 +92,9 @@ Trained on Bamberg South (`203/204/205`), Bamberg North (`208`), and Hamburg Lip
 | **`301` Tartu** (`5` pure native) | `5/5` (`18/20`) | `0.04%` | **`9.6%`** vs `58.3%` (**`-83.5%`**, CI `[0.142, 0.238]`) | `81.4%` / `72.2%` / `40.5%` | **`92.5%` / `89.0%` / `13.0%`** | `89.0%` / `84.2%` / `8.9%` | **`5/5`** |
 | **`401` Tautenburg** (`5`-strip) | `12/12` (`48/48`, `239` strips) | `1.46%` | **`10.0%`** vs `43.2%` (**`-77.0%`**, CI `[0.149, 0.311]`) | `94.8%` / `94.0%` / `48.8%` | **`98.1%` / `97.5%` / `22.6%`** | `94.9%` / `91.8%` / `14.6%` | **`12/12`** |
 
-- **Equal-archive sealed star retention (`recall-safe`):** `95.29%` (clearing the `>= 90%` gate).
-- **Choosing between presets:** `recall-safe` anchors each plate's cutoff to its bright unsupervised stellar locus (`tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`), protecting star recall on dust-heavy or shifted plates (`91.2%` on `106`, `92.5%` on `301`, `98.1%` on `401`). On deep Tautenburg `401`, its `98.1%` recall passes slightly more `OPEN` candidates than APPLAUSE (`1,578` vs `1,369` ops/plate), whereas `high-precision` (`>= 0.1959`) matches APPLAUSE star recall (`94.9%` vs `94.8%`) while cutting flaws `-70.0%` (`14.6%` vs `48.8%`) and reducing total ops (`1,314` vs `1,369`).
+Equal-archive sealed star retention under `recall-safe` mode reached `95.29%`, clearing the `>= 90%` gate.
+
+The two presets trade recall protection against candidate volume. `recall-safe` shifts each plate's cutoff from its bright unsupervised anchors (`tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`). It protects recall on dust-heavy or shifted plates (`91.2%` on `106`, `92.5%` on `301`, `98.1%` on `401`). On deep Tautenburg `401`, that `98.1%` recall passes slightly more `OPEN` candidates than APPLAUSE (`1,578` vs `1,369` ops per plate). Fixed `high-precision` (`>= 0.1959`) matches APPLAUSE star recall on `401` (`94.9%` vs `94.8%`), cuts flaws by `70.0%` (`14.6%` vs `48.8%`), and lowers total ops to `1,314`.
 
 ### Unseen development transfer archives
 
@@ -109,7 +109,7 @@ Trained on Bamberg South (`203/204/205`), Bamberg North (`208`), and Hamburg Lip
 ![Cross-archive matched-90% flaw pass rate](eval/pareto_cross_archive_flaws.png)
 ![Sealed observatory accuracy vs single-core CPU latency](eval/pareto_cross_archive_latency.png)
 
-Downloadable assets: [pareto_applause_tabular_metrics.csv](eval/pareto_applause_tabular_metrics.csv) | [pareto_cross_archive_flaws.svg](eval/pareto_cross_archive_flaws.svg) | [pareto_cross_archive_latency.svg](eval/pareto_cross_archive_latency.svg).
+Downloadable assets sit in [pareto_applause_tabular_metrics.csv](eval/pareto_applause_tabular_metrics.csv), [pareto_cross_archive_flaws.svg](eval/pareto_cross_archive_flaws.svg), and [pareto_cross_archive_latency.svg](eval/pareto_cross_archive_latency.svg).
 
 ## Usage
 
@@ -139,7 +139,6 @@ is_star = logits >= 0.1959  # or use compute_plate_threshold() for recall-safe m
 
 ## Related models and sources
 
-- Bamberg pixel-cutout specialist (`338 KB` ONNX CNN, `5.5%` matched-90% flaws on Bamberg): [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier)
-- GitHub repository (feature pipeline, training code, sealed confirmation scripts, experiment log): [13fragments/plate-flaw-classifier](https://github.com/13fragments/plate-flaw-classifier)
-- Zenodo archive (all versions): [doi:10.5281/zenodo.25520965](https://doi.org/10.5281/zenodo.25520965) ([CITATION.cff](CITATION.cff))
-- Data attributions: [NOTICE](NOTICE) (Gaia DR3 ESA/DPAC, APPLAUSE DR4, SkyBoT IMCCE)
+For Bamberg Southern Sky Patrol cutouts, see the `338 KB` pixel specialist [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier) (`5.5%` matched-90% flaws on Bamberg).
+
+Training scripts, feature code, and sealed confirmation logs live on GitHub at [13fragments/plate-flaw-classifier](https://github.com/13fragments/plate-flaw-classifier). The Zenodo archive uses concept DOI [doi:10.5281/zenodo.25520965](https://doi.org/10.5281/zenodo.25520965) (`v2.0.0` is [doi:10.5281/zenodo.25651874](https://doi.org/10.5281/zenodo.25651874), metadata in [CITATION.cff](CITATION.cff)). Data attributions for Gaia DR3, APPLAUSE DR4, and SkyBoT appear in [NOTICE](NOTICE).

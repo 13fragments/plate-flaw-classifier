@@ -1,11 +1,12 @@
 # plate-flaw-classifier
 
-Two lightweight CPU-first ONNX classifiers that separate static stars from dust, scratches, and emulsion flaws on digitized historical glass plates from [APPLAUSE DR4](https://www.plate-archive.org/):
+Two CPU-first ONNX classifiers separate stars from dust and scratches on [APPLAUSE DR4](https://www.plate-archive.org/) glass plates.
 
-1. **`plate_flaw_applause_tabular_v1` (`481 KB` ONNX, zero pixels):** works across APPLAUSE DR4 direct-imaging archives without downloading FITS scans. Runs at **`16,747` candidates/s** (`59.7 ms`/1k) on 1 CPU core (`159,394`/s score-only), cutting matched-90% flaws by **`72.3%`** on sealed Tartu (`301`) and **`77.0%`** on sealed 5-strip Tautenburg (`401`) (`24/24` field wins).
-2. **`plate_flaw_bamberg_v1` (`338 KB` ONNX, `82,707`-param CNN):** plate-aware pixel specialist frozen at `v1.0.0` for **Bamberg Southern Sky Patrol** (`203/204/205`, 1963 to 1976). Runs at **`2,753` cutouts/s** (`363 ms`/1k) on 1 CPU core, cutting flaws **`40.9%`** vs single-cutout CNN and **`78.4%`** to **`86.2%`** vs APPLAUSE on 11 sealed Bamberg fields.
+`plate_flaw_applause_tabular_v1` works across APPLAUSE DR4 archives without FITS downloads. The `481 KB` ONNX tree ensemble scores `16,747` candidates/s on one CPU core (`159,394`/s score-only). On sealed plates, it cuts matched-90% flaws by `72.3%` on Tartu (`301`) and `77.0%` on Tautenburg (`401`). It won all `24` sealed fields.
 
-Model weights and worked samples are licensed under **CC BY-NC 4.0** (preserving compatibility with ESA [Gaia DR3](https://gea.esac.esa.int/archive/) CC BY-NC 3.0 IGO; see [LICENSE](LICENSE) and [NOTICE](NOTICE)). Inference and training scripts are licensed under **MIT**.
+`plate_flaw_bamberg_v1` is a `338 KB` plate-aware CNN frozen at `v1.0.0`. It targets Bamberg Southern Sky Patrol plates (`203`, `204`, `205`, 1963 to 1976). It runs at `2,753` cutouts/s on one CPU core. On 11 sealed Bamberg fields, it cuts flaws `40.9%` vs a single-cutout CNN and `78.4%` to `86.2%` vs APPLAUSE.
+
+Weights and samples use **CC BY-NC 4.0**, matching ESA [Gaia DR3](https://gea.esac.esa.int/archive/) CC BY-NC 3.0 IGO. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Code uses **MIT**.
 
 ## Which model to use
 
@@ -16,7 +17,7 @@ Model weights and worked samples are licensed under **CC BY-NC 4.0** (preserving
 
 ## Quickstart (zero install)
 
-Both CLIs run from any empty directory on CPU via [uv](https://docs.astral.sh/uv/) (no PyTorch or scikit-learn required) using real `< 1 MB` sealed samples:
+Both CLIs run on CPU from any empty folder via [uv](https://docs.astral.sh/uv/). Neither needs PyTorch or scikit-learn. Each fetches a real `< 1 MB` sealed sample on first run.
 
 ```bash
 # 1. Cross-archive catalog classifier (zero FITS pixels, real 5,429-source Tartu 301 plate)
@@ -26,7 +27,7 @@ uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/ma
 uv run https://huggingface.co/13fragments/plate-flaw-classifier/resolve/main/classify_plates.py --example --json
 ```
 
-Or locally inside this checkout:
+Inside a local checkout, run either script directly.
 
 ```bash
 uv run classify_applause_catalog.py --example --json
@@ -36,13 +37,13 @@ uv run classify_plates.py --example --json
 
 ## Scope
 
-- **In scope (`plate_flaw_applause_tabular_v1`):** Static and point-source star vs flaw screening on APPLAUSE DR4 direct-imaging single-exposure catalogs (`method_code = 1`) across telescopes spanning `0.514` to `8.63 "/px` and `11.7` to `19.6` mag, with zero FITS downloads.
-- **In scope (`plate_flaw_bamberg_v1`):** Static and point-source transients (`< 5` px trail) on Bamberg Southern Sky Patrol (`203`, `204`, `205`) when pixel cutouts and per-plate local PSF grids are available.
-- **Out of scope (both models):**
-  - **Trailed moving objects (`>= 5` px streak):** circular local PSF morphology drops recall on streaks (`77.6%` at `5`–`8` px, `60.3%` at `>= 8` px on Bamberg); a 32-plate real-trail pilot (`docs/experiments.md`) also confirmed that single-plate streak search on coarse `3.55 "/px` Bamberg plates leaves `363` non-Gaia false streaks/plate without static-sky subtraction.
-  - **Non-direct plates (`method_code != 1`):** objective-prism, grating, and multi-exposure plates.
-  - **Parabolic reflectors with severe off-axis coma:** archive `103` (Hamburg 1m-Spiegel) was excluded (`27.1%` usable plate area).
-  - **Zero-shot non-Bamberg pixels (`plate_flaw_bamberg_v1`):** failed on Hamburg `110/111` (`38.7%` star recall at Bamberg's cutoff); use `plate_flaw_applause_tabular_v1` outside Bamberg South.
+Use `plate_flaw_applause_tabular_v1` for point-source screening on APPLAUSE DR4 direct-imaging catalogs (`method_code = 1`). Validated scales span `0.514` to `8.63 "/px` at depths of `11.7` to `19.6` mag. No FITS scans are needed.
+
+Use `plate_flaw_bamberg_v1` for Bamberg South plates (`203`, `204`, `205`) with `< 5` px trails. It requires pixel cutouts and per-plate local PSF grids.
+
+Both models exclude trailed moving objects (`>= 5` px streak). Bamberg recall drops to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px). A 32-plate real-trail pilot in [docs/experiments.md](docs/experiments.md) left `363` non-Gaia false streaks per plate on `3.55 "/px` Bamberg scans without static-sky subtraction.
+
+Both models also exclude prism, grating, and multi-exposure plates (`method_code != 1`). Parabolic reflector archive `103` (Hamburg 1m-Spiegel) was dropped due to off-axis coma (`27.1%` usable area). Outside Bamberg South, `plate_flaw_bamberg_v1` kept `38.7%` of Hamburg `110/111` stars at its locked cutoff. Run `plate_flaw_applause_tabular_v1` on other archives.
 
 ## Capability matrix
 
@@ -56,7 +57,7 @@ uv run classify_plates.py --example --json
 
 ## Sealed confirmation results
 
-All headline figures come from single-use sealed confirmation sets scored once after freezing weights and operating rules. Full confidence intervals and audit traces live in [eval/RESULTS.md](eval/RESULTS.md) and [docs/experiments.md](docs/experiments.md).
+Every headline number comes from a single-use sealed split scored once after freezing weights and cutoffs. Full confidence intervals live in [eval/RESULTS.md](eval/RESULTS.md) and [docs/experiments.md](docs/experiments.md).
 
 ### Cycle 2 sealed observatories (`plate_flaw_applause_tabular_v1`, zero pixels, `24/24` wins)
 
@@ -66,12 +67,12 @@ All headline figures come from single-use sealed confirmation sets scored once a
 | **`301` Tartu** (`5` pure native) | `5/5` (`18/20`) | `0.04%` | **`9.6%`** vs `58.3%` (**`-83.5%`**, CI `[0.142, 0.238]`) | `81.4%` / `72.2%` / `40.5%` | **`92.5%` / `89.0%` / `13.0%`** | `89.0%` / `84.2%` / `8.9%` |
 | **`401` Tautenburg** (`5`-strip) | `12/12` (`48/48`, `239` strips) | `1.46%` | **`10.0%`** vs `43.2%` (**`-77.0%`**, CI `[0.149, 0.311]`) | `94.8%` / `94.0%` / `48.8%` | **`98.1%` / `97.5%` / `22.6%`** | `94.9%` / `91.8%` / `14.6%` |
 
-- Unseen development archives (matched-90% vs APPLAUSE): `106` Hamburg AG (`33.1%` vs `61.8%`, `-46.5%`), `102` Hamburg Grosser Schmidt (`9.4%` vs `49.7%`, `-81.2%`), Bamberg `dev_expanded` (`6.7%` vs `37.4%`, `-82.1%`).
+Unseen development archives showed similar gains at matched 90% star recall. On `106` Hamburg AG, flaws dropped from `61.8%` to `33.1%` (`-46.5%`). On `102` Hamburg Grosser Schmidt, flaws fell from `49.7%` to `9.4%` (`-81.2%`). On Bamberg `dev_expanded`, flaws fell from `37.4%` to `6.7%` (`-82.1%`).
 
 ![Cross-archive matched-90% flaw pass rate](eval/pareto_cross_archive_flaws.png)
 ![Sealed observatory accuracy vs single-core CPU latency](eval/pareto_cross_archive_latency.png)
 
-Downloadable cross-archive assets: [pareto_applause_tabular_metrics.csv](eval/pareto_applause_tabular_metrics.csv) | [pareto_cross_archive_flaws.svg](eval/pareto_cross_archive_flaws.svg) | [pareto_cross_archive_latency.svg](eval/pareto_cross_archive_latency.svg).
+Downloadable assets sit in [pareto_applause_tabular_metrics.csv](eval/pareto_applause_tabular_metrics.csv), [pareto_cross_archive_flaws.svg](eval/pareto_cross_archive_flaws.svg), and [pareto_cross_archive_latency.svg](eval/pareto_cross_archive_latency.svg).
 
 ### Phase 3 sealed Bamberg confirmation (`plate_flaw_bamberg_v1`, `11` fields, `100` plates, `76,068` flaws)
 
@@ -83,25 +84,16 @@ Downloadable cross-archive assets: [pareto_applause_tabular_metrics.csv](eval/pa
 | **`plate_flaw_bamberg_v1` (`0.3446` locked)** | **`93.31%`** | **`5,417` (`7.12%`)** | **beat `second` and `phase1` on `11/11` fields** |
 | `plate_flaw_bamberg_v1` (matched exact 90%) | `90.00%` | `4,188` (`5.51%`) | `-51.6%` vs `second`, `-89.3%` vs APPLAUSE |
 
-- Confirmation B (`450` ecliptic plates, `473` SkyBoT asteroids): keeps `92.4%` (`158/171`) of `< 5` px objects (`37/40 = 92.5%` on `< 1.5` px), dropping to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px).
-- Bamberg Pareto assets: [pareto_metrics.csv](eval/pareto_metrics.csv) | [pareto_flaws_vs_size.svg](eval/pareto_flaws_vs_size.svg) | [pareto_flaws_vs_latency.svg](eval/pareto_flaws_vs_latency.svg).
+Confirmation B tested `450` ecliptic plates (`473` SkyBoT asteroids). The model kept `92.4%` (`158/171`) of `< 5` px objects and `37/40` (`92.5%`) under `1.5` px. Recall fell to `77.6%` (`5`–`8` px) and `60.3%` (`>= 8` px). Bamberg Pareto assets live in [pareto_metrics.csv](eval/pareto_metrics.csv), [pareto_flaws_vs_size.svg](eval/pareto_flaws_vs_size.svg), and [pareto_flaws_vs_latency.svg](eval/pareto_flaws_vs_latency.svg).
 
 ## Repository layout
 
-- `plate_flaw_applause_tabular_v1.onnx`: zero-pixel cross-archive ONNX classifier (`481 KB`).
-- `classify_applause_catalog.py`: standalone PEP 723 `uv run` CLI for APPLAUSE DR4 `.csv`, `.tsv`, and `.npz` catalogs.
-- `config_applause_tabular.json`: feature contract, operating modes, and ONNX parity benchmarks for `plate_flaw_applause_tabular_v1`.
-- `examples/applause_catalog_sample.npz`: `599 KB` real sealed Tartu `301` plate (`p50045`, `5,429` raw detections).
-- `plate_flaw_bamberg_v1.onnx`, `classify_plates.py`, `config.json`, `examples/bamberg_sample.npz`, `models/third/`: frozen `v1.0.0` Bamberg pixel specialist.
-- `CITATION.cff`, `LICENSE`, `NOTICE`, `PROVENANCE.md`, `SHA256SUMS`: citation, licensing, provenance, and checksums.
-- `eval/`: sealed result summary ([eval/RESULTS.md](eval/RESULTS.md)), Hugging Face model cards, and Pareto visuals.
-- `docs/experiments.md`: full preregistered plans, decision rules, and decision log from Round 0 through Cycle 2 Phase 2.
-- `spike/`: data pipelines, feature engineering, training, sealed confirmation, and packaging scripts (`spike/results/` holds raw JSON traces).
+Root holds both ONNX artifacts and PEP 723 CLIs. The tabular release ships `plate_flaw_applause_tabular_v1.onnx`, `classify_applause_catalog.py`, `config_applause_tabular.json`, and `examples/applause_catalog_sample.npz` (`599 KB`, Tartu `p50045`, `5,429` detections). The frozen `v1.0.0` Bamberg release ships `plate_flaw_bamberg_v1.onnx`, `classify_plates.py`, `config.json`, `examples/bamberg_sample.npz`, and `models/third/`.
+
+Root also holds `CITATION.cff`, `LICENSE`, `NOTICE`, `PROVENANCE.md`, and `SHA256SUMS`. Sealed metrics, model cards, and Pareto visuals live in `eval/` ([eval/RESULTS.md](eval/RESULTS.md)). Experiment plans and decision logs sit in `docs/experiments.md`. Training, confirmation, and packaging scripts live in `spike/`, with JSON traces in `spike/results/`.
 
 ## Sources and citation
 
-- Zenodo archive (concept DOI, all versions): [doi:10.5281/zenodo.25520965](https://doi.org/10.5281/zenodo.25520965) (`v1.0.0`: [doi:10.5281/zenodo.25520966](https://doi.org/10.5281/zenodo.25520966); see [CITATION.cff](CITATION.cff))
-- Hugging Face models: [13fragments/plate-flaw-applause-tabular](https://huggingface.co/13fragments/plate-flaw-applause-tabular) and [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier)
-- [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections (CC0 1.0)
-- [Gaia DR3](https://gea.esac.esa.int/archive/): star positions and magnitudes (ESA CC BY-NC 3.0 IGO)
-- [SkyBoT](https://ssp.imcce.fr/webservices/skybot/), IMCCE: known asteroid positions and rates
+Cite the Zenodo concept DOI [doi:10.5281/zenodo.25520965](https://doi.org/10.5281/zenodo.25520965). Version `v2.0.0` is [doi:10.5281/zenodo.25651874](https://doi.org/10.5281/zenodo.25651874), `v1.0.0` is [doi:10.5281/zenodo.25520966](https://doi.org/10.5281/zenodo.25520966), and citation fields live in [CITATION.cff](CITATION.cff).
+
+Model cards live at [13fragments/plate-flaw-applause-tabular](https://huggingface.co/13fragments/plate-flaw-applause-tabular) and [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier). Data comes from [APPLAUSE DR4](https://www.plate-archive.org/) (CC0 1.0), [Gaia DR3](https://gea.esac.esa.int/archive/) (ESA CC BY-NC 3.0 IGO), and IMCCE [SkyBoT](https://ssp.imcce.fr/webservices/skybot/).
