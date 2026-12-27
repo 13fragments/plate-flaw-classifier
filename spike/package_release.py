@@ -361,8 +361,8 @@ if __name__ == "__main__":
             "local_psf_grid": "6x6 spatial x 5 mag_auto bins [8.5, 9.5, 10.5, 11.5] subpixel-registered median of clean detections on same plate",
         },
         "scope": {
-            "in_scope": "Static and point-source transients (<5 px trail) on Bamberg Southern Sky Patrol glass plates (APPLAUSE DR4 archives 203, 204, 205)",
-            "out_of_scope": ["Trailed moving objects (>=5 px streak)", "Zero-shot transfer to non-Bamberg surveys (failed on Hamburg 110/111)", "Isolated 32x32 cutouts without plate local-PSF context"],
+            "in_scope": "Ranking detections on Bamberg Southern Sky Patrol plates (APPLAUSE DR4 archives 203, 204, 205) with local star profiles",
+            "out_of_scope": ["Transient completeness and moving-object recovery", "Zero-shot transfer to non-Bamberg surveys (failed on Hamburg 110/111)", "Isolated 32x32 cutouts without plate local-PSF context"],
         },
         "license": "CC-BY-NC-4.0",
         "export_verification": info,

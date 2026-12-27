@@ -25,12 +25,10 @@ DEFAULT_REPO_ID = "13fragments/plate-flaw-classifier"
 COLLECTION_NAMESPACE = "13fragments"
 COLLECTION_TITLE = "Bamberg Astronomical Plate Classifiers"
 COLLECTION_DESCRIPTION = (
-    "Compact CPU-first classifiers for separating real stars from emulsion flaws "
-    "on digitized APPLAUSE Bamberg glass plates."
+    "CPU models for ranking detections on APPLAUSE Bamberg plates using catalog and repeat-observation labels."
 )
 COLLECTION_NOTE = (
-    "338 KB fused ONNX point-source classifier (2,753 cutouts/s/core, "
-    "-41% to -86% flaws on sealed Bamberg)."
+    "330 KiB ONNX, 2,753 cutouts/s on one core. Passed the Bamberg field comparison and missed the slow-asteroid requirement."
 )
 
 RELEASE_FILES = [

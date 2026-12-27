@@ -1,10 +1,7 @@
-"""Strictly dimensionless, plate-relative tabular morphology features (T2) and zero-label plate anchors.
+"""Plate-relative morphology measurements and label-free stellar anchors.
 
-All T2 features are invariant to:
-  - pixel scale (uniform scaling of x, y, a, b, flux_radius, isoarea, dist_edge, dist_center),
-  - photometric zero-point (additive shift of mag_auto and mag_iso),
-  - multiplicative flux/ADU scaling (uniform scaling of flux_*, fluxerr_*, flux_max, background),
-  - plate orientation (using local PSF-aligned 2D ellipticity residuals).
+Ratios, ranks, and local comparisons reduce sensitivity to scan scale and zero point.
+Fixed pixel and area cuts can still change anchors and neighborhoods under rescaling.
 """
 
 from __future__ import annotations
@@ -170,7 +167,7 @@ def compute_t2_features(
     height: float,
     take_indices: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
-    """Compute strictly dimensionless plate-relative T2 features.
+    """Compute plate-relative T2 features.
 
     Returns:
       X_t2: (len(take), len(T2_FEATURE_NAMES)) float32 feature array

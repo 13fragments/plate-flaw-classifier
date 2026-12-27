@@ -1,44 +1,65 @@
-# Provenance
+# Provenance and reproduction limits
 
-This repository packages two verified astronomical plate-flaw classifiers built from [APPLAUSE DR4](https://www.plate-archive.org/) and [Gaia DR3](https://gea.esac.esa.int/archive/) without human annotation:
+[Zenodo v2.0.0](https://doi.org/10.5281/zenodo.25651874) corresponds to [source revision 4c34b0d](https://github.com/13fragments/plate-flaw-classifier/tree/4c34b0d781560f830c2e2fdcfb096788c97b6f08). It contains two ONNX models, CPU inference scripts, worked examples, training and evaluation code, manifests, and saved results. The candidate ranker, blink comparator, and subsequent documentation revisions came later.
 
-1. **`plate_flaw_applause_tabular_v1` (`T2_multi`, `v2.0.0`):** `481 KB` pickle-free ONNX `TreeEnsembleRegressor` (`250` trees, `15,250` nodes, zero FITS pixel downloads) validated across multiple APPLAUSE DR4 observatories.
-2. **`plate_flaw_bamberg_v1` (`phase2_plate_aware`, frozen `v1.0.0`):** `338 KB` fused 3-seed depthwise-separable convolutional network (`82,707` parameters; `401 KB` PyTorch) specialized for Bamberg Southern Sky Patrol pixel cutouts.
+Use `sha256sum --check SHA256SUMS` in the checkout or extracted archive you want to check. The current manifest covers the revised documentation and figures listed there. The original deposit retains its own checksums. The [evaluation tables](eval/RESULTS.md) distinguish cutoffs fitted for ranking from those chosen during development.
 
-## `plate_flaw_applause_tabular_v1` (Cycle 2, catalog-only)
+## Catalog model
 
-### Training, development, and sealed confirmation data
+### Data and split design
 
-All labels come from direct-imaging single-exposure (`method_code = 1`) solved glass plates in APPLAUSE DR4 cross-matched to epoch-propagated Gaia DR3 (fetched via indexed HEALPix tiles with footprint cropping) and `>= 8` non-overlapping physical reference plates (`10` primary + `2` held-out contamination audit plates per field). Every plate resolves `process_id` strictly from `applause_dr4.process` with `(plate_id, scan_id)` ownership checks and screens `6x6` cells using true `Gaia -> plate` recovery (`>= 65%` on blue-visible bright stars).
+For training and evaluation we used solved, single-exposure direct images (`method_code = 1`) from [APPLAUSE DR4](https://www.plate-archive.org/cms/documentation/dr4/). To assign labels, we propagated [Gaia DR3](https://gea.esac.esa.int/archive/) positions to each observation epoch and checked for detections on other physical plates. No human expert adjudicated the complete test set. At scoring time T2 needs only the measurements in the source catalog.
 
-- **Training archives (balanced equally by archive, physical plate, and class):**
-  - Bamberg South (`203/204/205`): `22` disjoint training fields (`66` plates).
-  - Bamberg North (`208`): `8` disjoint fields (`32` plates, `0.01%` contamination).
-  - Hamburg Lippert (`101`): `8` disjoint fields (`32` plates, `0.14%` contamination).
-- **Development and operating-rule calibration archives:**
-  - Hamburg AG (`106`, tiled shallow/dust-heavy): `8` disjoint fields (`32` plates, `0.01%` contamination).
-  - Hamburg Grosser Schmidt (`102`, deep `18`–`21` mag): `8` disjoint fields (`32` plates, `0.09%` contamination).
-  - Bamberg South `dev_expanded`: `12` disjoint fields (`90` plates).
-- **Single-use sealed confirmation archives (never used for training or threshold tuning, permanently retired in `AGENTS.md`):**
-  - Tartu Old Observatory (`301`, `4.13` and `8.1 "/px`): `12` disjoint fields (`48` plates, `42` with usable cells, `0.02%` mean contamination), including `5` pure native same-archive fields.
-  - Tautenburg 2m Schmidt (`401`, `0.514 "/px`, `18.0`–`19.6` mag, 5 overlapping strips/plate): `12` disjoint native fields (`48` complete 5-strip plates, `239` strips, `273,791` seam duplicates removed at `2.0"`, `1.46%` mean contamination).
+| Role | Archive | Fields | Physical plates |
+|---|---|---:|---:|
+| Training | Bamberg South 203, 204, 205 | 22 | 66 |
+| Training | Bamberg North 208 | 8 | 32 |
+| Training | Hamburg Lippert 101 | 8 | 32 |
+| Development | Hamburg AG 106 | 8 | 32 selected, 28 contributed to the catalog evaluation |
+| Development | Hamburg Grosser Schmidt 102 | 8 | 32 |
+| Development | Bamberg South `dev_expanded` | 12 | 90 |
+| Confirmation | Tartu 301 | 12 | 48 selected, 42 contributed |
+| Confirmation | Tautenburg 401 | 12 | 48 contributed, 239 solved strips |
 
-### Feature pipeline, training recipe, and ONNX export
+We held out entire instrument archives after screening metadata for scale, depth, astrometry, and repeat coverage. For each field the evaluator aimed to fetch twelve usable physical references, reserving the last two for the recurrence audit. Five Tartu fields used same-archive references. Seven allowed supplemental candidates from Hamburg 101 and Bamberg 208. Both confirmation sets are retired.
 
-- **Features (`spike/features_t2.py`, embedded in `classify_applause_catalog.py`):** `64` strictly dimensionless, plate-relative features computed from 35 APPLAUSE `source` columns using an unsupervised, dust-resistant stellar-locus anchor mask (`select_stellar_anchors`), `10` plate-relative magnitude-rank deciles, adaptive neighbor exclusion (`>= 6 * med_flux_radius`), and 2D spin-2 local PSF ellipticity alignment residuals `(de_norm, e_par, e_perp)`. Verified invariant (`max_diff = 1.43e-6`) under simultaneous `3.7x` pixel scaling, `12.5x` surface-brightness scaling, and `+6.4` mag zero-point shift.
-- **Model (`spike/eval_cycle2_track1.py`):** `HistGradientBoostingClassifier` (`max_iter = 250`, `max_depth = 6`, `min_samples_leaf = 40`, `learning_rate = 0.06`, `l2_regularization = 1.0`, `random_state = 20261222`).
-- **Locked operating modes:** `recall-safe` shifts the cutoff per plate from the shrunk bright-anchor upper mode (`tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`, `n0 = 100`); `high-precision` applies the fixed cutoff `score >= 0.1959`.
-- **ONNX export (`spike/package_applause_tabular.py`):** exports all `250` trees (`15,250` nodes, `0` categorical splits) directly to `ai.onnx.ml` opset 3 `TreeEnsembleRegressor` (`plate_flaw_applause_tabular_v1.onnx`, `492,802` bytes) using exact float32 lower-floor split thresholds (`float64(x) <= t64` iff `x <= t32` for every float32 `x`) and per-node missing-value routing. Verified on `131,275` detections of Tautenburg `p71826`: `5.83e-6` max logit delta, `0` flips at `0.1959`, `3.87e-6` max delta under 15% random `NaN` stress, and `0.0` singleton-vs-batch delta.
+**Independence limits.** The [training manifest](spike/inputs/cycle2_track1_manifest.json) and [confirmation manifest](spike/inputs/cycle2_confirm_301_401_manifest.json) show no common scored image between the northern training fields and the two confirmation archives. Image 2163 in `t1_a101_f02` and image 49778 in `c301_f09_xref` have centers about 0.153° apart.
 
-## `plate_flaw_bamberg_v1` (Phase 3, frozen `v1.0.0`, pixel specialist)
+Both reference candidate lists include 2103, 2104, 2105, 2107, and 2108. Actual selection depends on successful retrieval. These lists establish potential overlap in sky and label sources. They cannot establish that the same reference plates contributed to both labels.
 
-- **Training split (`22` disjoint Bamberg South fields, `161` image plates, `99,533` flaws/epoch, `408,039` stars):** `8` legacy fields (`train_a` to `train_h`) plus `14` fresh footprint-disjoint (`>= 14.0°`) fields in `spike/inputs/round0_partitions.json`.
-- **Development split (`dev_expanded`):** `12` fresh disjoint Bamberg fields (`90` plates, `76,359` `iso20` flaws); locked cutoff `logit >= 0.3446` (`dev-93%` weighted star recall).
-- **Single-use sealed confirmation splits (permanently retired):** Confirmation A (`11/12` fresh Bamberg fields, `100` plates, `76,068` flaws), Confirmation B (`450` near-ecliptic Bamberg plates, `473` SkyBoT asteroids, `0.019%` chance rate), and Confirmation C (`7/8` Hamburg `110/111` fields, `55` plates, `45,967` flaws).
-- **Architecture and export (`spike/train_phase2.py`, `spike/package_release.py`):** 3-seed fused Conv2d+BatchNorm2d depthwise-separable CNN + 9-feature MLP (`82,707` total parameters; `plate_flaw_bamberg_v1.onnx`, `338,140` bytes; `1.9e-6` max logit delta vs unfused PyTorch; `0.0` singleton-vs-batch delta).
+### From source rows to scores
 
-## Licensing and attribution
+Use the 35 columns in [`REQUIRED_COLS`](classify_applause_catalog.py). The archived configuration listed two additional fetched columns, `errtheta_source` and `annular_bin`, that the CLI does not require. Supply full catalogs in one detector frame. Provide known image dimensions with `--width` and `--height` when available.
 
-- Model weights (`plate_flaw_applause_tabular_v1.onnx`, `plate_flaw_bamberg_v1.onnx`, `models/third/*`) and worked samples (`examples/applause_catalog_sample.npz`, `examples/bamberg_sample.npz`): **CC BY-NC 4.0** (compatible with ESA Gaia DR3 CC BY-NC 3.0 IGO).
-- Inference and training code: **MIT License**.
-- Full third-party credits: see `NOTICE` and `docs/experiments.md`.
+1. [Select anchors](spike/features_t2.py) from likely stars in the scan interior. Use their empirical magnitude distribution to assign ranks and ten brightness bins.
+2. Find up to 32 neighboring anchors of similar brightness. Use the local median, 1.4826 times the median absolute deviation, and empirical ranks. Pixel and area floors, including a default exclusion radius of at least 15 pixels, limit scale invariance. If fewer than six neighbors remain, the calculation allows any positive distance.
+3. Combine 31 source descriptors, 14 standardized local differences, 14 local ranks, and five alignment, density, and background features. Feed the 64 float32 values in [configuration order](config_applause_tabular.json) to the ONNX model.
+4. For Tautenburg the [evaluation pipeline](spike/cycle2_confirm_401_io.py) calculated features in each strip before merging matches within 2 arcseconds on the same physical plate. It retained the larger edge distance and removed 273,791 duplicates. Reference coverage counted each physical plate once.
+
+[Training](spike/eval_cycle2_track1.py) balanced archive groups, physical plates, and classes. The scikit-learn `HistGradientBoostingClassifier` used 250 iterations, depth 6, 40 samples per leaf, learning rate 0.06, L2 penalty 1.0, and seed 20261222. The frozen joblib SHA-256 was `7c226b29c149957aaca59959a8e77c139cd975c42a66c941a13e6f36419993c1`.
+
+[Export](spike/package_applause_tabular.py) encoded 250 trees and 15,250 nodes in a 492,802-byte ONNX `TreeEnsembleRegressor` with float32 split thresholds and missing-value routing. The output is a logit. We have no calibration of that score as a probability of a physical defect.
+
+### How the operating rules work
+
+- `high-precision` keeps scores at or above 0.1959.
+- `recall-safe` starts with anchors of magnitude rank ≤ 0.40. With fewer than 25 such anchors it uses all available anchors. With fewer than 15 remaining it uses the fixed cutoff.
+- Otherwise let `n` be the selected count, `q` the 75th percentile of their scores, and `w = n / (n + 100)`. The cutoff is `0.1959 + 0.50 × w × (q − 5.1125)`.
+
+For the adaptive threshold the evaluator sampled up to 2,500 anchors per physical plate. The CLI uses all anchors in each file and omits cross-strip merging. Only precomputed features from one plate at the fixed cutoff entered the [export comparison](eval/RESULTS.md). This leaves the full multi-strip and adaptive paths unverified.
+
+### What can be reproduced
+
+Use [the classifier](classify_applause_catalog.py) to score new catalogs with the exported weights. Read [the confirmation summary](spike/results/cycle2_confirm_301_401_eval.json) for the archived rates and intervals. The deposit lacks the original joblib model, the full training cache, and the per-row confirmation scores and weights needed to refit the bootstrap independently. Parts of [the data builder](spike/build_cycle2_track1_data.py) use machine-specific input paths. The archive alone cannot reproduce training or all uncertainty estimates.
+
+## Bamberg pixel model
+
+[Version 1.0.0](https://doi.org/10.5281/zenodo.25520966) introduced `plate_flaw_bamberg_v1`. Training used 161 Bamberg South plates in 22 fields, including eight legacy fields and fourteen additional fields in [the partition manifest](spike/inputs/round0_partitions.json). Development used 90 plates in twelve fields to select the 0.3446 cutoff.
+
+Using the [training code](spike/train_phase2.py), we fit three depthwise-separable networks with a nine-feature branch. For export, the [packager](spike/package_release.py) fuses convolution and batch normalization. Together the networks have 82,707 parameters in a 338,140-byte ONNX model. Each cutout needs the local point-spread function and plate-relative catalog features.
+
+On eleven Bamberg fields the network passed the field comparison. In a sample of 40 slow-asteroid observations it missed the retention requirement, so the combined primary test failed. Hamburg 110/111 also failed its separate test. [Amendment 905ed58](https://github.com/13fragments/plate-flaw-classifier/commit/905ed58) changed reference selection and geometry after the original plan. All three confirmation sets are retired.
+
+## Credits and licensing
+
+The weights and worked examples use CC BY-NC 4.0. The code uses MIT. [NOTICE](NOTICE) credits the archive partners, Gaia, and IMCCE SkyBoT. See [LICENSE](LICENSE) and the [experiment log](docs/experiments.md).

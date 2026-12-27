@@ -7,7 +7,6 @@ tags:
 - astronomical-plates
 - applause
 - tabular-classification
-- transient-detection
 - plate-flaw
 - onnx
 - cpu
@@ -17,97 +16,101 @@ model-index:
   results:
   - task:
       type: tabular-classification
-      name: Cross-archive glass-plate star vs flaw classification (zero pixels)
+      name: Recurring Gaia matches vs isolated proxy flaws
     dataset:
-      name: Sealed Confirmation 301 — 12 unseen Tartu Old Observatory fields (48 plates, 55,795 stars, 13,537 flaws)
+      name: Tartu 301 — 12 fields, 42 contributing plates, 55,795 eligible star rows and 13,537 proxy flaws
       type: custom
     metrics:
     - type: false_positive_rate
       value: 0.1477
-      name: Matched-90% flaw pass rate across all 12 fields (vs 53.21% APPLAUSE)
+      name: Proxy flaw pass rate at archive-matched 90% star retention across all 12 fields (vs 53.21% APPLAUSE)
     - type: false_positive_rate
       value: 0.096
-      name: Matched-90% flaw pass rate across 5 pure native fields (vs 58.30% APPLAUSE)
+      name: Proxy flaw pass rate at archive-matched 90% star retention across the 5-field Tartu subset (vs 58.30% APPLAUSE)
     - type: recall
       value: 0.9246
-      name: Star recall under zero-label recall-safe mode (24.11% flaws)
+      name: Repeat-star retention with sampled anchors in the adaptive evaluation (24.11% flaws)
     - type: false_positive_rate
       value: 0.1446
-      name: Flaw pass rate under high-precision fixed cutoff 0.1959 (89.67% stars)
+      name: Proxy flaw pass rate under fixed cutoff 0.1959 (89.67% stars)
   - task:
       type: tabular-classification
-      name: Cross-archive glass-plate star vs flaw classification (zero pixels)
+      name: Recurring Gaia matches vs isolated proxy flaws
     dataset:
-      name: Sealed Confirmation 401 — 12 unseen Tautenburg 2m Schmidt 5-strip fields (48 plates, 800,399 stars, 8,768 flaws)
+      name: Tautenburg 401 — 12 fields, 48 contributing plates, 800,399 eligible star rows and 8,768 proxy flaws
       type: custom
     metrics:
     - type: false_positive_rate
       value: 0.0995
-      name: Matched-90% flaw pass rate across 12 native 5-strip fields (vs 43.15% APPLAUSE)
+      name: Proxy flaw pass rate at archive-matched 90% star retention across 12 fields (vs 43.15% APPLAUSE)
     - type: recall
       value: 0.9813
-      name: Star recall under zero-label recall-safe mode (22.64% flaws)
+      name: Repeat-star retention with sampled anchors in the adaptive evaluation (22.64% flaws)
     - type: false_positive_rate
       value: 0.1461
-      name: Flaw pass rate under high-precision fixed cutoff 0.1959 (94.86% stars)
+      name: Proxy flaw pass rate under fixed cutoff 0.1959 (94.86% stars)
 ---
 
-# plate-flaw-applause-tabular (`plate_flaw_applause_tabular_v1`)
+# APPLAUSE catalog classifier
 
-A `481 KB` zero-pixel ONNX tree classifier (`250` trees, `15,250` nodes) separates stars from dust and scratches across [APPLAUSE DR4](https://www.plate-archive.org/) observatories. It needs no FITS image downloads and ships as a pickle-free `ai.onnx.ml.TreeEnsembleRegressor`.
-
-On one CPU core, it runs end-to-end at **`16,747` candidates/s** (`59.7 ms` per 1,000 candidates), including 64-feature extraction (`159,394`/s score-only). Singleton and batch scores match with `0.0` drift. Across `131,275` detections, max logit difference against the frozen `scikit-learn` artifact is `5.83e-6` with `0` flips.
-
-Weights and the worked sample use **CC BY-NC 4.0**, matching ESA [Gaia DR3](https://gea.esac.esa.int/archive/) CC BY-NC 3.0 IGO. Code uses MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-```bash
-uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py --example --json
-```
+`plate_flaw_applause_tabular_v1` (T2) ranks detections on [APPLAUSE DR4](https://www.plate-archive.org/cms/documentation/dr4/) plates without downloading scans. A 481 KiB ONNX model processed **16,747 detections/s** for feature calculation plus scoring on one CPU core. ONNX scoring alone ran at 159,394/s.
 
 ## Scope
 
-This model screens point-source stars from plate flaws on APPLAUSE DR4 direct-imaging single-exposure catalogs (`method_code = 1`). Sealed validation spans a `16x` pixel-scale range (`0.514` to `8.63 "/px`) and `~8` magnitudes of depth (`11.7` to `19.6` mag).
+Use a complete, single-exposure direct-imaging catalog (`method_code = 1`). The study compared isolated, recurring Gaia matches with isolated detections bright enough to expect a match but absent from Gaia and the reference plates. These **proxy flaws can include genuine one-time events**. Transient completeness, candidate purity, and moving-object recovery remain unknown. Avoid strong off-axis coma, prism, grating, and multi-exposure scans.
 
-Four cases sit out of scope. First, trailed moving objects (`>= 5` px streak) diverge from the circular local star locus and need a dedicated moving-object model. Second, objective-prism, grating, and multi-exposure plates (`method_code != 1`) lack a single-point stellar locus. Third, parabolic reflector plates with strong off-axis coma are excluded after archive `103` (Hamburg 1m-Spiegel) dropped to `27.1%` usable plate area. Fourth, non-APPLAUSE tables without the 35 SExtractor source columns in [config.json](config.json) are unsupported. Compute features on the full physical plate, or per solved strip before cross-strip deduplication.
-
-## Capability matrix
-
-| Dimension | Specification |
+| Property | Specification |
 |---|---|
-| Target domain | Cross-archive point-source star vs flaw on APPLAUSE DR4 direct-imaging catalogs (zero FITS pixels) |
-| Size and format | `481 KB` (`492,802` bytes) pickle-free ONNX `TreeEnsembleRegressor` (`250` trees, `max_depth = 6`, `15,250` nodes) |
-| Measured 1-core CPU speed | `16,747` candidates/s (`59.7 ms`/1k) end-to-end incl. 64 features; `159,394` candidates/s score-only |
-| Input and operating modes | `64` strictly dimensionless plate-relative features; `recall-safe` (default shrunk upper-mode) or `high-precision` (`>= 0.1959`) |
-| License and attribution | Weights and worked sample: **CC BY-NC 4.0** (Gaia DR3 + APPLAUSE DR4 credits in `NOTICE`); code: **MIT** |
+| Domain | Selected APPLAUSE catalogs, with held-out tests on Tartu 301 and Tautenburg 401 |
+| Format | ONNX `TreeEnsembleRegressor`, 492,802 bytes, 250 trees, depth 6, 15,250 nodes |
+| One CPU core | 59.7 ms per 1,000 detections for features and scoring, excluding downloads, matching, and routing |
+| Input and output | 35 catalog columns become 64 float32 features per detection. The output is a logit |
+| License | CC BY-NC 4.0 for weights and sample, MIT for code. See [LICENSE](LICENSE) and [NOTICE](NOTICE) |
 
-## Sealed observatory confirmation
+## Choose an operating rule
 
-Training used Bamberg South (`203/204/205`), Bamberg North (`208`), and Hamburg Lippert (`101`). Development calibration ran on unseen Hamburg AG (`106`), Hamburg Grosser Schmidt (`102`), and Bamberg `dev_expanded`. We then froze all weights and cutoffs before a single-use sealed test on **Tartu Old Observatory (`301`)** and **Tautenburg 2m Schmidt (`401`, 5 overlapping strips per plate)**. Full metrics and confidence intervals live in [eval/RESULTS.md](eval/RESULTS.md) and [PROVENANCE.md](PROVENANCE.md).
+- `recall-safe`, the default, estimates a cutoff from likely stars in each file. It uses the upper quartile of their bright subset, with shrinkage toward the training value.
+- `high-precision` keeps scores ≥ 0.1959. Neither mode guarantees recall or precision. On the [worked Tartu example](config.json) the two rules kept 86.21% and 61.49% of labeled stars, respectively.
 
-### Single-use sealed confirmation (`24/24` field wins, verdict `PASS_PORTABLE_APPLAUSE`)
+Use [the CLI](classify_applause_catalog.py) with all neighboring rows and the columns in `REQUIRED_COLS`. The confirmation evaluator computed features per strip, merged overlaps, and used up to 2,500 anchors per physical plate for its adaptive cutoff. The CLI uses all anchors in each file. Separate strips get separate cutoffs. Concatenating raw strips mixes detector coordinates. The effect of those differences on confirmation metrics is unknown.
 
-| Sealed observatory | Usable fields (plates) | Contam | Matched-90% flaws (`T2` vs `APPLAUSE`) | `APPLAUSE >= 0.9` (star / faint / flaw) | `recall-safe` mode (PRIMARY) | `high-precision` (`>= 0.1959`) | Wins |
-|---|---|---:|---|---|---|---|---:|
-| **`301` Tartu** (all `12` fields) | `12/12` (`42/48`) | `0.02%` | **`14.8%`** vs `53.2%` (**`-72.3%`**, CI `[0.177, 0.398]`) | `83.9%` / `74.0%` / `39.9%` | **`92.5%` / `88.0%` / `24.1%`** | `89.7%` / `84.3%` / `14.5%` | **`12/12`** |
-| **`301` Tartu** (`5` pure native) | `5/5` (`18/20`) | `0.04%` | **`9.6%`** vs `58.3%` (**`-83.5%`**, CI `[0.142, 0.238]`) | `81.4%` / `72.2%` / `40.5%` | **`92.5%` / `89.0%` / `13.0%`** | `89.0%` / `84.2%` / `8.9%` | **`5/5`** |
-| **`401` Tautenburg** (`5`-strip) | `12/12` (`48/48`, `239` strips) | `1.46%` | **`10.0%`** vs `43.2%` (**`-77.0%`**, CI `[0.149, 0.311]`) | `94.8%` / `94.0%` / `48.8%` | **`98.1%` / `97.5%` / `22.6%`** | `94.9%` / `91.8%` / `14.6%` | **`12/12`** |
+## Evaluation
 
-Equal-archive sealed star retention under `recall-safe` mode reached `95.29%`, clearing the `>= 90%` gate.
+We trained on Bamberg South (203–205), Bamberg North (208), and Hamburg Lippert (101). Hamburg 106 and 102 and additional Bamberg fields informed development. On Hamburg 102, mean candidate load increased 25.5%, missing the written development workload target. The separate confirmation protocol imposed no workload limit.
 
-The two presets trade recall protection against candidate volume. `recall-safe` shifts each plate's cutoff from its bright unsupervised anchors (`tau_p = 0.1959 + 0.50 * (mu_p - 5.1125)`). It protects recall on dust-heavy or shifted plates (`91.2%` on `106`, `92.5%` on `301`, `98.1%` on `401`). On deep Tautenburg `401`, that `98.1%` recall passes slightly more `OPEN` candidates than APPLAUSE (`1,578` vs `1,369` ops per plate). Fixed `high-precision` (`>= 0.1959`) matches APPLAUSE star recall on `401` (`94.9%` vs `94.8%`), cuts flaws by `70.0%` (`14.6%` vs `48.8%`), and lowers total ops to `1,314`.
+### Operating rules without test labels
 
-### Unseen development transfer archives
+The table describes the evaluator. Load estimates the number of isolated proxy flaws and unresolved rows surviving per usable plate. It excludes known repeat stars. Faint stars have magnitude rank ≥ 0.75 among anchors. The counts cover 42 of 48 Tartu plates and 48 of 48 Tautenburg plates.
 
-| Development set | `APPLAUSE` (90%) | `T0_bamberg` (22f) | `T1_multi` (9r) | `plate_flaw_applause_tabular_v1` | Reduction vs `APPLAUSE` (95% CI) |
-|---|---:|---:|---:|---:|---|
-| `106` Hamburg AG (`8` dust-heavy fields) | `61.8%` | `56.3%` | `53.8%` | **`33.1%`** | **`-46.5%`** (`[0.420, 0.737]`) |
-| `102` Hamburg Gr. Schmidt (`8` deep fields) | `49.7%` | `19.8%` | `18.5%` | **`9.4%`** | **`-81.2%`** (`[0.150, 0.276]`) |
-| Bamberg `dev_expanded` (`12` fields, `90` pl) | `37.4%` | `9.7%` | `19.7%` | **`6.7%`** | **`-82.1%`** (`[0.156, 0.200]`) |
+| Archive | Rule | Stars kept | Faint stars kept | Proxy flaws passed | Mean load | 95th percentile |
+|---|---|---:|---:|---:|---:|---:|
+| Tartu | APPLAUSE ≥ 0.90 | 83.85% | 74.04% | 39.91% | 599.7 | 2,407.1 |
+| Tartu | Adaptive T2 | 92.46% | 88.00% | 24.11% | 558.7 | 4,276.8 |
+| Tartu | Fixed T2 | 89.67% | 84.33% | 14.46% | 479.9 | 2,835.1 |
+| Tautenburg | APPLAUSE ≥ 0.90 | 94.81% | 94.00% | 48.76% | 1,368.8 | 3,985.6 |
+| Tautenburg | Adaptive T2 | 98.13% | 97.45% | 22.64% | 1,577.6 | 4,742.7 |
+| Tautenburg | Fixed T2 | 94.86% | 91.79% | 14.61% | 1,313.6 | 3,898.6 |
+
+With adaptive T2, mean load fell 6.8% in Tartu and rose 15.3% in Tautenburg. The 95th percentile rose in both archives. Fixed T2 retained 2.21 percentage points fewer faint stars than APPLAUSE on Tautenburg.
+
+### Ranking with labels
+
+We chose a cutoff for each method within each archive to keep about 90% of weighted repeat-star detections. In 2,000 paired field-bootstrap draws we refit both cutoffs. The intervals refer to the ratio of proxy flaw pass rates.
+
+| Archive | APPLAUSE | T2 | Reduction | 95% interval for T2/APPLAUSE |
+|---|---:|---:|---:|---:|
+| Tartu | 53.21% | 14.77% | 72.25% | 0.177–0.398 |
+| Tartu, five same-archive fields within the twelve | 58.30% | 9.60% | 83.53% | 0.142–0.238 |
+| Tautenburg | 43.15% | 9.95% | 76.95% | 0.149–0.311 |
+
+When we fit cutoffs again inside each labeled field, T2 passed fewer proxy flaws in all 24 comparisons. Neither CLI mode uses those cutoffs. See [results](https://github.com/13fragments/plate-flaw-classifier/blob/main/eval/RESULTS.md) for subsampling, shared reference candidates, and audit limits.
+
+The ONNX export differed from scikit-learn by at most 5.83 × 10⁻⁶ in logit on 131,275 precomputed feature vectors from one Tautenburg plate. No decisions changed at 0.1959. This check covers the fixed decision on those vectors only.
 
 ## Pareto visuals
 
-![Cross-archive matched-90% flaw pass rate](eval/pareto_cross_archive_flaws.png)
-![Sealed observatory accuracy vs single-core CPU latency](eval/pareto_cross_archive_latency.png)
+![Proxy flaws passed at matched star retention](eval/pareto_cross_archive_flaws.png)
+![Mean proxy flaw rates and single-core processing times](eval/pareto_cross_archive_latency.png)
 
 Downloadable assets sit in [pareto_applause_tabular_metrics.csv](eval/pareto_applause_tabular_metrics.csv), [pareto_cross_archive_flaws.svg](eval/pareto_cross_archive_flaws.svg), and [pareto_cross_archive_latency.svg](eval/pareto_cross_archive_latency.svg).
 
@@ -116,13 +119,13 @@ Downloadable assets sit in [pareto_applause_tabular_metrics.csv](eval/pareto_app
 ### Standalone CLI (`uv run`, zero install)
 
 ```bash
-# Score the real 5,429-source sealed Tartu 301 plate (p50045) from any empty folder
+# Score the 5,429-row worked example from an empty directory
 uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py --example --json
 
 # Score local APPLAUSE DR4 CSV, TSV, or NPZ plate catalogs with recall-safe adaptation
 uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py ./catalogs/ --mode recall-safe --out predictions.csv
 
-# Use the fixed 0.1959 cutoff for lowest flaw and OPEN workload on standard-contrast archives
+# Use a fixed cutoff instead of estimating a cutoff per file
 uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py plate.csv --mode high-precision --json
 ```
 
@@ -134,11 +137,9 @@ import onnxruntime as ort
 sess = ort.InferenceSession("plate_flaw_applause_tabular_v1.onnx", providers=["CPUExecutionProvider"])
 # features: float32 (N, 64) computed via compute_t2_features() in classify_applause_catalog.py
 logits = sess.run(["logit"], {"features": features})[0].ravel()
-is_star = logits >= 0.1959  # or use compute_plate_threshold() for recall-safe mode
+keep = logits >= 0.1959  # or use compute_plate_threshold() for recall-safe mode
 ```
 
-## Related models and sources
+## Sources and citation
 
-For Bamberg Southern Sky Patrol cutouts, see the `338 KB` pixel specialist [13fragments/plate-flaw-classifier](https://huggingface.co/13fragments/plate-flaw-classifier) (`5.5%` matched-90% flaws on Bamberg).
-
-Training scripts, feature code, and sealed confirmation logs live on GitHub at [13fragments/plate-flaw-classifier](https://github.com/13fragments/plate-flaw-classifier). The Zenodo archive uses concept DOI [doi:10.5281/zenodo.25520965](https://doi.org/10.5281/zenodo.25520965) (`v2.0.0` is [doi:10.5281/zenodo.25651874](https://doi.org/10.5281/zenodo.25651874), metadata in [CITATION.cff](CITATION.cff)). Data attributions for Gaia DR3, APPLAUSE DR4, and SkyBoT appear in [NOTICE](NOTICE).
+[Zenodo v2.0.0](https://doi.org/10.5281/zenodo.25651874) includes this model and the [Bamberg pixel classifier](https://huggingface.co/13fragments/plate-flaw-classifier). See [provenance](https://github.com/13fragments/plate-flaw-classifier/blob/main/PROVENANCE.md), [citation metadata](CITATION.cff), and the [DOI for all versions](https://doi.org/10.5281/zenodo.25520965).

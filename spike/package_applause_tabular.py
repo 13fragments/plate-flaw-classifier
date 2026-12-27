@@ -304,6 +304,7 @@ def build_pareto_visuals(export_info: dict) -> None:
     (eval_dir / "pareto_applause_tabular_metrics.csv").write_text("\n".join(csv_lines) + "\n")
 
     # Plot 1: Cross-archive matched-90% flaw pass rate across all 5 dev + sealed domains
+    matplotlib.rcParams["svg.hashsalt"] = "plate-flaw-applause-tabular"
     fig, ax = plt.subplots(figsize=(9.0, 4.9), dpi=160)
     x = np.arange(len(domains))
     w = 0.19
@@ -311,7 +312,7 @@ def build_pareto_visuals(export_info: dict) -> None:
         ("APPLAUSE DR4", "applause", "#9ca3af"),
         ("T0 Bamberg (raw 22f)", "t0_bamberg", "#f59e0b"),
         ("T1 Multi (9 residuals)", "t1_multi", "#3b82f6"),
-        ("plate_flaw_applause_tabular_v1 (64f ONNX)", "t2_multi", "#059669"),
+        ("T2 (64 features)", "t2_multi", "#059669"),
     ]
     for i, (label, key, color) in enumerate(series):
         vals = [m[key]["fpr90"] * 100.0 for _, m in domains]
@@ -320,18 +321,18 @@ def build_pareto_visuals(export_info: dict) -> None:
             for b, v in zip(bars, vals):
                 ax.text(b.get_x() + b.get_width() / 2.0, v + 1.1, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#065f46")
     ax.axvline(2.5, linestyle="--", color="#6b7280", lw=1.0, alpha=0.8)
-    ax.text(1.0, 66.5, "Unseen development archives", ha="center", fontsize=8.6, color="#4b5563")
-    ax.text(3.52, 66.5, "Sealed observatories (24/24 wins)", ha="center", fontsize=8.6, fontweight="bold", color="#065f46")
+    ax.text(1.0, 66.5, "Development fields", ha="center", fontsize=8.6, color="#4b5563")
+    ax.text(3.52, 66.5, "Held-out instruments", ha="center", fontsize=8.6, fontweight="bold", color="#065f46")
     ax.set_xticks(x)
     ax.set_xticklabels([d[0] for d in domains], fontsize=8.5)
-    ax.set_ylabel("Surviving flaws at matched 90% star recall (%, lower is better)", fontsize=9.5)
-    ax.set_title("Cross-archive flaw rejection without pixel images (0.51\" to 8.6\"/px, 11.7 to 19.6 mag)", fontsize=10.5, fontweight="bold", pad=28)
+    ax.set_ylabel("Proxy flaws passed (%)", fontsize=9.5)
+    ax.set_title("Proxy flaws passed at 90% repeat-star retention using archive-specific labels", fontsize=10.5, fontweight="bold", pad=28)
     ax.set_ylim(0, 72)
     ax.grid(axis="y", linestyle=":", alpha=0.45)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=4, fontsize=7.8, frameon=False)
     fig.tight_layout()
     fig.savefig(eval_dir / "pareto_cross_archive_flaws.png", dpi=160)
-    fig.savefig(eval_dir / "pareto_cross_archive_flaws.svg")
+    fig.savefig(eval_dir / "pareto_cross_archive_flaws.svg", metadata={"Date": None})
     plt.close(fig)
 
     # Plot 2: Sealed equal-archive mean (301 + 401) flaw pass rate vs artifact size & 1-core CPU latency
@@ -355,31 +356,34 @@ def build_pareto_visuals(export_info: dict) -> None:
 
     fig, ax = plt.subplots(figsize=(8.2, 4.9), dpi=160)
     pts = [
-        ("T2 ONNX score-only\n(matched 90%, 157k/s)", ms_score, mean_t2, "#10b981", (14, 4.8)),
-        ("T2 ONNX end-to-end\n(matched 90%, 16.7k/s)", ms_e2e, mean_t2, "#059669", (126, 11.0)),
-        ("T2 ONNX fixed 0.1959\n(92.3% mean stars)", ms_e2e, mean_t2_fx, "#047857", (126, 16.6)),
-        ("T2 ONNX recall-safe\n(95.3% mean stars)", ms_e2e, mean_t2_um, "#065f46", (94, 28.0)),
-        ("T2 scikit-learn e2e\n(994 KB pickle, 16.0k/s)", ms_sk, mean_t2, "#6366f1", (126, 4.5)),
+        ("T2 ONNX score-only\n(matched 90%, 159k/s)", ms_score, mean_t2, "#10b981", (14, 4.8)),
+        ("T2 features + ONNX\n(matched 90%, 16.7k/s)", ms_e2e, mean_t2, "#059669", (126, 11.0)),
+        ("T2 ONNX fixed 0.1959\n(92.3% mean retention)", ms_e2e, mean_t2_fx, "#047857", (126, 16.6)),
+        ("T2 adaptive rule\n(95.3% mean retention)", ms_e2e, mean_t2_um, "#065f46", (94, 28.0)),
+        ("T2 features + scikit-learn\n(matched 90%, 13.1k/s)", ms_sk, mean_t2, "#6366f1", (126, 4.5)),
     ]
     for lbl, mx, my, col, (tx, ty) in pts:
         ax.scatter(mx, my, s=110, color=col, zorder=4, edgecolors="white", linewidth=0.9)
         ax.annotate(lbl, (mx, my), xytext=(tx, ty), fontsize=7.8, color="#1f2937",
                     arrowprops=dict(arrowstyle="-", color="#9ca3af", lw=0.75, shrinkA=2, shrinkB=5))
-    ax.axhline(mean_app, linestyle="--", color="#9ca3af", lw=1.2, label=f"APPLAUSE DR4 matched-90% ({mean_app:.1f}% flaws, needs FITS pixels)")
+    ax.axhline(mean_app, linestyle="--", color="#9ca3af", lw=1.2, label=f"APPLAUSE DR4 matched-90% ({mean_app:.1f}% proxy flaws)")
     ax.axhline(mean_t0, linestyle=":", color="#f59e0b", lw=1.2, label=f"T0 Bamberg 22f matched-90% ({mean_t0:.1f}% flaws)")
     ax.axhline(mean_t1, linestyle="-.", color="#3b82f6", lw=1.2, label=f"T1 Multi 9-residual matched-90% ({mean_t1:.1f}% flaws)")
     ax.axvline(363.2, linestyle=":", color="#dc2626", lw=1.1, label="plate_flaw_bamberg_v1 pixel CNN (363 ms/1k cutouts, Bamberg-only)")
     ax.set_xlabel("Single-core CPU latency (ms per 1,000 candidates, lower is faster)", fontsize=9.5)
-    ax.set_ylabel("Sealed 301 + 401 mean flaw pass rate (%, lower is better)", fontsize=9.5)
-    ax.set_title("Sealed observatory accuracy vs single-core CPU latency (zero pixel downloads)", fontsize=10.2, fontweight="bold")
+    ax.set_ylabel("Mean proxy flaw pass rate (%)", fontsize=9.5)
+    ax.set_title("Tartu and Tautenburg mean pass rates vs processing time on one Tautenburg plate", fontsize=10.2, fontweight="bold")
     ax.set_xlim(-5, 410)
     ax.set_ylim(2, 58)
     ax.grid(True, linestyle=":", alpha=0.45)
     ax.legend(loc="upper right", fontsize=7.6, frameon=True, framealpha=0.95)
     fig.tight_layout()
     fig.savefig(eval_dir / "pareto_cross_archive_latency.png", dpi=160)
-    fig.savefig(eval_dir / "pareto_cross_archive_latency.svg")
+    fig.savefig(eval_dir / "pareto_cross_archive_latency.svg", metadata={"Date": None})
     plt.close(fig)
+    for plot in ("pareto_cross_archive_flaws.svg", "pareto_cross_archive_latency.svg"):
+        path = eval_dir / plot
+        path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
     print(f"Saved cross-archive Pareto assets -> {eval_dir}", flush=True)
 
 
@@ -399,14 +403,14 @@ def main() -> None:
                 "shape": ["batch", 64],
                 "dtype": "float32",
                 "names": T2_FEATURE_NAMES,
-                "source_columns_required": T2_SOURCE_COLS[1:-1],
-                "invariance": "Strictly dimensionless and invariant to pixel scale, flux/ADU scaling, photometric zero-point shifts, and plate orientation",
+                "source_columns_required": [c for c in T2_SOURCE_COLS[1:-1] if c not in {"errtheta_source", "annular_bin"}],
+                "invariance": "Relative measurements reduce sensitivity to scale. Fixed pixel and area cuts can change anchor selection and neighborhoods.",
             },
             "output": {"name": "logit", "shape": ["batch", 1], "dtype": "float32"},
         },
         "operating_modes": {
             "recall-safe": {
-                "description": "Default shrunk bright-anchor upper-mode plate adaptation (zero labels needed)",
+                "description": "Adaptive cutoff using all anchors per CLI file. The evaluation sampled up to 2,500 anchors per physical plate. Recall varies.",
                 "formula": "tau_p = tau_global + slope * (mu_p - mu_global); mu_p = w*q75(bright anchors, mag_rank<=0.40) + (1-w)*mu_global; w = n/(n+n0)",
                 "tau_global": TAU_GLOBAL,
                 "mu_global": MU_GLOBAL,
@@ -414,7 +418,7 @@ def main() -> None:
                 "n0": ADAPT_N0,
             },
             "high-precision": {
-                "description": "Fixed global cutoff without per-plate shift (lowest flaw and OPEN workload on standard-contrast archives)",
+                "description": "Fixed logit cutoff. Precision depends on the plate and the frequency of real sources.",
                 "threshold_logit": TAU_GLOBAL,
             },
         },
@@ -422,9 +426,9 @@ def main() -> None:
         "dev_transfer_archives": ["106 (Hamburg AG)", "102 (Hamburg Grosser Schmidt)", "Bamberg dev_expanded"],
         "sealed_confirmation_archives": ["301 (Tartu Old Observatory)", "401 (Tautenburg 2m Schmidt, 5-strip)"],
         "scope": {
-            "in_scope": "Catalog-only point-source star vs dust/scratch/emulsion flaw classification on APPLAUSE DR4 direct-imaging glass plates without downloading FITS images",
+            "in_scope": "Ranking detections in APPLAUSE DR4 direct exposures using catalog measurements. Evaluation compares recurring Gaia matches with isolated proxy flaws.",
             "out_of_scope": [
-                "Trailed moving objects (>=5 px streak)",
+                "Transient completeness and moving-object recovery",
                 "Multi-exposure, objective-prism, or grating plates (method_code != 1)",
                 "Strong off-axis parabolic coma fields outside central core (e.g. Hamburg 1m-Spiegel archive 103)",
                 "Non-SExtractor catalogs lacking APPLAUSE DR4 morphological columns",

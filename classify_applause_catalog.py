@@ -9,8 +9,9 @@
 # ///
 """Classify star vs plate-flaw detections across APPLAUSE DR4 glass-plate catalogs without FITS images.
 
-Zero-install CPU CLI using plate_flaw_applause_tabular_v1.onnx (481 KB ONNX TreeEnsembleRegressor,
-64 strictly dimensionless plate-relative features computed directly from APPLAUSE DR4 source tables).
+Zero-install CPU CLI using plate_flaw_applause_tabular_v1.onnx (481 KiB ONNX TreeEnsembleRegressor,
+64 plate-relative features from APPLAUSE DR4 source tables). Fixed pixel cuts limit scale invariance.
+The adaptive rule uses all anchors in each file. Supply one detector coordinate system per file.
 
 Examples:
   uv run https://huggingface.co/13fragments/plate-flaw-applause-tabular/resolve/main/classify_applause_catalog.py --example --json
@@ -158,7 +159,7 @@ def select_stellar_anchors(det: dict, width: float, height: float) -> tuple[np.n
 
 
 def compute_t2_features(det: dict, width: float, height: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute all 64 strictly dimensionless plate-relative T2 features."""
+    """Compute all 64 plate-relative T2 features."""
     n_all = len(det["x_source"])
     anchors, _ = select_stellar_anchors(det, width, height)
 
