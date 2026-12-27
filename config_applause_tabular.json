@@ -85,7 +85,6 @@
         "theta_source",
         "erra_source",
         "errb_source",
-        "errtheta_source",
         "elongation",
         "x_peak",
         "y_peak",
@@ -113,10 +112,9 @@
         "sextractor_flags",
         "dist_center",
         "dist_edge",
-        "annular_bin",
         "flag_negradius"
       ],
-      "invariance": "Strictly dimensionless and invariant to pixel scale, flux/ADU scaling, photometric zero-point shifts, and plate orientation"
+      "invariance": "Relative measurements reduce sensitivity to scale. Fixed pixel and area cuts can change anchor selection and neighborhoods."
     },
     "output": {
       "name": "logit",
@@ -129,7 +127,7 @@
   },
   "operating_modes": {
     "recall-safe": {
-      "description": "Default shrunk bright-anchor upper-mode plate adaptation (zero labels needed)",
+      "description": "Adaptive cutoff using all anchors per CLI file. The evaluation sampled up to 2,500 anchors per physical plate. Recall varies.",
       "formula": "tau_p = tau_global + slope * (mu_p - mu_global); mu_p = w*q75(bright anchors, mag_rank<=0.40) + (1-w)*mu_global; w = n/(n+n0)",
       "tau_global": 0.1959,
       "mu_global": 5.1125,
@@ -137,7 +135,7 @@
       "n0": 100.0
     },
     "high-precision": {
-      "description": "Fixed global cutoff without per-plate shift (lowest flaw and OPEN workload on standard-contrast archives)",
+      "description": "Fixed logit cutoff. Precision depends on the plate and the frequency of real sources.",
       "threshold_logit": 0.1959
     }
   },
@@ -156,9 +154,9 @@
     "401 (Tautenburg 2m Schmidt, 5-strip)"
   ],
   "scope": {
-    "in_scope": "Catalog-only point-source star vs dust/scratch/emulsion flaw classification on APPLAUSE DR4 direct-imaging glass plates without downloading FITS images",
+    "in_scope": "Ranking detections in APPLAUSE DR4 direct exposures using catalog measurements. Evaluation compares recurring Gaia matches with isolated proxy flaws.",
     "out_of_scope": [
-      "Trailed moving objects (>=5 px streak)",
+      "Transient completeness and moving-object recovery",
       "Multi-exposure, objective-prism, or grating plates (method_code != 1)",
       "Strong off-axis parabolic coma fields outside central core (e.g. Hamburg 1m-Spiegel archive 103)",
       "Non-SExtractor catalogs lacking APPLAUSE DR4 morphological columns"

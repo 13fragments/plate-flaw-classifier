@@ -1,25 +1,22 @@
-"""Build /home/chris/source/13fweb/dist/blog/glass-plate-flaws/index.html in exact 13fragments house style.
-
-Reads prose and tables directly from docs/research_post.md and SVGs from spike/render_blog_svgs.py so
-markdown, charts, and web HTML stay 100% synchronized with the evidence ledger.
-"""
+"""Build the glass-plate article in the neighboring 13fweb checkout."""
 from __future__ import annotations
 
 import html
 import re
 from pathlib import Path
 
+from render_archive_comparison import comparison_figure, key_numbers
 from render_blog_svgs import build_all_svgs
 
 ROOT = Path(__file__).resolve().parent.parent
 POST_MD = ROOT / "docs" / "research_post.md"
-OUT_HTML = Path("/home/chris/source/13fweb/dist/blog/glass-plate-flaws/index.html")
+OUT_HTML = ROOT.parent / "13fweb" / "dist/blog/glass-plate-flaws/index.html"
 
 SEC_IDS = {
     "1.0": "problem",
-    "2.0": "bamberg",
+    "2.0": "sealed",
     "3.0": "zero-pixel",
-    "4.0": "sealed",
+    "4.0": "bamberg",
     "5.0": "stopped",
     "6.0": "variable-stars",
     "7.0": "two-queues",
@@ -155,7 +152,13 @@ def blocks_from_lines(lines: list[str]) -> list[tuple[str, list[str]]]:
         if not ln.strip():
             i += 1
             continue
-        if ln.startswith("```"):
+        if ln.startswith("<!-- figure "):
+            blocks.append(("figure", [ln.removeprefix("<!-- figure ").removesuffix(" -->")]))
+            i += 1
+        elif ln.startswith("### "):
+            blocks.append(("h3", [ln[4:]]))
+            i += 1
+        elif ln.startswith("```"):
             buf = []
             i += 1
             while i < n and not lines[i].startswith("```"):
@@ -191,11 +194,57 @@ def blocks_from_lines(lines: list[str]) -> list[tuple[str, list[str]]]:
     return blocks
 
 
+FIGURES = {
+    "pareto": (2, "Star retention and proxy flaw rates",
+        "Each dot shows a rule that works without test labels. At its fixed cutoff, the earlier Bamberg model T0 keeps 49% of repeat stars in Tartu and 62% in Tautenburg."),
+    "pipeline": (3, "From a source catalog to a score",
+        "Using measurements from the archive, T2 compares each detection with nearby likely stars of similar brightness. It can score the detection without reading the scan."),
+    "bamberg_ab": (4, "Bamberg fields and moving objects",
+        "Across eleven Bamberg fields, the plate-aware network passed fewer proxy flaws than the single-cutout network. The first point in the right panel shows the result for slow asteroids, where the lower bound fell short of the requirement."),
+    "observatories": (5, "What transferred across telescopes?",
+        "To keep about 90% of stars, we set each cutoff using labels. Green marks represent the earlier local-profile tree in the first two rows and T2 below. Five of the twelve Tartu fields also appear as a subset."),
+    "vsx_waffle": (6, "From 557 crossings to 158 detections",
+        "Each square represents one detection on a development plate. V1111 Cep accounts for four of the six detections that only APPLAUSE kept."),
+    "routing_workload": (8, "Where the Hamburg detections went",
+        "Each filter sets its own magnitude limit from surviving Gaia matches. In the lower panel, the scale is logarithmic and the last two bars count only Queue B candidates."),
+    "rank_strip": (9, "Where the known variables ranked",
+        "Ranks on the logarithmic scale cover the 42 targets that reached Queue A. The other three targets, V1111 Cep, V0614 Cep and MGAB-V1317, count toward the total of 45. None of the 45 reached the first ten places in their field."),
+}
+
+TABLES = {
+    ("2.0", 1): ("tab-sealed-rank", 2, "Proxy flaws passing at matched star retention. The intervals apply to the ratio of pass rates."),
+    ("2.0", 2): ("tab-sealed-deploy", 3, "Operating rules without test labels. Load counts retained isolated proxy flaws and unresolved rows per usable plate."),
+    ("7.0", 1): ("tab-workload", 4, "Mean Queue B candidates per development plate. The Bamberg result lacks repeat checks."),
+    ("A.3", 1): ("tab-provenance", 5, "Saved measurements and their evaluation status."),
+}
+
+DETAILS = {
+    ("4.0", 1): "Show the Bamberg comparisons and trail lengths",
+    ("6.0", 1): "Show variable-star retention by development archive",
+    ("7.0", 2): "Show the number of targets in each review budget",
+}
+
+
+def article_figure(name: str, svgs: dict[str, str]) -> str:
+    if name == "comparison":
+        return comparison_figure()
+    if name == "vsx_failures":
+        return img_figure(
+            "fig-vsx-failures", "Figure 7", "Two variables kept, one missed, and a suspected defect",
+            "/blog/glass-plate-flaws/fig-vsx-failures.png",
+            "Two exposures each of U Tuc, HD 5980, V1111 Cep, and a compact spot on Hamburg plate GS05117.",
+            1836, 999,
+            "T2 kept all five detections of U Tuc and all six of HD 5980. It missed all four detections of V1111 Cep and accepted the compact mark on GS05117. These examples come from development plates.",
+        )
+    number, title, caption = FIGURES[name]
+    return svg_figure("fig-" + name.replace("_", "-"), f"Figure {number}", title, svgs["fig_" + name], caption)
+
+
 def render_section_body(sec_num: str, lines: list[str], svgs: dict[str, str]) -> str:
     blocks = blocks_from_lines(lines)
     out: list[str] = []
     table_seen = 0
-    para_seen = 0
+
 
     if sec_num == "A.4":
         for kind, content in blocks:
@@ -211,53 +260,11 @@ def render_section_body(sec_num: str, lines: list[str], svgs: dict[str, str]) ->
 
     for kind, content in blocks:
         if kind == "p":
-            para_seen += 1
             out.append(f"<p>{inline_md(content[0])}</p>")
-            # Place visual figures right where the reader needs them
-            if sec_num == "2.0" and para_seen == 3:
-                out.append(svg_figure(
-                    "fig-bamberg-ab", "Figure 1",
-                    "Sealed Bamberg Confirmation A across 11 fields and Confirmation B asteroid retention",
-                    svgs["fig_bamberg_ab"],
-                    "Left: labeled flaw pass rates across all 11 sealed Bamberg fields (plate-aware CNN improves every field over both baselines). Right: retention across 473 observations of 194 sealed asteroids by predicted trail length; the primary <1.5 px noninferiority gate failed (-10.3 pp lower CI on n = 40), while retention holds near 92% below 5 px and drops on longer streaks.",
-                ))
-            elif sec_num == "3.0" and para_seen == 2:
-                out.append(svg_figure(
-                    "fig-pipeline", "Figure 2",
-                    "How the zero-pixel tabular classifier scores a plate without FITS scans",
-                    svgs["fig_pipeline"],
-                    "Five stages from APPLAUSE DR4 SExtractor columns to unsupervised clean-star anchors, 64 dimensionless plate-relative features, a 481 KiB ONNX tree ensemble, and two zero-label operating modes.",
-                ))
-            elif sec_num == "3.0" and para_seen == 4:
-                out.append(svg_figure(
-                    "fig-observatories", "Figure 3",
-                    "Flaw pass rate at matched 90% star retention across four observatories",
-                    svgs["fig_observatories"],
-                    "Comparison of APPLAUSE DR4, the Bamberg pixel CNN, and zero-pixel tabular models across sealed Bamberg, sealed Hamburg 110/111, Cycle 2 development transfer archives, and single-use sealed Tartu and Tautenburg archives.",
-                ))
-            elif sec_num == "6.0" and para_seen == 2:
-                out.append(svg_figure(
-                    "fig-vsx-waffle", "Figure 5",
-                    "Variable-star recovery funnel and 158-epoch outcome grid on development plates",
-                    svgs["fig_vsx_waffle"],
-                    "Top: full funnel from 557 footprint crossings of 435 VSX stars to 158 SExtractor detections, 151 retained by T2 recall-safe, and 150 routed to Queue A. Bottom: each square is one detected epoch, highlighting the four clustered V1111 Cep misses with white dots.",
-                ))
-            elif sec_num == "6.0" and para_seen == 5:
-                out.append(img_figure(
-                    "fig-vsx-failures", "Figure 6",
-                    "Real glass-plate successes and failure modes across Bamberg and Hamburg",
-                    "/blog/glass-plate-flaws/fig-vsx-failures.png",
-                    "Four two-epoch glass-plate comparisons: U Tuc variable star, HD 5980 in the Small Magellanic Cloud, V1111 Cep missed by T2 due to suspected blending, and a compact round suspected artifact on GS05117 passed by T2.",
-                    1836, 999,
-                    "Authorized development cutouts illustrating both rescues and errors. Left two columns: U Tuc (bright in 1966, undetected in the 1963 comparison catalog; 4.50 instrumental mag across five pilot epochs, T2 5/5) and HD 5980 (6/6 kept, rescuing a faint 1968 epoch). Right two columns: V1111 Cep (missed on all four epochs by T2, suspected blend) and a compact round suspected artifact on GS05117 that passed T2 at logit +2.75.",
-                ))
-            elif sec_num == "7.0" and para_seen == 5:
-                out.append(svg_figure(
-                    "fig-rank-strip", "Figure 8",
-                    "Field-wide Queue A swing ranks for 42 ranked VSX stars (45-target denominator)",
-                    svgs["fig_rank_strip"],
-                    "42 of 45 detected VSX stars that entered Queue A plotted by un-tuned cross-epoch swing rank (V1111 Cep, V0614 Cep, and MGAB-V1317 did not enter Queue A and remain in the 45-target recall denominator). Ranks 1 to 10 contain zero targets and 66.1% flagged sources. Five of 45 targets fall inside rank 50 (four on Bamberg, NSV 6878 on archive 106), while dense archive 102 fields yield zero hits inside rank 100 (first hit KX Cas at rank 196 of 205,344).",
-                ))
+        elif kind == "h3":
+            out.append(f"<h3>{inline_md(content[0])}</h3>")
+        elif kind == "figure":
+            out.append(article_figure(content[0], svgs))
         elif kind == "ul":
             items = "".join(f"<li>{inline_md(it)}</li>" for it in content)
             out.append(f"<ul>{items}</ul>")
@@ -265,48 +272,12 @@ def render_section_body(sec_num: str, lines: list[str], svgs: dict[str, str]) ->
             out.append(f"<pre><code>{html.escape(chr(10).join(content))}</code></pre>")
         elif kind == "table":
             table_seen += 1
-            if sec_num == "2.0":
-                out.append(render_md_table(content, "data wide slices", details_summary="Show all sealed Bamberg Confirmation A and B numbers as a table"))
-            elif sec_num == "4.0" and table_seen == 1:
-                out.append(render_md_table(
-                    content, "data slices", fig_id="tab-sealed-rank", chip="Table 2",
-                    caption="Matched 90% star-retention flaw pass rates on single-use sealed Tartu and Tautenburg archives. T2 won all 24 sealed fields.",
-                ))
-            elif sec_num == "4.0" and table_seen == 2:
-                out.append(svg_figure(
-                    "fig-pareto", "Figure 4",
-                    "Zero-label deployed star retention vs flaw pass rate on sealed Tartu and Tautenburg",
-                    svgs["fig_pareto"],
-                    "Operating points evaluated without any calibration labels on the unseen archives. Both T2 modes sit up and left of APPLAUSE >= 0.90, while raw-unit T0 collapses on star retention.",
-                ))
-                out.append(render_md_table(
-                    content, "data slices", fig_id="tab-sealed-deploy", chip="Table 3",
-                    caption="Zero-label deployed operating points on sealed Tartu (301) and Tautenburg (401). Total ops counts labeled flaws plus surviving OPEN detections per plate.",
-                ))
-            elif sec_num == "6.0":
-                out.append(render_md_table(content, "data slices", details_summary="Show variable-star conditional retention by development archive"))
-            elif sec_num == "7.0" and table_seen == 1:
-                out.append(render_md_table(content, "data slices", details_summary="Show the Phase 1B OPEN bucket breakdown and MAST Pan-STARRS1 DR2 audit"))
-            elif sec_num == "7.0" and table_seen == 2:
-                out.append(svg_figure(
-                    "fig-routing-workload", "Figure 7",
-                    "Zero-pixel three-way routing and reconciled Hamburg Schmidt workload reduction",
-                    svgs["fig_routing_workload"],
-                    "Top: deterministic zero-pixel routing applied identically to T2 and APPLAUSE survivors. Bottom: reconciled 32-plate Hamburg Schmidt (102) mean candidates per plate on a log scale; T2 + Router cuts Queue B by 61.6% compared with APPLAUSE + Router.",
-                ))
-                out.append(render_md_table(
-                    content, "data slices", fig_id="tab-workload", chip="Table 4",
-                    caption="Reconciled candidate workload across authorized development archives under the identical Queue A/B/C router.",
-                ))
-            elif sec_num == "7.0" and table_seen == 3:
-                out.append(render_md_table(content, "data wide slices", details_summary="Show the Queue A cross-epoch ranking breakdown as a table"))
-            elif sec_num == "A.3":
-                out.append(render_md_table(
-                    content, "data slices", fig_id="tab-provenance", chip="Table 5",
-                    caption="Source repository files and evaluation status for every group of numbers in this post.",
-                ))
+            key = sec_num, table_seen
+            if key in TABLES:
+                name, number, caption = TABLES[key]
+                out.append(render_md_table(content, fig_id=name, chip=f"Table {number}", caption=caption))
             else:
-                out.append(render_md_table(content, "data slices"))
+                out.append(render_md_table(content, details_summary=DETAILS[key]))
 
     return "\n      ".join(out)
 
@@ -316,32 +287,26 @@ def build_html() -> str:
     svgs = build_all_svgs()
     title, intro_lines, sections = parse_sections(md)
 
-    # Extract intro paragraphs for clean dek
+    # Retain the published headline casing.
+    title = title.title().replace(" From ", " from ").replace(" On ", " on ")
     intro_paras = [b[1][0] for b in blocks_from_lines(intro_lines) if b[0] == "p"]
-    dek_html = (
-        f'{inline_md(intro_paras[0])} '
-        f'<mark>On two unseen observatories held out until final testing, our 481 KiB zero-pixel tabular model '
-        f'cut labeled flaws at matched 90% star retention by 72.3% at Tartu and 77.0% at Tautenburg, '
-        f'winning 24 of 24 sealed fields while running at 16,747 detections per second on one CPU core.</mark>'
-    )
+    ranking, workload = intro_paras[1].split(". ", 1)
+    dek_html = f'{inline_md(intro_paras[0])} {inline_md(ranking)}. <mark>{inline_md(workload)}</mark>'
 
     glance_rows = [
-        ("Bamberg pixel CNN (sealed)", "5.51% flaws at 90% star recall vs 51.48% APPLAUSE (11/11 fields); failed zero-shot on Hamburg (38.7% keep)", "#bamberg"),
-        ("Bamberg asteroids (sealed)", "Primary <1.5 px gate failed (-10.26 pp lower CI on n = 40); supplementary <5 px held at 92.4%, streaks ≥8 px fell to 60.3%", "#bamberg"),
-        ("Cross-archive tabular model", "481 KiB ONNX, 64 unit-free catalog features, zero FITS downloads, 16,747 det/s on 1 CPU core", "#zero-pixel"),
-        ("Tartu & Tautenburg (sealed)", "72.3% and 77.0% fewer flaws at matched 90% star recall; 24/24 sealed fields won; zero-label deployment passed", "#sealed"),
-        ("Trailed moving objects", "Stopped early on Bamberg (363 non-Gaia candidates/plate left even for ≥8 px streaks); sealed_confirm_360 untouched", "#stopped"),
-        ("VSX variable stars (dev)", "151/158 detected epochs kept (95.6% vs 89.2% APPLAUSE, object-clustered CI -1.89 to +13.82 pp); 399 crossings undetected", "#variable-stars"),
-        ("Two-queue routing (dev)", "Reconciled 32-plate archive 102 Queue B cut 61.6% vs APPLAUSE + Router (470.6 vs 1,225.7/pl); Queue A top 10 holds 0/45 targets", "#two-queues"),
-        ("Blink Comparator & CLI", "Interactive 11-case Hugging Face Space and zero-mismatch standalone Python ranker (CC BY-NC 4.0)", "#use"),
+        ("Catalog ranking", "T2 passed fewer proxy flaws in **24 of 24 fields** when we fit both cutoffs to the labeled stars in each field.", "#sealed"),
+        ("Review volume", "Adaptive T2 kept more repeat stars in both archives. Both also saw a rise in the **95th percentile** of candidate counts.", "#fig-comparison"),
+        ("Pixel classifier", "The network passed the Bamberg field test but missed the asteroid requirement. In Hamburg it kept **38.74%** of stars.", "#bamberg"),
+        ("Known variables", "On development plates, T2 kept **151 of 158** detections of known variables. Another 399 crossings had no catalog match.", "#variable-stars"),
+        ("Candidate ranking", "Neither filter placed any of the **45 targets** in the top ten in their field.", "#two-queues"),
     ]
     glance_trs = "".join(
-        f'<tr><td>{html.escape(k)}</td><td>{html.escape(v)}</td><td class="r"><a href="{href}">{html.escape(href.lstrip("#"))}</a></td></tr>'
+        f'<tr><td>{html.escape(k)}</td><td>{inline_md(v)}</td><td class="r"><a href="{href}">Details</a></td></tr>'
         for k, v, href in glance_rows
     )
     table_glance = (
         '<figure id="tab-glance" class="claim">'
-        '<figcaption><span class="figlabel">Table 1.</span> The study at a glance. The last column links to the section with the details.</figcaption>'
+        '<figcaption><span class="figlabel">Table 1.</span> What each test tells us</figcaption>'
         '<div class="table-wrap"><table class="data slices">'
         '<thead><tr><th>Item</th><th>Result</th><th class="r">See</th></tr></thead>'
         f"<tbody>{glance_trs}</tbody></table></div></figure>"
@@ -363,7 +328,8 @@ def build_html() -> str:
         else:
             main_sections_html.append(sec_html)
 
-    desc = "Two small open-weight classifiers tested on single-use sealed astronomical glass plates across four observatories. A 481 KiB zero-pixel model cut flaws 72% to 77% at matched 90% star retention on Tartu and Tautenburg and kept 151 of 158 detected variable-star epochs on development plates."
+    desc = ("At matched star retention a catalog model passed fewer suspected flaws in Tartu and Tautenburg. "
+            "With an adaptive cutoff, candidate counts fell in Tartu and rose in Tautenburg.")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -371,25 +337,25 @@ def build_html() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>Sorting Dust from Stars on Century-Old Glass Plates - 13fragments</title>
+<title>{html.escape(title)} - 13fragments</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 <meta name="author" content="13fragments">
 <meta name="theme-color" content="#f3f4ef">
 <link rel="canonical" href="https://13fragments.com/blog/glass-plate-flaws/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://13fragments.com/blog/glass-plate-flaws/">
-<meta property="og:title" content="Sorting Dust from Stars on Century-Old Glass Plates">
+<meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
-<meta property="og:image" content="https://13fragments.com/blog/glass-plate-flaws/og-image.png?v=2">
+<meta property="og:image" content="https://13fragments.com/blog/glass-plate-flaws/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sorting Dust from Stars on Century-Old Glass Plates. Real Bamberg and Hamburg glass-plate cutouts beside key sealed test results: 72 to 77 percent fewer flaws at matched 90 percent star retention, 24 of 24 sealed field wins, 16,747 detections per second on one CPU core.">
+<meta property="og:image:alt" content="Glass-plate comparisons and changes in candidate counts at Tartu and Tautenburg.">
 <meta property="article:published_time" content="2026-12-27">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@13fragmentsHQ">
-<meta name="twitter:title" content="Sorting Dust from Stars on Century-Old Glass Plates">
+<meta name="twitter:title" content="{html.escape(title)}">
 <meta name="twitter:description" content="{html.escape(desc, quote=True)}">
-<meta name="twitter:image" content="https://13fragments.com/blog/glass-plate-flaws/og-image.png?v=2">
+<meta name="twitter:image" content="https://13fragments.com/blog/glass-plate-flaws/og-image.png?v=3">
 <link rel="alternate" type="application/atom+xml" title="13fragments" href="/blog/feed.xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -399,7 +365,20 @@ def build_html() -> str:
 <link rel="stylesheet" href="/assets/fonts/ibm-plex.css">
 <link rel="stylesheet" href="/assets/site.css?v=2">
 <style>
-  .data.wide {{ min-width: 780px; }}
+  .presets {{ margin: 0; border: 0; padding: 0; min-width: 0; font: 500 14px/1.4 var(--sans); }}
+  .presets legend {{ padding: 0 0 8px; color: var(--muted); }}
+  .presets input {{ position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }}
+  .presets label {{ display: inline-block; cursor: pointer; border: 1px solid var(--frame);
+    border-radius: 5px; padding: 9px 14px; margin-right: 6px; color: var(--ink-soft); }}
+  .presets input:checked + label {{ background: var(--accent); color: var(--surface); border-color: var(--accent); }}
+  .presets input:focus-visible + label {{ outline: 2px solid var(--ink); outline-offset: 3px; }}
+  .presets label:hover {{ border-color: var(--ink); }}
+  .archive-panels {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }}
+  #preset-adaptive:checked ~ .fixed, #preset-fixed:checked ~ .adaptive {{ display: none; }}
+  @media (max-width: 760px) {{
+    .archive-panels {{ grid-template-columns: minmax(0, 1fr); justify-items: center; }}
+    .archive-panels svg {{ max-width: 460px; }}
+  }}
   .post pre {{ margin: 0; overflow-x: auto; background: var(--surface-alt); border-radius: 12px; padding: 14px 18px; }}
   .post pre code {{ background: none; padding: 0; overflow-wrap: normal; white-space: pre; font-size: 12.5px; line-height: 1.6; }}
   .post .swipe {{ display: none; }}
@@ -413,7 +392,7 @@ def build_html() -> str:
 {{
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "Sorting Dust from Stars on Century-Old Glass Plates",
+  "headline": "{html.escape(title)}",
   "description": "{html.escape(desc, quote=True)}",
   "image": ["https://13fragments.com/blog/glass-plate-flaws/og-image.png"],
   "url": "https://13fragments.com/blog/glass-plate-flaws/",
@@ -440,16 +419,16 @@ def build_html() -> str:
   <article class="post">
     <div class="title">
       <span class="kicker">Research · Astronomical Plate Classifiers</span>
-      <h1>Sorting Dust from Stars on Century-Old Glass Plates</h1>
+      <h1>{html.escape(title)}</h1>
       <p class="dek">{dek_html}</p>
-      <p class="links"><a href="https://huggingface.co/13fragments/plate-flaw-applause-tabular">Zero-pixel model (HF)</a><a href="https://huggingface.co/13fragments/plate-flaw-classifier">Bamberg CNN (HF)</a><a href="https://huggingface.co/spaces/13fragments/plate-flaw-blink-comparator">Blink Comparator Space</a><a href="https://github.com/13fragments/plate-flaw-classifier">Code &amp; log (GitHub)</a><a href="https://doi.org/10.5281/zenodo.25651874">Zenodo DOI</a></p>
+      <p class="links"><a href="https://huggingface.co/13fragments/plate-flaw-applause-tabular">Catalog model (HF)</a><a href="https://huggingface.co/13fragments/plate-flaw-classifier">Bamberg CNN (HF)</a><a href="https://huggingface.co/spaces/13fragments/plate-flaw-blink-comparator">Blink Comparator Space</a><a href="https://github.com/13fragments/plate-flaw-classifier">Code &amp; log (GitHub)</a><a href="https://doi.org/10.5281/zenodo.25651874">Zenodo DOI</a></p>
     </div>
 
-    <div class="keystats" aria-label="Key numbers"><a class="stat" href="#sealed"><span class="v data-model">72–77%</span><span class="k">fewer flaws at 90% star recall on Tartu and Tautenburg</span></a><a class="stat" href="#sealed"><span class="v">24 of 24</span><span class="k">sealed fields won across two unseen observatories</span></a><a class="stat" href="#variable-stars"><span class="v">151 of 158</span><span class="k">detected variable-star epochs kept on dev plates</span></a><a class="stat" href="#zero-pixel"><span class="v">481 KiB</span><span class="k">zero-pixel model running at 16,747 detections/s</span></a></div>
+    <div class="keystats" aria-label="Key numbers">{key_numbers()}</div>
 
     <figure id="intro" class="hero">
-      <img src="/blog/glass-plate-flaws/fig-hero-plates.png" width="1836" height="999" decoding="async" alt="Four two-epoch historical glass-plate pairs showing wins and a failure: RS Hyi fading Mira variable, KX Cas variable rescued by T2, GS05117 suspected artifact rejected by T2, and V1111 Cep missed by T2 due to suspected blending.">
-      <figcaption>Four real plate pairs from Bamberg and Hamburg showing both wins and a miss up front. Left to right: RS Hyi (fading Mira kept on all four epochs by T2), KX Cas (rescued by T2 on all four epochs where APPLAUSE kept two), a suspected artifact on GS05117 rejected by T2 at logit -2.78 after APPLAUSE scored 1.00, and V1111 Cep, a likely blended variable star missed on all four epochs by T2.</figcaption>
+      <img src="/blog/glass-plate-flaws/fig-hero-plates.png" width="1836" height="999" decoding="async" alt="Paired exposures show the changing brightness of RS Hyi and KX Cas, a suspected mark on GS05117, and V1111 Cep beside a close neighbor.">
+      <figcaption>These pairs of exposures come from Bamberg and Hamburg development plates. Our catalog model, T2, kept all four detections of RS Hyi and all four of KX Cas. On plate GS05117 it rejected a suspected defect. It also missed all four detections of V1111 Cep.</figcaption>
     </figure>
 
     {table_glance}

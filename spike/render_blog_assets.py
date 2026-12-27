@@ -1,4 +1,4 @@
-"""Generate real glass-plate PNG panels, OpenGraph card, and all 7 Ledger-palette SVGs for the blog post.
+"""Generate glass-plate panels and static SVG previews for the blog post.
 
 Outputs PNG assets into /home/chris/source/13fweb/dist/blog/glass-plate-flaws/ and writes SVG bundle
 + rasterized SVG previews into scratch for visual inspection. Every chart reads saved JSON outputs.
@@ -11,7 +11,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.patches import Circle
 from PIL import Image
 
 from render_blog_svgs import build_all_svgs
@@ -78,48 +78,7 @@ def render_plate_panels(cases_map: dict, picks: list[tuple[str, str, str]], out_
     plt.close(fig)
 
 
-def render_og_card(cases_map: dict, out_png: Path) -> None:
-    """Render 1200x630 Ledger OpenGraph card with real U Tuc + GS05117 cutouts."""
-    fig = plt.figure(figsize=(12.0, 6.3), dpi=100)
-    fig.patch.set_facecolor(PAPER)
-    ax_bg = fig.add_axes([0, 0, 1, 1])
-    ax_bg.set_facecolor(PAPER)
-    ax_bg.axis("off")
-
-    ax_bg.text(0.055, 0.88, "13FRAGMENTS  ·  RESEARCH", color=TRUTH, fontsize=12.5, fontweight="bold", family="monospace")
-    ax_bg.text(0.055, 0.77, "Sorting Dust from Stars\non Century-Old\nGlass Plates", color=INK, fontsize=28.5, fontweight="bold", family="serif", va="top", linespacing=1.18)
-    ax_bg.text(0.055, 0.43, "At matched 90% star retention, a 481 KiB zero-pixel\nmodel cuts labeled flaws 72% at Tartu and 77% at\nTautenburg, and runs at 16,747 detections/s on 1 CPU core.", color=INK_SOFT, fontsize=13.0, va="top", linespacing=1.42)
-
-    stats = [("72–77%", "fewer flaws @90%"), ("24 / 24", "sealed field wins"), ("16,747/s", "1 CPU core, no FITS")]
-    for i, (v, k) in enumerate(stats):
-        x0 = 0.055 + i * 0.165
-        ax_bg.add_patch(Rectangle((x0, 0.07), 0.15, 0.145, facecolor=SURFACE, edgecolor=RULE, lw=1.2))
-        ax_bg.text(x0 + 0.012, 0.162, v, color=MODEL if i == 0 else INK, fontsize=16.5, fontweight="bold", family="monospace")
-        ax_bg.text(x0 + 0.012, 0.098, k, color=MUTED, fontsize=9.5)
-
-    right_cases = [("u-tuc", "U Tuc (Bamberg Mira, 1966 vs 1963)"), ("flaw-caught-t2", "GS05117 Suspected Artifact (T2 rejected)")]
-    for r, (cid, lbl) in enumerate(right_cases):
-        c = cases_map[cid]
-        ia, ib = c["default_pair"]
-        tx, ty = c["target_xy"]
-        y_bot = 0.52 if r == 0 else 0.09
-        ax_bg.text(0.575, y_bot + 0.365, lbl, color=INK, fontsize=11.0, fontweight="bold", family="sans-serif")
-        for j, idx in enumerate((ia, ib)):
-            ep = c["epochs"][idx]
-            ax = fig.add_axes([0.575 + j * 0.198, y_bot, 0.185, 0.35])
-            im = Image.open(SPACE / ep["image"])
-            ax.imshow(im, cmap="gray", vmin=0, vmax=255)
-            ax.add_patch(Circle((tx, ty), 16, fill=False, edgecolor="#e2a84b", lw=1.8, ls="--"))
-            ax.text(6, 230, ep["date"], color="#f3f4ef", fontsize=8.5, family="monospace",
-                    bbox=dict(facecolor="#0e1110", alpha=0.8, edgecolor="none", pad=2.0))
-            ax.set_xticks([]); ax.set_yticks([])
-            for sp in ax.spines.values():
-                sp.set_edgecolor(INK); sp.set_linewidth(1.0)
-
-    fig.savefig(out_png, facecolor=PAPER)
-    plt.close(fig)
-
-
+# 13fweb renders its link preview from brand/social/source/article-glass-plate-flaws.html.
 def main() -> None:
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
     SCRATCH.mkdir(parents=True, exist_ok=True)
@@ -147,13 +106,12 @@ def main() -> None:
         ("flaw-fooled-t2", "GS05117 Suspected Artifact", "Compact spot · T2 +2.75"),
     ]
     render_plate_panels(cases_map, fail_picks, BLOG_DIR / "fig-vsx-failures.png")
-    render_og_card(cases_map, BLOG_DIR / "og-image.png")
 
     svgs = build_all_svgs()
     for k, s in svgs.items():
         (SCRATCH / f"{k}.svg").write_text(s)
     (SCRATCH / "blog_svgs.json").write_text(json.dumps(svgs, indent=1))
-    print(f"Generated 3 PNGs + {len(svgs)} Ledger SVGs cleanly.")
+    print(f"Generated 2 PNGs + {len(svgs)} Ledger SVGs cleanly.")
 
 
 if __name__ == "__main__":

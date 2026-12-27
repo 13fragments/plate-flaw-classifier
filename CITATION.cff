@@ -3,17 +3,14 @@ title: "plate-flaw-classifier (plate_flaw_applause_tabular_v1 and plate_flaw_bam
 message: "If you use these models, evaluation results, or inference code, please cite them using the metadata below."
 type: software
 abstract: >-
-  Two CPU-first ONNX classifiers that separate static stars from dust,
-  scratches, and emulsion flaws on digitized historical glass plates from
-  APPLAUSE DR4. plate_flaw_applause_tabular_v1 (481 KB ONNX tree ensemble,
-  zero FITS pixel downloads, 16,747 candidates/s on 1 CPU core) transfers
-  across APPLAUSE DR4 archives using 64 dimensionless plate-relative catalog
-  features, validated on single-use sealed Tartu (301) and 5-strip Tautenburg
-  (401) fields (24/24 field wins, -72% to -77% flaws vs APPLAUSE at matched
-  90% star recall). plate_flaw_bamberg_v1 (338 KB fused CNN, frozen at v1.0.0,
-  2,753 cutouts/s on 1 CPU core) specializes in Bamberg Southern Sky Patrol
-  (203/204/205) cutouts. Model weights and worked samples: CC BY-NC 4.0
-  (compatible with ESA Gaia DR3 CC BY-NC 3.0 IGO); code and scripts: MIT.
+  Two CPU classifiers rank detections on APPLAUSE DR4 photographic plates.
+  At cutoffs fitted to retain about 90% of recurring Gaia matches, the
+  catalog model passed 14.77% of isolated proxy flaws in Tartu and 9.95%
+  in Tautenburg, compared with 53.21% and 43.15% for the archive score.
+  The adaptive rule increased mean candidate counts on Tautenburg.
+  The Bamberg pixel model passed its field comparison but missed the
+  primary slow-asteroid requirement. A one-time outburst can meet the
+  flaw definition. Transient completeness remains unknown.
 authors:
   - name: "13fragments"
     website: "https://github.com/13fragments"
@@ -34,7 +31,7 @@ keywords:
   - bamberg-southern-sky-patrol
   - tartu-observatory
   - tautenburg-schmidt
-  - transient-detection
+  - source-classification
   - plate-flaw-classification
   - onnx
   - tabular-classification
