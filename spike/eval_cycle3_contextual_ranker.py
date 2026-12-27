@@ -1,20 +1,16 @@
-"""Cycle 3 Phase 2: Zero-pixel two-queue contextual candidate ranker evaluation.
+"""Cycle 3 Phase 2B: Reconciled low-RAM (<500 MB) zero-pixel two-queue contextual ranker evaluation.
 
-Routes surviving frozen plate_flaw_applause_tabular_v1.onnx (recall-safe) detections into:
-  - Queue A (Known-Source Variability): epoch-propagated Gaia DR3 matches ranked by
-    zero-tuning plate-calibrated Gaia residual (A_single) and cross-epoch swing (A_multi).
-  - Queue B (Uncatalogued Candidates): non-Gaia detections outside bright halos, brighter
-    than plate completeness mag_comp, unflagged, split into B1 (sub-Gaia repeaters) and
-    B2 (isolated single-epoch candidates, including surviving flaws at inference time).
-  - Queue C (Suppressed): faint noise past mag_comp, Gaia blends/halos, ambiguous near-ref,
-    and flagged non-Gaia detections.
-
-Strictly authorized dev sets only (102, 106, Bamberg dev_expanded); zero FITS downloads,
-zero retraining, zero VSX fitting, zero retired/sealed fields touched. Low-RAM (<1 GB) vectorized.
+Imports canonical routing and ranking primitives directly from rank_applause_candidates.py and
+verifies exact CLI parity via spike/verify_ranker_cli_parity.py. Strictly authorized dev sets
+only (102, 106, Bamberg dev_expanded); zero FITS downloads, zero retraining, zero sealed sets.
 """
 from __future__ import annotations
 
-import gc, json, math, time
+import gc
+import json
+import math
+import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -23,200 +19,178 @@ from astropy.io import fits
 from astropy.wcs import WCS
 from scipy.spatial import cKDTree
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from build_cycle2_track1_data import T1_DIR, _gaia_to_plate_cells
 from build_phase1_data import OPEN, fetch_gaia_field
-from cycle2_cross_archive_io import GAIA_DIR, INPUTS, RESULTS, chord, propagate_gaia, unit_vecs
+from cycle2_cross_archive_io import GAIA_DIR, INPUTS, RESULTS
 from data_set import FLAW, STAR
 from features_t2 import compute_t2_features
+from rank_applause_candidates import FieldAccum, _box_from_coords, _inside_box, chord, load_gaia, propagate_gaia, route_plate_detections, unit_vecs
+from verify_ranker_cli_parity import compute_tau_rs, resolve_ref_paths, run_parity_checks
 
-ROOT = Path(__file__).resolve().parent.parent
 VSX_CACHE = T1_DIR / "cycle3_vsx_cache.json"
-TAU_GLOBAL, MU_GLOBAL, ADAPT_SLOPE, ADAPT_N0 = 0.1959, 5.1125, 0.50, 100.0
 TOP_KS = (10, 50, 100, 500)
 
 
-class FieldAccum:
-    """Compact flat-array accumulator across overlapping plates (~20 MB per million Gaia stars)."""
+def _summarize_field_acc(
+    acc: FieldAccum, gaia_g: np.ndarray, vsx_by_gid: dict[int, list[dict]], all_vsx_meta: dict[str, dict],
+) -> tuple[dict, list[dict], dict]:
+    fr = acc.compute_field_ranks()
+    n_stars = fr["n_stars"]
+    if n_stars == 0:
+        return {"n_stars": 0, "n_vsx_total": len(all_vsx_meta), "n_vsx_in_qA": 0}, [], {}
 
-    def __init__(self, n_gaia: int) -> None:
-        self.min_r = np.full(n_gaia, np.inf, dtype=np.float32)
-        self.max_r = np.full(n_gaia, -np.inf, dtype=np.float32)
-        self.max_z = np.zeros(n_gaia, dtype=np.float32)
-        self.max_sc = np.full(n_gaia, -99.0, dtype=np.float32)
-        self.k_ep = np.zeros(n_gaia, dtype=np.int16)
+    seen, k, multi = fr["seen"], fr["k"], fr["multi"]
+    swings, mz, sc_multi = fr["swings"], fr["mz"], fr["sc_multi"]
+    r_multi, r_single, r_score, n_flg = fr["r_multi"], fr["r_single"], fr["r_score"], fr["n_flagged"]
 
-    def add(self, gids: np.ndarray, resid: np.ndarray, z_gaia: np.ndarray, logit: np.ndarray) -> None:
-        if not len(gids):
-            return
-        r32, z32, s32 = resid.astype(np.float32, copy=False), z_gaia.astype(np.float32, copy=False), logit.astype(np.float32, copy=False)
-        order = np.argsort(-z32)
-        g_u, first = np.unique(gids[order], return_index=True)
-        idx = order[first]
-        np.minimum.at(self.min_r, g_u, r32[idx])
-        np.maximum.at(self.max_r, g_u, r32[idx])
-        np.maximum.at(self.max_z, g_u, z32[idx])
-        np.maximum.at(self.max_sc, g_u, s32[idx])
-        np.add.at(self.k_ep, g_u, 1)
+    ord_m = np.argsort(r_multi)
+    audit = {}
+    for topk in (10, 50):
+        sl = ord_m[: min(topk, n_stars)]
+        g_sl = gaia_g[seen[sl]]
+        audit[f"top_{topk}"] = {
+            "n": len(sl), "n_any_flagged": int((n_flg[sl] > 0).sum()),
+            "n_multi_epoch": int(multi[sl].sum()),
+            "n_bright_g_lt_11": int((np.isfinite(g_sl) & (g_sl < 11.0)).sum()),
+            "median_swing_mag": round(float(np.median(swings[sl])), 2) if len(sl) else None,
+        }
 
-    def summarize(self, vsx_by_gid: dict[int, list[dict]], all_vsx_names: set[str]) -> tuple[dict, list[dict]]:
-        seen = np.flatnonzero(self.k_ep > 0)
-        n_stars = len(seen)
-        if n_stars == 0:
-            return {"n_stars": 0, "n_vsx_total": len(all_vsx_names), "n_vsx_in_qA": 0}, []
-        k = self.k_ep[seen]
-        multi = k >= 2
-        swings = np.where(multi, self.max_r[seen] - self.min_r[seen], 0.0).astype(np.float64)
-        mz, msc = self.max_z[seen].astype(np.float64), self.max_sc[seen].astype(np.float64)
-        sigma_pair = max(float(np.median(swings[multi])), 0.25) if multi.any() else 0.50
-        sc_multi = np.where(multi, swings / sigma_pair, 0.5 * mz)
-        r_multi, r_single, r_logit = _ranks_desc(sc_multi), _ranks_desc(mz), _ranks_desc(msc)
+    rows, seen_names = [], set()
+    for gid, infos in vsx_by_gid.items():
+        pos_idx = int(np.searchsorted(seen, gid))
+        hit = pos_idx < n_stars and int(seen[pos_idx]) == gid
+        for info in infos:
+            nm = info["name"]
+            if nm in seen_names:
+                continue
+            seen_names.add(nm)
+            if hit:
+                rows.append({
+                    "name": nm, "type": info["type"], "field": info["field"], "archive": info["archive"],
+                    "in_qA": True, "n_field_stars": n_stars, "k_epochs": int(k[pos_idx]),
+                    "n_flagged_epochs": int(n_flg[pos_idx]), "swing_mag": round(float(swings[pos_idx]), 2),
+                    "sigma_pair": round(float(fr["sigma_pair"]), 3), "z_swing": round(float(sc_multi[pos_idx]), 2),
+                    "max_z_gaia": round(float(mz[pos_idx]), 2), "rank_a_multi": int(r_multi[pos_idx]),
+                    "rank_a_single": int(r_single[pos_idx]), "rank_score_only": int(r_score[pos_idx]),
+                })
 
-        rows, seen_names = [], set()
-        for gid, infos in vsx_by_gid.items():
-            pos_idx = int(np.searchsorted(seen, gid))
-            hit = pos_idx < n_stars and int(seen[pos_idx]) == gid
-            for info in infos:
-                nm = info["name"]
-                if nm in seen_names:
-                    continue
-                seen_names.add(nm)
-                if hit:
-                    rows.append({
-                        "name": nm, "type": info["type"], "field": info["field"], "archive": info["archive"],
-                        "n_field_stars": n_stars, "k_epochs": int(k[pos_idx]),
-                        "swing_mag": round(float(swings[pos_idx]), 2), "sigma_pair": round(sigma_pair, 3),
-                        "z_swing": round(float(sc_multi[pos_idx]), 2), "max_z_gaia": round(float(mz[pos_idx]), 2),
-                        "rank_a_multi": int(r_multi[pos_idx]), "rank_a_single": int(r_single[pos_idx]),
-                        "rank_t2_logit": int(r_logit[pos_idx]),
-                    })
-        return {
-            "n_stars": n_stars, "n_multi_epoch_stars": int(multi.sum()),
-            "sigma_pair": round(sigma_pair, 3), "n_vsx_total": len(all_vsx_names), "n_vsx_in_qA": len(rows),
-        }, rows
+    for nm, info in all_vsx_meta.items():
+        if nm not in seen_names:
+            rows.append({
+                "name": nm, "type": info["type"], "field": info["field"], "archive": info["archive"],
+                "in_qA": False, "n_field_stars": n_stars, "k_epochs": 0, "n_flagged_epochs": 0,
+                "swing_mag": None, "sigma_pair": round(float(fr["sigma_pair"]), 3),
+                "z_swing": None, "max_z_gaia": None, "rank_a_multi": None, "rank_a_single": None, "rank_score_only": None,
+            })
+    return {
+        "n_stars": n_stars, "n_multi_epoch_stars": int(multi.sum()),
+        "sigma_pair": round(float(fr["sigma_pair"]), 3),
+        "n_vsx_total": len(all_vsx_meta), "n_vsx_in_qA": sum(r["in_qA"] for r in rows),
+    }, rows, audit
 
 
-def compute_tau_rs(scores: np.ndarray, anchors: np.ndarray, mag_rank: np.ndarray) -> float:
-    br = anchors & (mag_rank <= 0.40)
-    sa = scores[br] if br.sum() >= 25 else scores[anchors]
-    mu_p = MU_GLOBAL if len(sa) < 15 else (len(sa) / (len(sa) + ADAPT_N0)) * float(np.quantile(sa, 0.75)) + (ADAPT_N0 / (len(sa) + ADAPT_N0)) * MU_GLOBAL
-    return float(TAU_GLOBAL + ADAPT_SLOPE * (mu_p - MU_GLOBAL))
-
-
-def fit_gaia_phot_curve(g_vals: np.ndarray, m_vals: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    ok = np.isfinite(g_vals) & np.isfinite(m_vals)
-    g, m = g_vals[ok], m_vals[ok]
-    if len(g) < 40:
-        off = float(np.median(m - g)) if len(g) else 0.0
-        return np.array([5.0, 20.0]), np.array([5.0 + off, 20.0 + off]), np.array([0.35, 0.35])
-    n_bins = int(np.clip(len(g) // 200, 4, 12))
-    edges = np.quantile(g, np.linspace(0.0, 1.0, n_bins + 1))
-    gm, mm, sm = [], [], []
-    for b in range(n_bins):
-        sel = (g >= edges[b]) & (g <= edges[b + 1] if b == n_bins - 1 else g < edges[b + 1])
-        if sel.sum() < 10:
+def _record_vsx_plate(
+    aid: int, fid: str, pid: int, targets: list[dict], t_ra: np.ndarray, t_dec: np.ndarray, t_vecs: np.ndarray,
+    wcs: WCS, edge_px: float, w_px: float, h_px: float, here: np.ndarray, c_vsx: float,
+    interior: np.ndarray, keep_t2: np.ndarray, keep_app: np.ndarray, g_idx: np.ndarray,
+    rt_t2: dict, rt_app: dict, v_gid_t2: dict, v_gid_app: dict, v_meta: dict, epoch_records: list[dict],
+) -> None:
+    if not targets:
+        return
+    tx, ty = wcs.all_world2pix(t_ra, t_dec, 1)
+    elig = np.flatnonzero(np.isfinite(tx) & np.isfinite(ty) & (tx >= edge_px) & (tx <= w_px - edge_px) & (ty >= edge_px) & (ty <= h_px - edge_px))
+    if not len(elig):
+        return
+    dists, inds = cKDTree(here).query(t_vecs[elig], k=1, distance_upper_bound=c_vsx)
+    for kl, ti in enumerate(elig):
+        if not math.isfinite(float(dists[kl])) or float(dists[kl]) >= c_vsx:
             continue
-        gv, mv = g[sel], m[sel]
-        mg, mmed = float(np.median(gv)), float(np.median(mv))
-        mad = 1.4826 * float(np.median(np.abs(mv - mmed)))
-        if not gm or mg > gm[-1] + 1e-3:
-            gm.append(mg); mm.append(mmed); sm.append(max(mad, 0.15))
-    if len(gm) < 2:
-        off = float(np.median(m - g))
-        return np.array([5.0, 20.0]), np.array([5.0 + off, 20.0 + off]), np.array([0.35, 0.35])
-    return np.asarray(gm, float), np.asarray(mm, float), np.asarray(sm, float)
-
-
-def eval_gaia_phot_curve(g_q: np.ndarray, gm: np.ndarray, mm: np.ndarray, sm: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    pred, sig = np.interp(g_q, gm, mm), np.interp(g_q, gm, sm)
-    sl_lo = float(np.clip((mm[1] - mm[0]) / max(gm[1] - gm[0], 1e-3), 0.3, 1.5))
-    sl_hi = float(np.clip((mm[-1] - mm[-2]) / max(gm[-1] - gm[-2], 1e-3), 0.3, 1.5))
-    lo_m, hi_m = g_q < gm[0], g_q > gm[-1]
-    pred[lo_m] = mm[0] + sl_lo * (g_q[lo_m] - gm[0])
-    pred[hi_m] = mm[-1] + sl_hi * (g_q[hi_m] - gm[-1])
-    return pred, sig
-
-
-def _ranks_desc(scores: np.ndarray) -> np.ndarray:
-    order = np.argsort(-scores, kind="mergesort")
-    ranks = np.empty(len(scores), dtype=np.int32)
-    ranks[order] = np.arange(1, len(scores) + 1, dtype=np.int32)
-    return ranks
-
-
-def _score_plate_qA(
-    idxs: np.ndarray, det_mag: np.ndarray, sc: np.ndarray, g_idx: np.ndarray, g_mag: np.ndarray,
-    gm: np.ndarray, mm: np.ndarray, sm: np.ndarray, n_det: int,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    pos = np.full(n_det, -1, dtype=np.int32)
-    if not len(idxs):
-        z0 = np.zeros(0, float)
-        return z0, z0, np.zeros(0, np.int32), np.zeros(0, np.int32), pos
-    pos[idxs] = np.arange(len(idxs), dtype=np.int32)
-    mp, sp = eval_gaia_phot_curve(g_mag[g_idx[idxs]], gm, mm, sm)
-    resid = det_mag[idxs] - mp
-    zg = np.abs(resid) / sp
-    return resid, zg, _ranks_desc(zg), _ranks_desc(sc[idxs]), pos
+        di = int(inds[kl])
+        if not interior[di]:
+            continue
+        t = targets[int(ti)]
+        v_meta[t["name"]] = {"name": t["name"], "type": t["type"], "field": fid, "archive": aid}
+        if not keep_t2[di]:
+            ql = "rejected_t2"
+        elif rt_t2["qA_mask"][di]:
+            ql = "A"
+        elif rt_t2["qB1_mask"][di]:
+            ql = "B1"
+        elif rt_t2["qB2_mask"][di]:
+            ql = "B2"
+        elif rt_t2["qB_unverified_mask"][di]:
+            ql = "B_unv"
+        else:
+            ql = "C"
+        pt, pa = int(rt_t2["pos_in_qA"][di]), int(rt_app["pos_in_qA"][di])
+        if pt >= 0:
+            v_gid_t2.setdefault(int(g_idx[di]), []).append(v_meta[t["name"]])
+        if pa >= 0:
+            v_gid_app.setdefault(int(g_idx[di]), []).append(v_meta[t["name"]])
+        epoch_records.append({
+            "archive": aid, "field": fid, "plate": pid, "name": t["name"], "type": t["type"],
+            "keep_t2": bool(keep_t2[di]), "keep_app": bool(keep_app[di]), "queue": ql,
+            "n_qA_t2": len(rt_t2["qA_idx"]), "n_qA_app": len(rt_app["qA_idx"]),
+            "z_gaia_t2": None if pt < 0 else round(float(rt_t2["z_gaia"][pt]), 2),
+            "rank_plate_t2_z": None if pt < 0 else int(rt_t2["rank_a_single"][pt]),
+            "rank_plate_t2_logit": None if pt < 0 else int(rt_t2["rank_score"][pt]),
+            "rank_plate_app_z": None if pa < 0 else int(rt_app["rank_a_single"][pa]),
+        })
 
 
 def _eval_cross_archive(aid: str, manifest: dict, vsx_by_field: dict, sess_t2: ort.InferenceSession) -> dict:
     c_vsx = chord(3.5 if aid == "102" else 5.0)
-    wk_rows, epoch_records = [], []
-    fv_t2, fv_app, fm_t2, fm_app = [], [], [], []
+    wk_rows, excl_plates, epoch_records = [], [], []
+    fv_t2, fv_app, fm_t2, fm_app, top_audits = [], [], [], [], []
 
     for fld in manifest["archives"][aid]["fields"]:
         fid = fld["field_id"]
         g_files = sorted(GAIA_DIR.glob(f"{fid}_g*_crop.npz"))
         if not g_files:
             continue
-        zg = np.load(g_files[0], allow_pickle=False)
-        gaia_raw = {k: zg[k] for k in zg.files}
-        zg.close()
+        gaia_raw = load_gaia(g_files[0])
 
-        ref_paths = [T1_DIR / "det_pos" / f"p{int(r['plate'])}_s{int(r['scan_id'])}.npz" for r in fld["refs"]]
-        ref_paths = [p for p in ref_paths if p.exists()][:12]
+        ref_paths = resolve_ref_paths(fld)
         has_full_refs = len(ref_paths) >= 8
         prim_paths = ref_paths[:-2] if has_full_refs else ref_paths
         min_cov = min(8, len(prim_paths)) if has_full_refs else 0
 
-        # Precompute ref matches across all 4 image plates in one streaming pass over prim_paths (4x faster, low RAM)
         plate_objs = []
         for pinfo in fld["images"]:
             pid, sid = int(pinfo["plate"]), int(pinfo["scan_id"])
             dpath = T1_DIR / "det_t2" / f"p{pid}_s{sid}.npz"
             if not dpath.exists():
                 continue
-            zd = np.load(dpath, allow_pickle=False)
-            ra_d, dec_d = zd["ra"].copy(), zd["dec"].copy()
-            zd.close()
+            with np.load(dpath, allow_pickle=False) as zd:
+                ra_d, dec_d = zd["ra"].astype(np.float32), zd["dec"].astype(np.float32)
             pscale = float(pinfo["pixel_scale"])
             sigma = float(pinfo["sigma"]) if math.isfinite(float(pinfo["sigma"])) else pscale
-            r_assoc = float(np.clip(max(5.0 * sigma, 2.5 * pscale), 2.5, 30.0))
+            r_assoc = float(np.clip(max(5.0 * sigma, 2.5 * pscale), 3.0, 30.0))
             r_veto = float(min(40.0, max(r_assoc * 1.5, 4.0 * pscale)))
             plate_objs.append({
                 "pinfo": pinfo, "dpath": dpath, "ra": ra_d, "dec": dec_d,
-                "here": unit_vecs(ra_d, dec_d), "c_assoc": chord(r_assoc), "c_veto": chord(r_veto),
-                "c_halo": chord(max(25.0, 20.0 * pscale)),
-                "cover": np.zeros(len(ra_d), dtype=np.int16),
-                "match": np.zeros(len(ra_d), dtype=np.int16),
-                "near": np.zeros(len(ra_d), dtype=np.int16),
+                "here": unit_vecs(ra_d, dec_d).astype(np.float32),
+                "c_assoc": chord(r_assoc), "c_veto": chord(r_veto), "c_halo": chord(max(25.0, 20.0 * pscale)),
+                "cover": np.zeros(len(ra_d), np.int16), "match": np.zeros(len(ra_d), np.int16), "near": np.zeros(len(ra_d), np.int16),
             })
 
         for rp in prim_paths:
-            zr = np.load(rp, allow_pickle=False)
-            ra_r, dec_r = zr["ra"], zr["dec"]
-            zr.close()
-            r0_b, r1_b = float(np.percentile(ra_r, 0.5)), float(np.percentile(ra_r, 99.5))
-            d0_b, d1_b = float(np.percentile(dec_r, 0.5)), float(np.percentile(dec_r, 99.5))
+            with np.load(rp, allow_pickle=False) as zr:
+                ra_r, dec_r = zr["ra"], zr["dec"]
+            rbox = _box_from_coords(ra_r, dec_r)
             rtree = cKDTree(unit_vecs(ra_r, dec_r))
             for po in plate_objs:
-                ins = (po["dec"] >= d0_b) & (po["dec"] <= d1_b) if (r1_b - r0_b > 180.0) else (
-                    (po["ra"] >= r0_b) & (po["ra"] <= r1_b) & (po["dec"] >= d0_b) & (po["dec"] <= d1_b)
-                )
+                ins = _inside_box(po["ra"], po["dec"], rbox)
                 dist = rtree.query(po["here"], distance_upper_bound=po["c_veto"])[0]
-                po["cover"] += ins
-                po["match"] += ins & (dist < po["c_assoc"])
-                po["near"] += ins & (dist < po["c_veto"])
+                po["cover"] += ins; po["match"] += ins & (dist < po["c_assoc"]); po["near"] += ins & (dist < po["c_veto"])
             del ra_r, dec_r, rtree
+        for po in plate_objs:
+            del po["ra"], po["dec"], po["here"]
+        gc.collect()
 
         targets = vsx_by_field.get(fid, [])
         t_ra = np.array([t["ra"] for t in targets], float) if targets else np.zeros(0)
@@ -224,25 +198,23 @@ def _eval_cross_archive(aid: str, manifest: dict, vsx_by_field: dict, sess_t2: o
         t_vecs = unit_vecs(t_ra, t_dec) if targets else np.zeros((0, 3))
 
         acc_t2, acc_app = FieldAccum(len(gaia_raw["g"])), FieldAccum(len(gaia_raw["g"]))
-        v_gid_t2: dict[int, list[dict]] = {}
-        v_gid_app: dict[int, list[dict]] = {}
-        v_names: set[str] = set()
+        v_gid_t2, v_gid_app, v_meta = {}, {}, {}
+        bm = np.isfinite(gaia_raw["g"]) & (gaia_raw["g"] < 11.0)
 
         for po in plate_objs:
             pinfo = po["pinfo"]
             pid = int(pinfo["plate"])
             w_px, h_px = float(pinfo["width"]), float(pinfo["height"])
-            zd = np.load(po["dpath"], allow_pickle=False)
-            det = {k: zd[k] for k in zd.files}
-            zd.close()
-            here, c_assoc, c_veto, c_halo = po["here"], po["c_assoc"], po["c_veto"], po["c_halo"]
+            with np.load(po["dpath"], allow_pickle=False) as zd:
+                det = {k: zd[k] for k in zd.files}
+            here = unit_vecs(det["ra"], det["dec"])
+            c_assoc, c_veto, c_halo = po["c_assoc"], po["c_veto"], po["c_halo"]
             cover, match, near = po["cover"], po["match"], po["near"]
             n_det = len(here)
 
-            gra, gdec = propagate_gaia(gaia_raw, pinfo["year_mid"])
+            gra, gdec, _ = propagate_gaia(gaia_raw, pinfo["year_mid"])
             g_vecs = unit_vecs(gra, gdec)
             g_dist, g_idx = cKDTree(g_vecs).query(here, distance_upper_bound=c_veto)
-            bm = gaia_raw["g"] < 11.0
             in_halo = (cKDTree(g_vecs[bm]).query(here, distance_upper_bound=c_halo)[0] < c_halo) if bm.any() else np.zeros(n_det, bool)
             del g_vecs
 
@@ -251,105 +223,74 @@ def _eval_cross_archive(aid: str, manifest: dict, vsx_by_field: dict, sess_t2: o
             sc = sess_t2.run(["logit"], {"features": X_t2})[0].ravel()
             del X_t2
             tau_rs = compute_tau_rs(sc, anc, mr)
-            keep_t2 = sc >= tau_rs
-            keep_app = np.nan_to_num(det["model_prediction"], nan=-1.0) >= 0.90
-            sf = np.nan_to_num(det["sextractor_flags"], nan=0.0).astype(int)
-            in_gaia = g_dist < c_assoc
-
+            del anc, mr
+            app_sc = np.nan_to_num(det["model_prediction"], nan=-1.0)
+            keep_t2, keep_app = sc >= tau_rs, app_sc >= 0.90
             wcs = WCS(fits.Header.fromstring(str(det["header_wcs"].item()).replace("\\n", "\n"), sep="\n"))
             interior = (det["dist_edge"] >= edge_px) & np.isfinite(det["mag_auto"])
 
+            # 1) Interior canonical routing + VSX recording, then immediately free rt_t2_int/rt_app_int!
+            rt_t2_int = route_plate_detections(det["mag_auto"], sc, interior & keep_t2, det["sextractor_flags"], g_dist, g_idx, gaia_raw["g"], in_halo, c_assoc, c_veto, match, near, cover)
+            acc_t2.add(g_idx[rt_t2_int["qA_idx"]], rt_t2_int["g_dist_qA"], rt_t2_int["resid"], rt_t2_int["z_gaia"], sc[rt_t2_int["qA_idx"]], rt_t2_int["sf_qA"], plate_key=str(pid))
+            rt_app_int = route_plate_detections(det["mag_auto"], app_sc, interior & keep_app, det["sextractor_flags"], g_dist, g_idx, gaia_raw["g"], in_halo, c_assoc, c_veto, match, near, cover)
+            acc_app.add(g_idx[rt_app_int["qA_idx"]], rt_app_int["g_dist_qA"], rt_app_int["resid"], rt_app_int["z_gaia"], app_sc[rt_app_int["qA_idx"]], rt_app_int["sf_qA"], plate_key=str(pid))
+            _record_vsx_plate(int(aid), fid, pid, targets, t_ra, t_dec, t_vecs, wcs, edge_px, w_px, h_px, here, c_vsx, interior, keep_t2, keep_app, g_idx, rt_t2_int, rt_app_int, v_gid_t2, v_gid_app, v_meta, epoch_records)
+            del rt_t2_int, rt_app_int, here
+
+            # 2) Usable-cell workload reconciliation (sequential T2 then APPLAUSE to keep RAM < 400 MB)
             if has_full_refs:
-                in_good, _ = _gaia_to_plate_cells(
-                    det, gra, gdec, gaia_raw["g"], wcs, cover, min_cov, c_assoc, pinfo["faint_limit"],
-                    float(np.nanmin(det["x_source"])), float(np.nanmax(det["x_source"])),
-                    float(np.nanmin(det["y_source"])), float(np.nanmax(det["y_source"])),
-                )
+                in_good, true_area = _gaia_to_plate_cells(det, gra, gdec, gaia_raw["g"], wcs, cover, min_cov, c_assoc, pinfo["faint_limit"], float(np.nanmin(det["x_source"])), float(np.nanmax(det["x_source"])), float(np.nanmin(det["y_source"])), float(np.nanmax(det["y_source"])))
                 usable_w = interior & in_good & (cover >= min_cov)
-                mag_comp = float(np.nanpercentile(det["mag_auto"][usable_w & in_gaia], 95)) if (usable_w & in_gaia).any() else 99.0
-                lbl = np.full(n_det, OPEN, dtype=np.int8)
-                lbl[usable_w & in_gaia & (match >= 0.30 * cover)] = STAR
-                lbl[usable_w & (g_dist >= c_veto) & (near == 0) & (det["mag_auto"] <= mag_comp)] = FLAW
-                st2, sapp = usable_w & keep_t2, usable_w & keep_app
-                qA_w = st2 & in_gaia
-                qBb = st2 & (g_dist >= c_veto) & (~in_halo) & (det["mag_auto"] <= mag_comp) & (sf == 0)
-                qB1_w, qB2_w = qBb & (match >= 2), qBb & (near == 0)
-                wk_rows.append({
-                    "field": fid, "plate": pid,
-                    "raw_t2_flaw_plus_open": int((st2 & (lbl != STAR)).sum()),
-                    "raw_t2_open": int((st2 & (lbl == OPEN)).sum()),
-                    "raw_t2_flaw": int((st2 & (lbl == FLAW)).sum()),
-                    "raw_app_flaw_plus_open": int((sapp & (lbl != STAR)).sum()),
-                    "queue_A": int(qA_w.sum()), "queue_B1_sub_gaia": int(qB1_w.sum()),
-                    "queue_B2_single_epoch": int(qB2_w.sum()), "queue_B_total": int((qB1_w | qB2_w).sum()),
-                    "queue_C_suppressed": int((st2 & (~qA_w) & (~qB1_w) & (~qB2_w)).sum()),
-                })
+                if not usable_w.any():
+                    excl_plates.append({"field": fid, "plate": pid, "reason": "zero_usable_astrometric_cells", "true_area": round(true_area, 3)})
+                else:
+                    in_g_w = (g_dist < c_assoc) & (g_idx < len(gaia_raw["g"])) & np.isfinite(gaia_raw["g"][np.minimum(g_idx, len(gaia_raw["g"]) - 1)])
+                    mag_comp_lbl = float(np.nanpercentile(det["mag_auto"][usable_w & in_g_w], 95)) if (usable_w & in_g_w).any() else 99.0
+                    lbl = np.full(n_det, OPEN, dtype=np.int8)
+                    lbl[usable_w & in_g_w & (match >= 0.30 * cover)] = STAR
+                    lbl[usable_w & (g_dist >= c_veto) & (near == 0) & (det["mag_auto"] <= mag_comp_lbl)] = FLAW
+
+                    rt_w = route_plate_detections(det["mag_auto"], sc, usable_w & keep_t2, det["sextractor_flags"], g_dist, g_idx, gaia_raw["g"], in_halo, c_assoc, c_veto, match, near, cover)
+                    t2_c = (len(rt_w["qA_idx"]), len(rt_w["qB1_idx"]), len(rt_w["qB2_idx"]), len(rt_w["qC_idx"]))
+                    del rt_w
+                    rt_aw = route_plate_detections(det["mag_auto"], app_sc, usable_w & keep_app, det["sextractor_flags"], g_dist, g_idx, gaia_raw["g"], in_halo, c_assoc, c_veto, match, near, cover)
+                    app_c = (len(rt_aw["qA_idx"]), len(rt_aw["qB1_idx"]), len(rt_aw["qB2_idx"]), len(rt_aw["qC_idx"]))
+                    del rt_aw
+                    st2, sapp = usable_w & keep_t2, usable_w & keep_app
+                    wk_rows.append({
+                        "field": fid, "plate": pid, "n_refs": len(prim_paths),
+                        "raw_t2_flaw_plus_open": int((st2 & (lbl != STAR)).sum()),
+                        "raw_t2_open": int((st2 & (lbl == OPEN)).sum()), "raw_t2_flaw": int((st2 & (lbl == FLAW)).sum()),
+                        "raw_t2_open_gaia": int((st2 & (lbl == OPEN) & in_g_w).sum()), "raw_t2_non_gaia": int((st2 & (~in_g_w)).sum()),
+                        "t2_queue_A": t2_c[0], "t2_queue_B1": t2_c[1], "t2_queue_B2": t2_c[2], "t2_queue_B": t2_c[1] + t2_c[2], "t2_queue_C": t2_c[3],
+                        "raw_app_flaw_plus_open": int((sapp & (lbl != STAR)).sum()), "raw_app_non_gaia": int((sapp & (~in_g_w)).sum()),
+                        "app_queue_A": app_c[0], "app_queue_B1": app_c[1], "app_queue_B2": app_c[2], "app_queue_B": app_c[1] + app_c[2], "app_queue_C": app_c[3],
+                    })
             else:
-                mag_comp = float(np.nanpercentile(det["mag_auto"][interior & in_gaia], 95)) if (interior & in_gaia).any() else 99.0
-            del gra, gdec
-
-            clean_g = interior & keep_t2 & in_gaia & (sf == 0)
-            gm, mm, sm = fit_gaia_phot_curve(gaia_raw["g"][g_idx[clean_g]], det["mag_auto"][clean_g])
-            qA_t2, qA_app = np.flatnonzero(interior & keep_t2 & in_gaia), np.flatnonzero(interior & keep_app & in_gaia)
-            r_t2, z_t2, rk_z_t2, rk_sc_t2, pos_t2 = _score_plate_qA(qA_t2, det["mag_auto"], sc, g_idx, gaia_raw["g"], gm, mm, sm, n_det)
-            r_app, z_app, rk_z_app, _, pos_app = _score_plate_qA(qA_app, det["mag_auto"], sc, g_idx, gaia_raw["g"], gm, mm, sm, n_det)
-            acc_t2.add(g_idx[qA_t2], r_t2, z_t2, sc[qA_t2])
-            acc_app.add(g_idx[qA_app], r_app, z_app, sc[qA_app])
-
-            if targets:
-                tx, ty = wcs.all_world2pix(t_ra, t_dec, 1)
-                elig = np.flatnonzero(np.isfinite(tx) & np.isfinite(ty) & (tx >= edge_px) & (tx <= w_px - edge_px) & (ty >= edge_px) & (ty <= h_px - edge_px))
-                if len(elig):
-                    dists, inds = cKDTree(here).query(t_vecs[elig], k=1, distance_upper_bound=c_vsx)
-                    for kl, ti in enumerate(elig):
-                        if not math.isfinite(float(dists[kl])) or float(dists[kl]) >= c_vsx:
-                            continue
-                        di = int(inds[kl])
-                        if not interior[di]:
-                            continue
-                        t = targets[int(ti)]
-                        v_names.add(t["name"])
-                        if not keep_t2[di]:
-                            ql = "rejected_t2"
-                        elif in_gaia[di]:
-                            ql = "A"
-                        elif (g_dist[di] >= c_veto) and (not in_halo[di]) and (det["mag_auto"][di] <= mag_comp) and (sf[di] == 0):
-                            ql = "B1" if match[di] >= 2 else ("B2" if near[di] == 0 else "C")
-                        else:
-                            ql = "C"
-                        pt, pa = int(pos_t2[di]), int(pos_app[di])
-                        if pt >= 0:
-                            v_gid_t2.setdefault(int(g_idx[di]), []).append({"name": t["name"], "type": t["type"], "field": fid, "archive": int(aid)})
-                        if pa >= 0:
-                            v_gid_app.setdefault(int(g_idx[di]), []).append({"name": t["name"], "type": t["type"], "field": fid, "archive": int(aid)})
-                        epoch_records.append({
-                            "archive": int(aid), "field": fid, "plate": pid, "name": t["name"], "type": t["type"],
-                            "keep_t2": bool(keep_t2[di]), "keep_app": bool(keep_app[di]), "queue": ql,
-                            "n_qA_t2": len(qA_t2), "n_qA_app": len(qA_app),
-                            "z_gaia_t2": None if pt < 0 else round(float(z_t2[pt]), 2),
-                            "rank_plate_t2_z": None if pt < 0 else int(rk_z_t2[pt]),
-                            "rank_plate_t2_logit": None if pt < 0 else int(rk_sc_t2[pt]),
-                            "rank_plate_app_z": None if pa < 0 else int(rk_z_app[pa]),
-                        })
-            del det, sc, anc, mr, g_dist, g_idx, pos_t2, pos_app
+                excl_plates.append({"field": fid, "plate": pid, "reason": f"few_refs_{len(ref_paths)}"})
+            del det, sc, app_sc, gra, gdec, g_dist, g_idx, in_halo
+            po.clear()
             gc.collect()
 
-        if v_names:
-            m2, r2 = acc_t2.summarize(v_gid_t2, v_names)
-            ma, ra = acc_app.summarize(v_gid_app, v_names)
-            fm_t2.append({"field": fid, **m2}); fm_app.append({"field": fid, **ma})
-            fv_t2.extend(r2); fv_app.extend(ra)
+        m2, r2, aud2 = _summarize_field_acc(acc_t2, gaia_raw["g"], v_gid_t2, v_meta)
+        ma, ra, _ = _summarize_field_acc(acc_app, gaia_raw["g"], v_gid_app, v_meta)
+        if aud2:
+            top_audits.append({"archive": int(aid), "field": fid, **aud2})
+        if v_meta:
+            fm_t2.append({"field": fid, **m2}); fm_app.append({"field": fid, **ma}); fv_t2.extend(r2); fv_app.extend(ra)
         del gaia_raw, plate_objs, acc_t2, acc_app
         gc.collect()
-        print(f"  arch {aid} done {fid} (vsx epochs={len(epoch_records)})", flush=True)
+        print(f"  arch {aid} done {fid} (wk_plates={len(wk_rows)}, vsx_ep={len(epoch_records)})", flush=True)
 
-    return {"workload_plates": wk_rows, "epoch_records": epoch_records, "field_vsx_t2": fv_t2, "field_vsx_app": fv_app, "field_meta_t2": fm_t2, "field_meta_app": fm_app}
+    return {
+        "workload_plates": wk_rows, "excluded_plates": excl_plates, "epoch_records": epoch_records,
+        "field_vsx_t2": fv_t2, "field_vsx_app": fv_app, "field_meta_t2": fm_t2, "field_meta_app": fm_app, "top_qA_audits": top_audits,
+    }
 
 
 def _eval_bamberg_dev(r0: dict, vsx_by_field: dict, sess_t2: ort.InferenceSession) -> dict:
     c_assoc, c_veto, c_halo = chord(10.0), chord(15.0), chord(60.0)
-    wk_rows, epoch_records = [], []
-    fv_t2, fv_app, fm_t2, fm_app = [], [], [], []
+    wk_rows, epoch_records, fv_t2, fv_app, fm_t2, fm_app, top_audits = [], [], [], [], [], [], []
 
     for fld in r0["dev_expanded"]:
         rh, dc = fld["center"]
@@ -357,15 +298,14 @@ def _eval_bamberg_dev(r0: dict, vsx_by_field: dict, sess_t2: ort.InferenceSessio
         p_t2 = T1_DIR / "fields" / "bamberg_dev_expanded" / f"{fid}.npz"
         if not p_t2.exists():
             continue
-        zt = np.load(p_t2, allow_pickle=False)
-        pids = [int(x) for x in zt["plate_ids"]]
-        zt.close()
+        with np.load(p_t2, allow_pickle=False) as zt:
+            pids = [int(x) for x in zt["plate_ids"]]
 
         g_dict = fetch_gaia_field(rh, dc)
         g_mag = g_dict["g"]
         g_vecs = unit_vecs(g_dict["ra"], g_dict["dec"])
         g_tree = cKDTree(g_vecs)
-        bm = g_mag < 11.0
+        bm = np.isfinite(g_mag) & (g_mag < 11.0)
         bright_tree = cKDTree(g_vecs[bm]) if bm.any() else None
         del g_vecs
 
@@ -373,122 +313,99 @@ def _eval_bamberg_dev(r0: dict, vsx_by_field: dict, sess_t2: ort.InferenceSessio
         t_ra = np.array([t["ra"] for t in targets], float) if targets else np.zeros(0)
         t_dec = np.array([t["dec"] for t in targets], float) if targets else np.zeros(0)
         t_vecs = unit_vecs(t_ra, t_dec) if targets else np.zeros((0, 3))
-
         acc_t2, acc_app = FieldAccum(len(g_mag)), FieldAccum(len(g_mag))
-        v_gid_t2: dict[int, list[dict]] = {}
-        v_gid_app: dict[int, list[dict]] = {}
-        v_names: set[str] = set()
+        v_gid_t2, v_gid_app, v_meta = {}, {}, {}
 
         for pid in pids:
             dfiles = sorted((T1_DIR / "det_t2").glob(f"p{pid}_*.npz"))
             if not dfiles:
                 continue
-            zd = np.load(dfiles[0], allow_pickle=False)
-            det = {k: zd[k] for k in zd.files}
-            zd.close()
+            with np.load(dfiles[0], allow_pickle=False) as zd:
+                det = {k: zd[k] for k in zd.files}
             if "header_wcs" not in det or "mag_auto" not in det:
                 continue
-
             w_px, h_px = float(np.nanmax(det["x_source"]) + 32.0), float(np.nanmax(det["y_source"]) + 32.0)
             X_t2, anc, mr, t2_st = compute_t2_features(det, w_px, h_px)
             edge_px = float(t2_st["edge_px"])
             sc = sess_t2.run(["logit"], {"features": X_t2})[0].ravel()
             del X_t2
             tau_rs = compute_tau_rs(sc, anc, mr)
-            keep_t2, keep_app = sc >= tau_rs, np.nan_to_num(det["model_prediction"], nan=-1.0) >= 0.90
-            sf = np.nan_to_num(det["sextractor_flags"], nan=0.0).astype(int)
+            del anc, mr
+            app_sc = np.nan_to_num(det["model_prediction"], nan=-1.0)
+            keep_t2, keep_app = sc >= tau_rs, app_sc >= 0.90
 
             here = unit_vecs(det["ra"], det["dec"])
             n_det = len(here)
             g_dist, g_idx = g_tree.query(here, distance_upper_bound=c_veto)
-            in_gaia = g_dist < c_assoc
             in_halo = (bright_tree.query(here, distance_upper_bound=c_halo)[0] < c_halo) if bright_tree is not None else np.zeros(n_det, bool)
             interior = (det["dist_edge"] >= edge_px) & np.isfinite(det["mag_auto"])
-            mag_comp = float(np.nanpercentile(det["mag_auto"][interior & in_gaia], 95)) if (interior & in_gaia).any() else 99.0
+            zeros = np.zeros(n_det, np.int16)
 
-            clean_g = interior & keep_t2 & in_gaia & (sf == 0)
-            gm, mm, sm = fit_gaia_phot_curve(g_mag[g_idx[clean_g]], det["mag_auto"][clean_g])
-            qA_t2, qA_app = np.flatnonzero(interior & keep_t2 & in_gaia), np.flatnonzero(interior & keep_app & in_gaia)
-            r_t2, z_t2, rk_z_t2, rk_sc_t2, pos_t2 = _score_plate_qA(qA_t2, det["mag_auto"], sc, g_idx, g_mag, gm, mm, sm, n_det)
-            r_app, z_app, rk_z_app, _, pos_app = _score_plate_qA(qA_app, det["mag_auto"], sc, g_idx, g_mag, gm, mm, sm, n_det)
-            acc_t2.add(g_idx[qA_t2], r_t2, z_t2, sc[qA_t2])
-            acc_app.add(g_idx[qA_app], r_app, z_app, sc[qA_app])
+            rt_t2 = route_plate_detections(det["mag_auto"], sc, interior & keep_t2, det["sextractor_flags"], g_dist, g_idx, g_mag, in_halo, c_assoc, c_veto, zeros, zeros, 0)
+            rt_app = route_plate_detections(det["mag_auto"], app_sc, interior & keep_app, det["sextractor_flags"], g_dist, g_idx, g_mag, in_halo, c_assoc, c_veto, zeros, zeros, 0)
+            acc_t2.add(g_idx[rt_t2["qA_idx"]], rt_t2["g_dist_qA"], rt_t2["resid"], rt_t2["z_gaia"], sc[rt_t2["qA_idx"]], rt_t2["sf_qA"], plate_key=str(pid))
+            acc_app.add(g_idx[rt_app["qA_idx"]], rt_app["g_dist_qA"], rt_app["resid"], rt_app["z_gaia"], app_sc[rt_app["qA_idx"]], rt_app["sf_qA"], plate_key=str(pid))
 
-            qB_m = interior & keep_t2 & (g_dist >= c_veto) & (~in_halo) & (det["mag_auto"] <= mag_comp) & (sf == 0)
+            in_g = (g_dist < c_assoc) & (g_idx < len(g_mag)) & np.isfinite(g_mag[np.minimum(g_idx, len(g_mag) - 1)])
             wk_rows.append({
-                "field": fid, "plate": pid, "raw_t2_non_gaia": int((interior & keep_t2 & (~in_gaia)).sum()),
-                "queue_A": len(qA_t2), "queue_B_total": int(qB_m.sum()),
-                "queue_C_suppressed": int((interior & keep_t2 & (~in_gaia) & (~qB_m)).sum()),
+                "field": fid, "plate": pid, "raw_t2_non_gaia": int((interior & keep_t2 & (~in_g)).sum()),
+                "t2_queue_A": len(rt_t2["qA_idx"]), "t2_queue_B_unverified": len(rt_t2["qB_unverified_idx"]), "t2_queue_C": len(rt_t2["qC_idx"]),
+                "raw_app_non_gaia": int((interior & keep_app & (~in_g)).sum()), "app_queue_B_unverified": len(rt_app["qB_unverified_idx"]),
             })
-
             if targets:
                 wcs = WCS(fits.Header.fromstring(str(det["header_wcs"].item()).replace("\\n", "\n"), sep="\n"))
-                tx, ty = wcs.all_world2pix(t_ra, t_dec, 1)
-                elig = np.flatnonzero(np.isfinite(tx) & np.isfinite(ty) & (tx >= edge_px) & (tx <= w_px - edge_px) & (ty >= edge_px) & (ty <= h_px - edge_px))
-                if len(elig):
-                    dists, inds = cKDTree(here).query(t_vecs[elig], k=1, distance_upper_bound=c_assoc)
-                    for kl, ti in enumerate(elig):
-                        if not math.isfinite(float(dists[kl])) or float(dists[kl]) >= c_assoc:
-                            continue
-                        di = int(inds[kl])
-                        if not interior[di]:
-                            continue
-                        t = targets[int(ti)]
-                        v_names.add(t["name"])
-                        ql = "rejected_t2" if not keep_t2[di] else ("A" if in_gaia[di] else ("B2" if qB_m[di] else "C"))
-                        pt, pa = int(pos_t2[di]), int(pos_app[di])
-                        if pt >= 0:
-                            v_gid_t2.setdefault(int(g_idx[di]), []).append({"name": t["name"], "type": t["type"], "field": fid, "archive": 203})
-                        if pa >= 0:
-                            v_gid_app.setdefault(int(g_idx[di]), []).append({"name": t["name"], "type": t["type"], "field": fid, "archive": 203})
-                        epoch_records.append({
-                            "archive": 203, "field": fid, "plate": pid, "name": t["name"], "type": t["type"],
-                            "keep_t2": bool(keep_t2[di]), "keep_app": bool(keep_app[di]), "queue": ql,
-                            "n_qA_t2": len(qA_t2), "n_qA_app": len(qA_app),
-                            "z_gaia_t2": None if pt < 0 else round(float(z_t2[pt]), 2),
-                            "rank_plate_t2_z": None if pt < 0 else int(rk_z_t2[pt]),
-                            "rank_plate_t2_logit": None if pt < 0 else int(rk_sc_t2[pt]),
-                            "rank_plate_app_z": None if pa < 0 else int(rk_z_app[pa]),
-                        })
-            del det, here, sc, anc, mr, pos_t2, pos_app
+                _record_vsx_plate(203, fid, pid, targets, t_ra, t_dec, t_vecs, wcs, edge_px, w_px, h_px, here, c_assoc, interior, keep_t2, keep_app, g_idx, rt_t2, rt_app, v_gid_t2, v_gid_app, v_meta, epoch_records)
+            del det, here, sc, app_sc, rt_t2, rt_app
             gc.collect()
 
-        if v_names:
-            m2, r2 = acc_t2.summarize(v_gid_t2, v_names)
-            ma, ra = acc_app.summarize(v_gid_app, v_names)
-            fm_t2.append({"field": fid, **m2}); fm_app.append({"field": fid, **ma})
-            fv_t2.extend(r2); fv_app.extend(ra)
+        m2, r2, aud2 = _summarize_field_acc(acc_t2, g_mag, v_gid_t2, v_meta)
+        ma, ra, _ = _summarize_field_acc(acc_app, g_mag, v_gid_app, v_meta)
+        if aud2:
+            top_audits.append({"archive": 203, "field": fid, **aud2})
+        if v_meta:
+            fm_t2.append({"field": fid, **m2}); fm_app.append({"field": fid, **ma}); fv_t2.extend(r2); fv_app.extend(ra)
         del g_dict, g_tree, bright_tree, acc_t2, acc_app
         gc.collect()
-    print(f"  bamberg dev_expanded done (vsx epochs={len(epoch_records)})", flush=True)
-    return {"workload_plates": wk_rows, "epoch_records": epoch_records, "field_vsx_t2": fv_t2, "field_vsx_app": fv_app, "field_meta_t2": fm_t2, "field_meta_app": fm_app}
+    print(f"  bamberg dev_expanded done (wk_plates={len(wk_rows)}, vsx_ep={len(epoch_records)})", flush=True)
+    return {
+        "workload_plates": wk_rows, "excluded_plates": [], "epoch_records": epoch_records,
+        "field_vsx_t2": fv_t2, "field_vsx_app": fv_app, "field_meta_t2": fm_t2, "field_meta_app": fm_app, "top_qA_audits": top_audits,
+    }
 
 
-def _workload_summary(rows: list[dict], has_full_refs: bool) -> dict:
+def _workload_summary(rows: list[dict], has_full_refs: bool, excl: list[dict]) -> dict:
     if not rows:
         return {}
     if not has_full_refs:
-        raw, qb = np.array([r["raw_t2_non_gaia"] for r in rows], float), np.array([r["queue_B_total"] for r in rows], float)
+        rt2, qb_t2 = np.array([r["raw_t2_non_gaia"] for r in rows], float), np.array([r["t2_queue_B_unverified"] for r in rows], float)
+        rapp, qb_app = np.array([r["raw_app_non_gaia"] for r in rows], float), np.array([r["app_queue_B_unverified"] for r in rows], float)
         return {
-            "n_plates": len(rows), "raw_t2_non_gaia_mean": round(float(raw.mean()), 1),
-            "queue_B_mean": round(float(qb.mean()), 1), "queue_B_p95": round(float(np.percentile(qb, 95)), 1),
-            "mean_reduction_pct": round(100.0 * (1.0 - qb.mean() / max(raw.mean(), 1.0)), 2),
+            "n_plates": len(rows), "raw_t2_non_gaia_mean": round(float(rt2.mean()), 1),
+            "t2_queue_B_unverified_mean": round(float(qb_t2.mean()), 1), "t2_queue_B_unverified_p95": round(float(np.percentile(qb_t2, 95)), 1),
+            "t2_non_gaia_reduction_pct": round(100.0 * (1.0 - qb_t2.mean() / max(rt2.mean(), 1.0)), 2),
+            "raw_app_non_gaia_mean": round(float(rapp.mean()), 1), "app_queue_B_unverified_mean": round(float(qb_app.mean()), 1),
+            "app_non_gaia_reduction_pct": round(100.0 * (1.0 - qb_app.mean() / max(rapp.mean(), 1.0)), 2),
         }
-    rt2 = np.array([r["raw_t2_flaw_plus_open"] for r in rows], float)
-    rapp = np.array([r["raw_app_flaw_plus_open"] for r in rows], float)
-    qb = np.array([r["queue_B_total"] for r in rows], float)
+    rt2, ng_t2, qb_t2 = np.array([r["raw_t2_flaw_plus_open"] for r in rows], float), np.array([r["raw_t2_non_gaia"] for r in rows], float), np.array([r["t2_queue_B"] for r in rows], float)
+    rapp, ng_app, qb_app = np.array([r["raw_app_flaw_plus_open"] for r in rows], float), np.array([r["raw_app_non_gaia"] for r in rows], float), np.array([r["app_queue_B"] for r in rows], float)
     return {
-        "n_plates": len(rows), "raw_t2_flaw_plus_open_mean": round(float(rt2.mean()), 1),
-        "raw_t2_flaw_plus_open_p95": round(float(np.percentile(rt2, 95)), 1),
-        "raw_app_flaw_plus_open_mean": round(float(rapp.mean()), 1),
-        "queue_A_mean": round(float(np.mean([r["queue_A"] for r in rows])), 1),
-        "queue_B1_sub_gaia_mean": round(float(np.mean([r["queue_B1_sub_gaia"] for r in rows])), 1),
-        "queue_B2_single_epoch_mean": round(float(np.mean([r["queue_B2_single_epoch"] for r in rows])), 1),
-        "queue_B_total_mean": round(float(qb.mean()), 1), "queue_B_total_p95": round(float(np.percentile(qb, 95)), 1),
-        "queue_C_suppressed_mean": round(float(np.mean([r["queue_C_suppressed"] for r in rows])), 1),
-        "queue_B_vs_raw_t2_mean_drop_pct": round(100.0 * (1.0 - qb.mean() / max(rt2.mean(), 1.0)), 2),
-        "queue_B_vs_raw_t2_p95_drop_pct": round(100.0 * (1.0 - float(np.percentile(qb, 95)) / max(float(np.percentile(rt2, 95)), 1.0)), 2),
-        "queue_B_vs_raw_app_mean_drop_pct": round(100.0 * (1.0 - qb.mean() / max(rapp.mean(), 1.0)), 2),
+        "n_plates_usable": len(rows), "n_plates_excluded": len(excl),
+        "included_plate_ids": [r["plate"] for r in rows], "excluded_plates": excl,
+        "raw_t2_flaw_plus_open_mean": round(float(rt2.mean()), 1), "raw_t2_flaw_plus_open_p95": round(float(np.percentile(rt2, 95)), 1),
+        "raw_t2_open_gaia_mean": round(float(np.mean([r["raw_t2_open_gaia"] for r in rows])), 1),
+        "raw_t2_non_gaia_mean": round(float(ng_t2.mean()), 1), "t2_queue_A_mean": round(float(np.mean([r["t2_queue_A"] for r in rows])), 1),
+        "t2_queue_B1_mean": round(float(np.mean([r["t2_queue_B1"] for r in rows])), 1), "t2_queue_B2_mean": round(float(np.mean([r["t2_queue_B2"] for r in rows])), 1),
+        "t2_queue_B_mean": round(float(qb_t2.mean()), 1), "t2_queue_B_p95": round(float(np.percentile(qb_t2, 95)), 1),
+        "t2_queue_C_mean": round(float(np.mean([r["t2_queue_C"] for r in rows])), 1),
+        "t2_total_flaw_open_to_B_drop_pct": round(100.0 * (1.0 - qb_t2.mean() / max(rt2.mean(), 1.0)), 2),
+        "t2_total_flaw_open_to_B_p95_drop_pct": round(100.0 * (1.0 - float(np.percentile(qb_t2, 95)) / max(float(np.percentile(rt2, 95)), 1.0)), 2),
+        "t2_non_gaia_to_B_drop_pct": round(100.0 * (1.0 - qb_t2.mean() / max(ng_t2.mean(), 1.0)), 2),
+        "raw_app_flaw_plus_open_mean": round(float(rapp.mean()), 1), "raw_app_non_gaia_mean": round(float(ng_app.mean()), 1),
+        "app_queue_A_mean": round(float(np.mean([r["app_queue_A"] for r in rows])), 1), "app_queue_B_mean": round(float(qb_app.mean()), 1),
+        "app_queue_B_p95": round(float(np.percentile(qb_app, 95)), 1), "app_queue_C_mean": round(float(np.mean([r["app_queue_C"] for r in rows])), 1),
+        "app_total_flaw_open_to_B_drop_pct": round(100.0 * (1.0 - qb_app.mean() / max(rapp.mean(), 1.0)), 2),
+        "app_non_gaia_to_B_drop_pct": round(100.0 * (1.0 - qb_app.mean() / max(ng_app.mean(), 1.0)), 2),
+        "t2_queue_B_vs_app_queue_B_drop_pct": round(100.0 * (1.0 - qb_t2.mean() / max(qb_app.mean(), 1.0)), 2),
     }
 
 
@@ -509,15 +426,71 @@ def _recall_at_k_fields(vsx_t2: list[dict], vsx_app: list[dict], meta_t2: list[d
     tot = sum(m["n_vsx_total"] for m in meta_t2)
     if not tot:
         return {}
-    out = {"n_objects_total": tot, "n_objects_in_t2_qA": len(vsx_t2), "n_objects_in_app_qA": len(vsx_app)}
+    in_t2, in_app = [r for r in vsx_t2 if r["in_qA"]], [r for r in vsx_app if r["in_qA"]]
+    out: dict = {
+        "n_objects_total": tot, "n_objects_in_t2_qA": len(in_t2), "n_objects_in_app_qA": len(in_app),
+        "random_baseline_formula": "mean_i(min(1, K / N_field_stars_i)) over all tot external VSX targets",
+        "field_denominators": [{"field": m["field"], "n_stars": m["n_stars"], "n_vsx_total": m["n_vsx_total"]} for m in meta_t2],
+    }
+    raw_t2_50, raw_rnd_50 = 0.0, 0.0
     for k in TOP_KS:
-        out[f"t2_A_multi_r@{k}"] = round(100.0 * sum(r["rank_a_multi"] <= k for r in vsx_t2) / tot, 2)
-        out[f"t2_A_single_r@{k}"] = round(100.0 * sum(r["rank_a_single"] <= k for r in vsx_t2) / tot, 2)
-        out[f"app_A_multi_r@{k}"] = round(100.0 * sum(r["rank_a_multi"] <= k for r in vsx_app) / tot, 2)
-        out[f"t2_logit_only_r@{k}"] = round(100.0 * sum(r["rank_t2_logit"] <= k for r in vsx_t2) / tot, 2)
-        out[f"random_r@{k}"] = round(100.0 * sum(m["n_vsx_total"] * min(1.0, k / max(m["n_stars"], 1)) for m in meta_t2) / tot, 3)
-    out["enrichment_A_multi_at_50"] = round(out["t2_A_multi_r@50"] / max(out["random_r@50"], 1e-4), 1)
+        r_t2_m = sum(r["rank_a_multi"] <= k for r in in_t2) / tot
+        r_t2_s = sum(r["rank_a_single"] <= k for r in in_t2) / tot
+        r_ap_m = sum(r["rank_a_multi"] <= k for r in in_app) / tot
+        r_lg = sum(r["rank_score_only"] <= k for r in in_t2) / tot
+        r_rnd = sum(m["n_vsx_total"] * min(1.0, k / max(m["n_stars"], 1)) for m in meta_t2) / tot
+        if k == 50:
+            raw_t2_50, raw_rnd_50 = r_t2_m, r_rnd
+        out[f"t2_A_multi_hits@{k}"] = sum(r["rank_a_multi"] <= k for r in in_t2)
+        out[f"app_A_multi_hits@{k}"] = sum(r["rank_a_multi"] <= k for r in in_app)
+        out[f"t2_A_multi_r@{k}"], out[f"t2_A_single_r@{k}"] = round(100.0 * r_t2_m, 2), round(100.0 * r_t2_s, 2)
+        out[f"app_A_multi_r@{k}"], out[f"t2_logit_only_r@{k}"] = round(100.0 * r_ap_m, 2), round(100.0 * r_lg, 2)
+        out[f"random_r@{k}"] = round(100.0 * r_rnd, 3)
+    out["enrichment_A_multi_at_50_unrounded_ratio"] = round(raw_t2_50 / max(raw_rnd_50, 1e-9), 2)
     return out
+
+
+def _paired_vsx_uncertainty(records: list[dict]) -> dict:
+    by_obj, by_fld = {}, {}
+    for r in records:
+        by_obj.setdefault((r["archive"], r["field"], r["name"]), []).append(r)
+        by_fld.setdefault((r["archive"], r["field"]), []).append(r)
+    t2_wins, app_wins, ties = [], [], []
+    for (aid, fid, nm), rows in sorted(by_obj.items()):
+        kt, ka = sum(x["keep_t2"] for x in rows), sum(x["keep_app"] for x in rows)
+        item = {"name": nm, "archive": aid, "field": fid, "t2_kept": kt, "app_kept": ka, "n_epochs": len(rows)}
+        (t2_wins if kt > ka else (app_wins if ka > kt else ties)).append(item)
+    rng = np.random.default_rng(20261227)
+
+    def _boot_ci(groups: list[list[dict]]) -> list[float]:
+        arr = np.array([(sum(x["keep_t2"] for x in g) - sum(x["keep_app"] for x in g), len(g)) for g in groups], float)
+        vals = [100.0 * arr[idx, 0].sum() / arr[idx, 1].sum() for idx in rng.integers(0, len(arr), size=(10000, len(arr)))]
+        return [round(float(x), 2) for x in np.percentile(vals, [2.5, 97.5])]
+
+    no_nsv = [r for r in records if r["name"] != "NSV 6878"]
+    return {
+        "n_objects": len(by_obj), "n_fields": len(by_fld),
+        "objects_t2_gt_app": len(t2_wins), "objects_app_gt_t2": len(app_wins), "objects_tied": len(ties),
+        "t2_win_objects": t2_wins, "app_win_objects": app_wins,
+        "epoch_2x2": {
+            "both_kept": sum(r["keep_t2"] and r["keep_app"] for r in records),
+            "t2_only": sum(r["keep_t2"] and not r["keep_app"] for r in records),
+            "app_only": sum(r["keep_app"] and not r["keep_t2"] for r in records),
+            "neither_kept": sum((not r["keep_t2"]) and (not r["keep_app"]) for r in records),
+        },
+        "object_clustered_delta_ci95_pp": _boot_ci(list(by_obj.values())),
+        "field_clustered_delta_ci95_pp": _boot_ci(list(by_fld.values())),
+        "overlap_disclosure": {
+            "ref_plate_94239": "appears in reference pools of train t1_a208_f06 and dev t1_a106_f04/f07 (never an image plate)",
+            "nsv_6878_train_208_overlap": "NSV 6878 (sole archive 106 target, 3/158 epochs) lies within 0.47-1.59 arcsec of detections on archive 208 training images p90873/p94719/p94767; 0/44 other VSX targets overlap any training archive",
+            "sensitivity_excluding_nsv_6878": {
+                "n_epochs": len(no_nsv), "t2_kept": sum(r["keep_t2"] for r in no_nsv),
+                "t2_pct": round(100.0 * sum(r["keep_t2"] for r in no_nsv) / len(no_nsv), 2),
+                "app_kept": sum(r["keep_app"] for r in no_nsv),
+                "app_pct": round(100.0 * sum(r["keep_app"] for r in no_nsv) / len(no_nsv), 2),
+            },
+        },
+    }
 
 
 def main() -> None:
@@ -525,11 +498,16 @@ def main() -> None:
     manifest = json.loads((INPUTS / "cycle2_track1_manifest.json").read_text())
     r0 = json.loads((INPUTS / "round0_partitions.json").read_text())
     vsx_by_field = json.loads(VSX_CACHE.read_text())
-    so = ort.SessionOptions()
-    so.intra_op_num_threads = 1; so.inter_op_num_threads = 1
+    so = ort.SessionOptions(); so.intra_op_num_threads = 1; so.inter_op_num_threads = 1
     sess_t2 = ort.InferenceSession(str(ROOT / "plate_flaw_applause_tabular_v1.onnx"), sess_options=so, providers=["CPUExecutionProvider"])
 
-    print("=== EVALUATING ZERO-PIXEL TWO-QUEUE RANKER (FAST LOW-RAM) ===", flush=True)
+    print("=== 1. RUNNING AUTOMATED EVALUATOR-TO-CLI PARITY CHECK ===", flush=True)
+    parity = run_parity_checks(manifest, sess_t2)
+    print("CLI parity:", json.dumps(parity), flush=True)
+    assert parity["all_passed"], f"Parity check failed: {parity}"
+    gc.collect()
+
+    print("=== 2. RUNNING RECONCILED SHARED-ROUTER EVALUATION ===", flush=True)
     res106 = _eval_cross_archive("106", manifest, vsx_by_field, sess_t2)
     res102 = _eval_cross_archive("102", manifest, vsx_by_field, sess_t2)
     resbam = _eval_bamberg_dev(r0, vsx_by_field, sess_t2)
@@ -538,41 +516,69 @@ def main() -> None:
     all_fv_t2 = res102["field_vsx_t2"] + res106["field_vsx_t2"] + resbam["field_vsx_t2"]
     all_fv_app = res102["field_vsx_app"] + res106["field_vsx_app"] + resbam["field_vsx_app"]
     all_fm_t2 = res102["field_meta_t2"] + res106["field_meta_t2"] + resbam["field_meta_t2"]
+    all_audits = res102["top_qA_audits"] + res106["top_qA_audits"] + resbam["top_qA_audits"]
 
-    q_counts = {q: sum(r["queue"] == q for r in all_ep) for q in ("A", "B1", "B2", "C", "rejected_t2")}
-    kept_ab = q_counts["A"] + q_counts["B1"] + q_counts["B2"]
+    q_counts = {q: sum(r["queue"] == q for r in all_ep) for q in ("A", "B1", "B2", "B_unv", "C", "rejected_t2")}
+    kept_ab = q_counts["A"] + q_counts["B1"] + q_counts["B2"] + q_counts["B_unv"]
     kept_t2 = sum(r["keep_t2"] for r in all_ep)
     loss_pp = round(100.0 * (kept_t2 - kept_ab) / max(len(all_ep), 1), 2)
 
-    wk102, wk106, wkbam = _workload_summary(res102["workload_plates"], True), _workload_summary(res106["workload_plates"], True), _workload_summary(resbam["workload_plates"], False)
+    wk102_all = _workload_summary(res102["workload_plates"], True, res102["excluded_plates"])
+    wk102_f01_07 = _workload_summary([r for r in res102["workload_plates"] if r["field"] != "t1_a102_f00"], True, [])
+    wk106 = _workload_summary(res106["workload_plates"], True, res106["excluded_plates"])
+    wkbam = _workload_summary(resbam["workload_plates"], False, [])
     fld_pooled, ep_pooled = _recall_at_k_fields(all_fv_t2, all_fv_app, all_fm_t2), _recall_at_k_epochs(all_ep)
-    g1 = wk102["queue_B_vs_raw_t2_mean_drop_pct"] >= 80.0 and wk102["queue_B_vs_raw_t2_p95_drop_pct"] >= 75.0
-    g2 = loss_pp <= 3.0 and (100.0 * kept_ab / max(len(all_ep), 1)) >= 92.5
-    g3 = (fld_pooled["enrichment_A_multi_at_50"] >= 5.0) and (fld_pooled["t2_A_multi_r@50"] >= fld_pooled["app_A_multi_r@50"])
-    verdict = "PASS_SHIP_RANKER" if (g1 and g2 and g3) else "HOLD_REVIEW"
+    vsx_unc = _paired_vsx_uncertainty(all_ep)
 
-    top_ranked = sorted(all_fv_t2, key=lambda x: (x["rank_a_multi"], -x["z_swing"]))
+    agg_audit = {}
+    for topk in ("top_10", "top_50"):
+        n_tot = sum(a[topk]["n"] for a in all_audits)
+        n_flg = sum(a[topk]["n_any_flagged"] for a in all_audits)
+        n_br = sum(a[topk]["n_bright_g_lt_11"] for a in all_audits)
+        n_mul = sum(a[topk]["n_multi_epoch"] for a in all_audits)
+        agg_audit[topk] = {
+            "n_fields": len(all_audits), "n_slots": n_tot,
+            "any_flagged_count": n_flg, "any_flagged_pct": round(100.0 * n_flg / max(n_tot, 1), 1),
+            "bright_g_lt_11_count": n_br, "bright_g_lt_11_pct": round(100.0 * n_br / max(n_tot, 1), 1),
+            "multi_epoch_count": n_mul, "multi_epoch_pct": round(100.0 * n_mul / max(n_tot, 1), 1),
+        }
+
+    g_par = parity["all_passed"]
+    g1 = wk102_all["t2_total_flaw_open_to_B_drop_pct"] >= 80.0 and wk102_all["t2_total_flaw_open_to_B_p95_drop_pct"] >= 75.0 and wk102_all["t2_queue_B_mean"] < wk102_all["app_queue_B_mean"]
+    g2 = loss_pp <= 3.0 and (100.0 * kept_ab / max(len(all_ep), 1)) >= 92.5
+    g3 = fld_pooled["enrichment_A_multi_at_50_unrounded_ratio"] >= 5.0 and fld_pooled["t2_A_multi_r@50"] >= fld_pooled["app_A_multi_r@50"]
+    verdict = "PASS_RECONCILED_SHIP" if (g_par and g1 and g2 and g3) else "HOLD_REVIEW"
+
+    all_sorted = sorted(all_fv_t2, key=lambda x: (x["rank_a_multi"] if x["rank_a_multi"] is not None else 10**9, -(x["z_swing"] or -1.0)))
     report = {
-        "verdict": verdict, "gates": {"workload_102": g1, "vsx_queue_c_loss": g2, "field_enrichment_vs_applause": g3},
-        "workload": {"arch_102": wk102, "arch_106": wk106, "bamberg_dev_expanded": wkbam},
+        "verdict": verdict,
+        "gates": {"cli_parity": g_par, "workload_102_and_beats_applause_router": g1, "vsx_queue_c_loss": g2, "field_enrichment_vs_applause": g3},
+        "cli_parity": parity,
+        "workload": {"arch_102_all32": wk102_all, "arch_102_f01_07_28pl": wk102_f01_07, "arch_106_usable": wk106, "bamberg_dev_expanded": wkbam},
         "vsx_routing": {
             "total_epochs": len(all_ep), "kept_t2_rs": kept_t2, "kept_queue_AB": kept_ab,
-            "kept_queue_AB_pct": round(100.0 * kept_ab / max(len(all_ep), 1), 2),
-            "queue_c_loss_pp": loss_pp, "queue_counts": q_counts,
+            "kept_queue_AB_pct": round(100.0 * kept_ab / max(len(all_ep), 1), 2), "queue_c_loss_pp": loss_pp, "queue_counts": q_counts,
         },
+        "vsx_uncertainty_and_overlap": vsx_unc,
+        "queue_A_top_slot_audit": {"aggregate_all_fields": agg_audit, "by_field": all_audits},
         "plate_recall_pooled": ep_pooled, "field_recall_pooled": fld_pooled,
         "field_recall_by_archive": {
             "arch_102": _recall_at_k_fields(res102["field_vsx_t2"], res102["field_vsx_app"], res102["field_meta_t2"]),
             "arch_106": _recall_at_k_fields(res106["field_vsx_t2"], res106["field_vsx_app"], res106["field_meta_t2"]),
             "bamberg_dev_expanded": _recall_at_k_fields(resbam["field_vsx_t2"], resbam["field_vsx_app"], resbam["field_meta_t2"]),
         },
-        "top_ranked_vsx_objects": top_ranked[:30], "all_ranked_vsx_objects": top_ranked,
-        "elapsed_seconds": round(time.time() - t0, 1),
+        "all_45_vsx_objects": all_sorted, "elapsed_seconds": round(time.time() - t0, 1),
     }
     out_p = RESULTS / "cycle3_contextual_ranker.json"
     out_p.write_text(json.dumps(report, indent=1) + "\n")
-    print(f"\n=== CYCLE 3 PHASE 2 VERDICT: {verdict} ({report['elapsed_seconds']}s) -> {out_p} ===", flush=True)
-    print(json.dumps({k: report[k] for k in ("verdict", "gates", "workload", "vsx_routing", "plate_recall_pooled", "field_recall_pooled")}, indent=2), flush=True)
+    print(f"\n=== CYCLE 3 PHASE 2B VERDICT: {verdict} ({report['elapsed_seconds']}s) -> {out_p} ===", flush=True)
+    print(json.dumps({
+        "verdict": verdict, "gates": report["gates"], "cli_parity": parity,
+        "workload_102_32": {k: wk102_all[k] for k in wk102_all if k not in ("included_plate_ids", "excluded_plates")},
+        "workload_106_usable": {k: wk106[k] for k in wk106 if k not in ("included_plate_ids", "excluded_plates")},
+        "vsx_routing": report["vsx_routing"], "queue_A_top_slot_audit": agg_audit,
+        "field_recall_pooled": {k: fld_pooled[k] for k in fld_pooled if k != "field_denominators"},
+    }, indent=2), flush=True)
 
 
 if __name__ == "__main__":

@@ -209,8 +209,8 @@ def select_flaw_examples(sess: ort.InferenceSession) -> dict[str, dict]:
         }
 
     return {
-        "flaw_fooled_t2": _pack(fp_idx, "flaw-fooled-t2", "Plate GS05117 Pinhole Flaw (False Positive)"),
-        "flaw_caught_t2": _pack(win_idx, "flaw-caught-t2", "Plate GS05117 Dust Flaw (Caught by T2)"),
+        "flaw_fooled_t2": _pack(fp_idx, "flaw-fooled-t2", "GS05117 Suspected Artifact (Kept by T2)"),
+        "flaw_caught_t2": _pack(win_idx, "flaw-caught-t2", "GS05117 Suspected Artifact (Rejected by T2)"),
     }
 
 
@@ -230,79 +230,79 @@ def main() -> None:
     for k, v in flaws.items():
         print(" ", k, v, flush=True)
 
-    # Define curated cases (strictly authorized dev fields; deterministic non-zero offsets for real blink quiz!)
+    # Curated demo cases (authorized dev fields only; varied radii 16.6-63.8 px across all 4 quadrants)
     cases_spec = [
         {
             "id": "rs-hyi", "name": "RS Hyi", "category": "variable", "quiz": True,
             "archive": "Bamberg Southern Sky Patrol (203/204/205)", "field": "f_01_m77",
             "ra": vsx_lookup["RS Hyi"]["ra"], "dec": vsx_lookup["RS Hyi"]["dec"],
             "vsx_type": "Mira (M)", "vsx_range": "9.3–14.6 mag", "rank_note": "#58 / 22,306 stars",
-            "scale_as": 2.6, "off_px": (34, -28), "scans": [55360, 56990, 59296, 51520],
-            "blink_pair": [55360, 59296],  # 1966 max vs 1969 min (4.3 mag swing!)
-            "blurb": "Long-period Mira variable near the Small Magellanic Cloud. Swings 4.3 instrumental magnitudes across 1966–1969 Bamberg patrol plates and vanishes below the 1963 plate limit.",
+            "scale_as": 2.6, "off_px": (14, -9), "scans": [55360, 56990, 59296, 51520],
+            "blink_pair": [55360, 59296],  # 1966 bright vs 1969 faint (4.30 instr. mag swing)
+            "blurb": "Long-period Mira variable near the Small Magellanic Cloud. Changes by 4.30 uncalibrated instrumental magnitudes between the 1966 and 1969 Bamberg patrol plates, with no catalog match on the 1963 exposure.",
         },
         {
             "id": "u-tuc", "name": "U Tuc", "category": "variable", "quiz": True,
             "archive": "Bamberg Southern Sky Patrol (203/204/205)", "field": "f_01_m77",
             "ra": vsx_lookup["U Tuc"]["ra"], "dec": vsx_lookup["U Tuc"]["dec"],
             "vsx_type": "Mira (M)", "vsx_range": "8.0–14.8 mag", "rank_note": "#36 / 22,306 stars",
-            "scale_as": 2.6, "off_px": (-38, 22), "scans": [55360, 56990, 59296, 51520],
-            "blink_pair": [55360, 51520],  # 1966 bright max vs 1963 vanished!
-            "blurb": "Classic southern Mira variable jumping 4.5+ magnitudes between South Africa (1966) and Argentina (1969), completely invisible on the 1963 Perutz-Astro plate.",
+            "scale_as": 2.6, "off_px": (-54, 34), "scans": [55360, 56990, 59296, 51520],
+            "blink_pair": [55360, 51520],  # Default blink: 1966 bright vs 1963 no catalog match
+            "blurb": "Southern Mira variable spanning 3.45 instrumental magnitudes across the displayed 1966–1969 plates (4.50 mag across all 5 pilot epochs). Default blink compares the bright 1966 South Africa exposure against 1963 (no catalog match).",
         },
         {
             "id": "hd-5980", "name": "HD 5980", "category": "eruptive", "quiz": True,
             "archive": "Bamberg Southern Sky Patrol (203/204/205)", "field": "f_01_m77",
             "ra": vsx_lookup["HD 5980"]["ra"], "dec": vsx_lookup["HD 5980"]["dec"],
             "vsx_type": "LBV / Wolf-Rayet Eruptive Binary", "vsx_range": "8.8–11.9 mag", "rank_note": "#31 / 22,306 stars",
-            "scale_as": 2.6, "off_px": (26, 36), "scans": [51520, 59296, 56990],
-            "blink_pair": [51520, 56990],  # 1963 bright vs 1968 faint (APPLAUSE=0.00, T2 kept!)
-            "blurb": "Massive luminous blue variable / Wolf-Rayet triple system in the Small Magellanic Cloud. On the 1968 New Zealand plate (1103), APPLAUSE DR4 scored it 0.000 (rejected as flaw) while T2 kept all 6/6 epochs.",
+            "scale_as": 2.6, "off_px": (18, 22), "scans": [51520, 59296, 56990],
+            "blink_pair": [51520, 56990],  # 1963 vs 1968 (APPLAUSE=0.000, T2 kept)
+            "blurb": "Massive luminous blue variable / Wolf-Rayet system in the Small Magellanic Cloud (3 of 6 pilot epochs shown; uncalibrated instrumental magnitudes mix source brightness with plate zero points). APPLAUSE rejected the 1968 New Zealand exposure (0.000) while T2 kept all 6/6 pilot epochs.",
         },
         {
             "id": "kx-cas", "name": "KX Cas", "category": "variable", "quiz": True,
             "archive": "Hamburg Grosser Schmidt (102)", "field": "t1_a102_f05",
             "ra": vsx_lookup["KX Cas"]["ra"], "dec": vsx_lookup["KX Cas"]["dec"],
-            "vsx_type": "Mira (M)", "vsx_range": "14.5–16.5 mag", "rank_note": "#197 / 205,272 stars (top 0.1%)",
-            "scale_as": 1.05, "off_px": (-32, -30), "scans": [15649, 15956, 15970, 16690],
-            "blink_pair": [15956, 15970],  # 1972-09-04 vs 1972-09-15 (and 1971 vs 1974!)
-            "blurb": "Crowded Galactic-plane Mira variable in Cassiopeia. APPLAUSE DR4 scored two clean 1972 detections 0.000 (discarded), while T2 kept all 4/4 epochs and the zero-pixel ranker placed it in the top 0.1% of 205,272 field stars.",
+            "vsx_type": "Mira (M)", "vsx_range": "14.5–16.5 mag", "rank_note": "#196 / 205,344 stars (top 0.1%)",
+            "scale_as": 1.05, "off_px": (-46, -24), "scans": [15649, 15956, 15970, 16690],
+            "blink_pair": [15649, 15970],  # Synced with max instrumental swing (1971 vs 1972)
+            "blurb": "Crowded Galactic-plane Mira variable in Cassiopeia. APPLAUSE DR4 rejected two 1972 detections (0.000), while T2 kept all 4/4 epochs and the zero-pixel ranker placed it at #196 of 205,344 field stars.",
         },
         {
             "id": "v0570-cas", "name": "V0570 Cas", "category": "eruptive", "quiz": True,
             "archive": "Hamburg Grosser Schmidt (102)", "field": "t1_a102_f05",
             "ra": vsx_lookup["V0570 Cas"]["ra"], "dec": vsx_lookup["V0570 Cas"]["dec"],
             "vsx_type": "Dwarf Nova (UGZ/IW)", "vsx_range": "14.1–15.9 mag", "rank_note": "4/4 T2 vs 3/4 APPLAUSE",
-            "scale_as": 1.05, "off_px": (40, -18), "scans": [15649, 15956, 15970, 16690],
-            "blink_pair": [15970, 16690],
-            "blurb": "Z Camelopardalis-type cataclysmic dwarf nova captured across 1971–1974 Kodak 103a-O and IIa-O Schmidt plates. Kept 4/4 by T2 vs 3/4 by APPLAUSE (0.811 on GS05117).",
+            "scale_as": 1.05, "off_px": (58, -14), "scans": [15649, 15956, 15970, 16690],
+            "blink_pair": [15649, 16690],  # Synced with max instrumental swing (1971 vs 1974)
+            "blurb": "Z Camelopardalis-type dwarf nova spanning 1.24 instrumental magnitudes across four 1971–1974 Schmidt exposures (Kodak 103a-O and IIa-O). Kept 4/4 by T2 versus 3/4 by APPLAUSE (0.811 on GS05117).",
         },
         {
             "id": "v0397-cas", "name": "V0397 Cas", "category": "variable", "quiz": True,
             "archive": "Hamburg Grosser Schmidt (102)", "field": "t1_a102_f05",
             "ra": vsx_lookup["V0397 Cas"]["ra"], "dec": vsx_lookup["V0397 Cas"]["dec"],
             "vsx_type": "Mira (M)", "vsx_range": "13.0–17.0 mag", "rank_note": "4/4 T2 vs 2/4 APPLAUSE",
-            "scale_as": 1.05, "off_px": (-24, 38), "scans": [15649, 15956, 15970, 16690],
-            "blink_pair": [15956, 15970],
-            "blurb": "Faint Cassiopeia Mira rescued twice by T2 after APPLAUSE DR4 rejected both 1971 (0.000) and 1972 (0.0003) faint epochs.",
+            "scale_as": 1.05, "off_px": (-15, 34), "scans": [15649, 15956, 15970, 16690],
+            "blink_pair": [15649, 16690],  # Synced with max instrumental swing
+            "blurb": "Faint Cassiopeia Mira kept on all 4/4 Schmidt plates by T2 after APPLAUSE DR4 rejected both the 1971 (0.000) and 1972-09-15 (0.0003) epochs.",
         },
         {
             "id": "nsv-6878", "name": "NSV 6878", "category": "variable", "quiz": True,
             "archive": "Hamburg AG Astrograph (106)", "field": "t1_a106_f00",
             "ra": vsx_lookup["NSV 6878"]["ra"], "dec": vsx_lookup["NSV 6878"]["dec"],
-            "vsx_type": "Suspected High-Amp Variable", "vsx_range": "8.5–13.0 mag", "rank_note": "#44 / 2,391 stars (3/3 T2 vs 1/3 APPLAUSE)",
-            "scale_as": 2.2, "off_px": (30, -34), "scans": [66469, 66471, 66495],
+            "vsx_type": "Suspected High-Amp Variable", "vsx_range": "8.5–13.0 mag", "rank_note": "#45 / 2,392 stars (3/3 T2 vs 1/3 APPLAUSE)",
+            "scale_as": 2.2, "off_px": (22, -39), "scans": [66469, 66471, 66495],
             "blink_pair": [66469, 66495],
-            "blurb": "Dust-heavy 1957 Hamburg AG plates defeated pixel CNNs (flat background clipping) and APPLAUSE (0.06 on two epochs). T2's zero-pixel adaptive threshold kept all 3/3 epochs cleanly.",
+            "blurb": "Dust-heavy 1957 Hamburg AG plates. APPLAUSE scored two of three epochs near zero (0.06), whereas T2 kept all 3/3 (logits +2.67 to +4.03, exceeding both the fixed 0.1959 and adaptive cutoffs). Disclosure: this sky source also appears on archive 208 training plates.",
         },
         {
-            "id": "flaw-caught-t2", "name": "GS05117 Dust Flaw (Not a Star)", "category": "flaw_caught", "quiz": True,
+            "id": "flaw-caught-t2", "name": "GS05117 Suspected Artifact (Rejected by T2)", "category": "flaw_caught", "quiz": True,
             "archive": "Hamburg Grosser Schmidt (102)", "field": "t1_a102_f05",
             "ra": flaws["flaw_caught_t2"]["ra"], "dec": flaws["flaw_caught_t2"]["dec"],
-            "vsx_type": "Emulsion Dust / Artifact", "vsx_range": "Single-plate only", "rank_note": "APPLAUSE 0.99+ (fooled) vs T2 rejected",
-            "scale_as": 1.05, "off_px": (-36, 26), "scans": [15970, 15956],
-            "blink_pair": [15970, 15956],  # Present on 1972-09-15, absent 11 days earlier!
-            "blurb": "A trick case for the blink comparator: a crisp spot appears on 1972-09-15 and vanishes 11 days earlier (1972-09-04). APPLAUSE scored it >= 0.99 as a star; T2 rejected it cleanly using dimensionless profile shape.",
+            "vsx_type": "Suspected Single-Plate Artifact", "vsx_range": "No match on other epochs", "rank_note": "APPLAUSE >= 0.99 vs T2 rejected",
+            "scale_as": 1.05, "off_px": (-21, 9), "scans": [15970, 15956],
+            "blink_pair": [15970, 15956],  # Present on 1972-09-15, absent 11 days earlier
+            "blurb": "Trick case in the curated demo: a crisp spot appears on 1972-09-15 with no match 11 days earlier (1972-09-04) and no Gaia DR3 counterpart. APPLAUSE predicted KEEP (>= 0.99), while T2 rejected it using dimensionless shape features.",
         },
         {
             "id": "v1111-cep", "name": "V1111 Cep (T2 Failure: Missed Star)", "category": "failure_fn", "quiz": False,
@@ -311,16 +311,16 @@ def main() -> None:
             "vsx_type": "Eclipsing / Nova-like (EA+NL)", "vsx_range": "14.29–18.33 mag", "rank_note": "0/4 T2 (MISS) vs 4/4 APPLAUSE",
             "scale_as": 1.05, "off_px": (0, 0), "scans": [15649, 15956, 15970, 16690],
             "blink_pair": [15970, 16690],
-            "blurb": "Honest Failure Gallery (False Negative): V1111 Cep accounts for 4 of T2's 7 total VSX misses across 158 epochs. Bright neighbor blending shifts its centroid 1.9\"–3.3\" and distorts its SExtractor profile, causing T2 to score -1.2 to -5.3 while APPLAUSE keeps 4/4.",
+            "blurb": "Failure Gallery (False Negative): V1111 Cep accounts for 4 of T2's 7 VSX misses across 158 epochs (logits -1.21 to -5.29 vs 4/4 kept by APPLAUSE). Its catalog centroids are shifted 1.9\"–3.3\" toward a visible nearby star, pointing to neighbor blending as the likely cause.",
         },
         {
-            "id": "flaw-fooled-t2", "name": "GS05117 Pinhole (T2 Failure: Passed Flaw)", "category": "failure_fp", "quiz": False,
+            "id": "flaw-fooled-t2", "name": "GS05117 Suspected Artifact (Kept by T2)", "category": "failure_fp", "quiz": False,
             "archive": "Hamburg Grosser Schmidt (102)", "field": "t1_a102_f05",
             "ra": flaws["flaw_fooled_t2"]["ra"], "dec": flaws["flaw_fooled_t2"]["dec"],
-            "vsx_type": "Star-like Emulsion Flaw", "vsx_range": "Single-plate only", "rank_note": f"T2 logit +{flaws['flaw_fooled_t2']['t2_logit']:.2f} (FOOLED)",
+            "vsx_type": "Suspected Single-Plate Artifact", "vsx_range": "No match on other epochs", "rank_note": f"T2 logit +{flaws['flaw_fooled_t2']['t2_logit']:.2f} (KEEP)",
             "scale_as": 1.05, "off_px": (0, 0), "scans": [15970, 15956],
             "blink_pair": [15970, 15956],
-            "blurb": "Honest Failure Gallery (False Positive): A compact, symmetric emulsion defect on GS05117 (1972-09-15) that is absent 11 days earlier and absent in Gaia DR3. Because its radial profile mimics a real star's PSF, single-plate morphology alone cannot reject it—requiring multi-epoch blink confirmation.",
+            "blurb": "Failure Gallery (False Positive): A compact, symmetric spot on GS05117 (1972-09-15) with no match 11 days earlier and no Gaia DR3 counterpart. Because its radial profile closely resembles nearby stars, single-plate morphology predicts KEEP (+2.75), showing why multi-epoch confirmation remains required.",
         },
         {
             "id": "v1515-cyg", "name": "V1515 Cyg (1960 vs 1972 FUor)", "category": "eruptive", "quiz": False,
@@ -329,7 +329,7 @@ def main() -> None:
             "vsx_type": "FU Orionis Eruptive Young Star", "vsx_range": "13.51–17.7 mag", "rank_note": "4/4 T2 (1960) + 1972 ref",
             "scale_as": 1.05, "off_px": (0, 0), "scans": [13209, 15965],
             "blink_pair": [13209, 15965],
-            "blurb": "Famous FU Orionis pre-main-sequence outburst captured 12 years apart on Hamburg Schmidt plates (1960-09-25 Kodak IIa-O blue vs 1972-09-15 Kodak 103a-D yellow; emulsion bandpass differs, so brightness jump combines eruption and color).",
+            "blurb": "Reference comparison of the FU Orionis young star 12 years apart (1960-09-25 Kodak IIa-O blue plate vs 1972-09-15 Kodak 103a-D yellow reference plate). Because emulsions differ and the 1972 scan lacks calibrated catalog photometry here, the visible change cannot be split between outburst and bandpass color.",
         },
     ]
 
@@ -460,12 +460,6 @@ def main() -> None:
         idx_a = next((i for i, e in enumerate(co["epochs"]) if e["scan_id"] == bp[0]), 0)
         idx_b = next((i for i, e in enumerate(co["epochs"]) if e["scan_id"] == bp[1]), min(1, len(co["epochs"]) - 1))
         co["default_pair"] = [idx_a, idx_b]
-        # Auto-pick best blink pair for KX Cas & V0397 Cas (max mag swing!) if better
-        if c["id"] in ("kx-cas", "v0397-cas", "v0570-cas"):
-            det_eps = [(i, e["target_obs"]["mag"]) for i, e in enumerate(co["epochs"]) if e["target_obs"] is not None]
-            if len(det_eps) >= 2:
-                det_eps.sort(key=lambda x: x[1])
-                co["default_pair"] = [det_eps[0][0], det_eps[-1][0]]
         final_cases.append(co)
 
     payload = {

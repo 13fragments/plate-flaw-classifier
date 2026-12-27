@@ -461,3 +461,28 @@ input[type="range"] {
   opacity: 0.45;
   transition: filter 0.2s, opacity 0.2s;
 }
+
+.stage-status {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background: rgba(6, 8, 7, 0.82);
+  color: var(--ink);
+  font: 500 12.5px/1.45 var(--mono);
+  z-index: 5;
+}
+.stage-status.visible { display: flex; flex-direction: column; gap: 10px; }
+.stage-status.error { color: #f9c8c6; }
+.mystery-box {
+  background: var(--panel-alt);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  padding: 16px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 13.2px;
+}

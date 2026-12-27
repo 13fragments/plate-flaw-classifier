@@ -1,0 +1,34 @@
+{
+  "all_passed": true,
+  "fields": [
+    {
+      "field": "t1_a106_f00",
+      "archive": 106,
+      "n_plates": 4,
+      "cli_subprocess_exact": true,
+      "per_plate_manifest_radii_and_dims_exact": true,
+      "top50_ids_exact": true,
+      "top50_max_score_diff": 0.0,
+      "exact_parity": true,
+      "mismatches": []
+    },
+    {
+      "field": "t1_a102_f05",
+      "archive": 102,
+      "n_plates": 4,
+      "cli_subprocess_exact": true,
+      "per_plate_manifest_radii_and_dims_exact": true,
+      "top50_ids_exact": true,
+      "top50_max_score_diff": 0.0,
+      "exact_parity": true,
+      "mismatches": []
+    }
+  ],
+  "edge_cases": {
+    "single_plate_unverified": true,
+    "a_single_full_top_n": true,
+    "duplicate_plate_dedup": true,
+    "ra_wrap_0_vs_180_out_of_footprint": true,
+    "mag_comp_distinct_gaia_stars": true
+  }
+}
