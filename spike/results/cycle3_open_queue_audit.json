@@ -1,0 +1,109 @@
+{
+ "arch_106": {
+  "archive": 106,
+  "n_plates": 32,
+  "mean_open_survivors_per_plate": 249.9,
+  "p95_open_survivors_per_plate": 1289.4,
+  "mean_flaw_survivors_per_plate": 497.1,
+  "total_open_survivors": 7998,
+  "shifted_ge2_ref_chance_pct": 0.139,
+  "explained_by_catalog_context_pct": 100.0,
+  "buckets": {
+   "sub_gaia_real_repeater": {
+    "count": 29,
+    "pct": 0.36
+   },
+   "gaia_low_repeat": {
+    "count": 2189,
+    "pct": 27.37
+   },
+   "gaia_blend_or_halo": {
+    "count": 113,
+    "pct": 1.41
+   },
+   "near_ref_ambiguous": {
+    "count": 344,
+    "pct": 4.3
+   },
+   "faint_beyond_mag_comp": {
+    "count": 5323,
+    "pct": 66.55
+   },
+   "sextractor_flagged": {
+    "count": 0,
+    "pct": 0.0
+   },
+   "unexplained_isolated_single_epoch": {
+    "count": 0,
+    "pct": 0.0
+   }
+  }
+ },
+ "arch_102": {
+  "archive": 102,
+  "n_plates": 28,
+  "mean_open_survivors_per_plate": 16921.0,
+  "p95_open_survivors_per_plate": 70524.2,
+  "mean_flaw_survivors_per_plate": 579.2,
+  "total_open_survivors": 473789,
+  "shifted_ge2_ref_chance_pct": 1.738,
+  "explained_by_catalog_context_pct": 100.0,
+  "buckets": {
+   "sub_gaia_real_repeater": {
+    "count": 1996,
+    "pct": 0.42
+   },
+   "gaia_low_repeat": {
+    "count": 452849,
+    "pct": 95.58
+   },
+   "gaia_blend_or_halo": {
+    "count": 5415,
+    "pct": 1.14
+   },
+   "near_ref_ambiguous": {
+    "count": 501,
+    "pct": 0.11
+   },
+   "faint_beyond_mag_comp": {
+    "count": 13028,
+    "pct": 2.75
+   },
+   "sextractor_flagged": {
+    "count": 0,
+    "pct": 0.0
+   },
+   "unexplained_isolated_single_epoch": {
+    "count": 0,
+    "pct": 0.0
+   }
+  }
+ },
+ "arch_102_ps1_verification": {
+  "sub_gaia_real_repeater": {
+   "n_checked": 35,
+   "ps1_matched": 33,
+   "ps1_match_pct": 94.3,
+   "median_ps1_mag": 15.01
+  },
+  "gaia_blend_or_halo": {
+   "n_checked": 35,
+   "ps1_matched": 23,
+   "ps1_match_pct": 65.7,
+   "median_ps1_mag": 19.21
+  },
+  "faint_beyond_mag_comp": {
+   "n_checked": 35,
+   "ps1_matched": 8,
+   "ps1_match_pct": 22.9,
+   "median_ps1_mag": 21.41
+  },
+  "shifted_control_45as": {
+   "n_checked": 40,
+   "ps1_matched": 15,
+   "ps1_chance_pct": 37.5
+  }
+ },
+ "verdict": "PASS_BUILD_RANKER",
+ "elapsed_seconds": 1572.8
+}

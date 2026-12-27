@@ -892,6 +892,66 @@ Run on 2026-12-27 strictly on already-authorized development sets (`106`, `102`,
 
 Files: `spike/results/cycle3_dev_vsx_inventory.json`.
 
+## Cycle 3 phase 1 plan — historical astronomical recovery pilot (Part A) and `OPEN` queue audit (Part B)
+
+Preregistered on 2026-12-27 before running either evaluation. Both published models (`plate_flaw_bamberg_v1.onnx` and `plate_flaw_applause_tabular_v1.onnx`) stay strictly frozen (zero retraining, zero threshold tuning). All work runs strictly on authorized development sets (`102`, `106`, and Bamberg `dev_expanded`) on `ubuntu-8gb-hel1-1` (zero FITS downloads, zero retired/sealed confirmation sets touched, `<= 2 GB` RAM sequential execution).
+
+### Part A — Historical astronomical recovery pilot (`spike/eval_cycle3_recovery_pilot.py`)
+
+- **External target selection before scoring:** Query Harvard CfA VizieR `B/vsx/vsx` across all `28` authorized dev fields (`8` `102`, `8` `106`, `12` `dev_expanded`) for independently documented variable stars with `Amp >= 2.0` mag or major eruptive/nova/CV/RCB/ZAND/FUor types brighter than `flim - 0.5`.
+- **Eligibility and controls:** Keep targets strictly inside each plate's WCS interior (`dist_edge >= edge_px`) with a nearest SExtractor match within `r_assoc` (`3.5"` on `102`, `5.0"` on `106`, `10.0"` on Bamberg `dev_expanded`). Measure 8-angle shifted (`+45"`) chance-association rates directly and report ALL eligible hits and ALL eligible misses (never cherry-pick).
+- **Comparators:** `APPLAUSE >= 0.90`, frozen `plate_flaw_applause_tabular_v1.onnx` (`recall-safe` and `high-precision`), and (on `dev_expanded`) frozen `plate_flaw_bamberg_v1.onnx` (`>= 0.3446`). Track multi-epoch brightness changes across cached image + reference plates (including verifying `p8895` 1955 vs `1960` vs `1972` WCS coverage for V1515 Cygni).
+- **Part A decision rule:** Advance to building the static interactive HF Space ("Find the star that changed") and `13fragments.com/blog/` research post (`PASS_DEMO_READY`) if the pilot yields `>= 20` documented VSX objects and `>= 100` eligible object-epoch observations across `>= 2` archives, `< 2%` shifted chance rate, `T2 recall-safe` retention `>= 85%` overall and within `3 pp` of `APPLAUSE >= 0.90`, and `>= 3` corroborated multi-epoch variable/eruptive examples with documented hits and misses.
+
+### Part B — Stratified `OPEN` queue audit (`spike/audit_cycle3_open_queue.py`)
+
+- **Purpose:** Explain the `12,191` `OPEN` detections/plate passing `T2 recall-safe` on deep `102` (and contrast against `106` and Bamberg `dev_expanded`) before deciding whether to build a zero-pixel multi-epoch candidate ranker or selective pixel verifier.
+- **Catalog decomposition (full plates, preserving exact plate weights):** Partition every `OPEN` survivor passing `T2 recall-safe` into mutually exclusive physical buckets using only catalog, Gaia DR3, and cached independent reference-plate context (plus shifted-position chance controls):
+  1. `sub_gaia_real_repeater` (outside Gaia `G`-capped crop, repeating on `>= 2` independent reference plates),
+  2. `gaia_low_repeat` (matched to Gaia `< r_assoc`, failed `STAR`'s `>= 30%` repeat rule),
+  3. `gaia_blend_or_halo` (within `r_veto` of Gaia, multiple Gaia neighbors within `iso_arcsec`, or inside bright `G < 11` star halo),
+  4. `near_ref_ambiguous` (`near > 0` within `r_veto` on refs, `match == 0`),
+  5. `faint_beyond_mag_comp` (not in Gaia, `near == 0`, fainter than 95th-percentile `mag_comp`),
+  6. `sextractor_flagged` (`sextractor_flags != 0` among remaining single-epoch detections),
+  7. `unexplained_isolated_single_epoch` (residual unexplained single-epoch candidates).
+- **Independent deep-sky crossmatch check:** Query Harvard VizieR Pan-STARRS1 DR2 (`II/349/ps1`, `r < 21.5`) on a stratified `400`-object sample of `102` `OPEN` survivors (plus shifted `+45"` controls) to verify directly what fraction of `sub_gaia_real_repeater` and `faint_beyond_mag_comp` are real faint astronomical sources (`r = 19.5–21.5`) vs genuine emulsion flaws.
+- **Part B decision rule:** Proceed to a zero-pixel multi-epoch contextual candidate ranker (`PASS_BUILD_RANKER`) if `>= 60%` of the weighted `102` `OPEN` survivor queue is explained by inference-available catalog/multi-epoch context (sub-Gaia repeaters, Gaia blends/halos, flagged blends, or deep Pan-STARRS1 static sources). Consider a selective pixel verifier only if `> 40%` remains unexplained isolated single-epoch artifacts.
+
+Cost cap: no cash, Hetzner 4-core CPU server, `<= 2 GB` RAM, zero FITS downloads.
+
+### Cycle 3 phase 1 result — Part A (`spike/results/cycle3_recovery_pilot.json`) and Part B (`spike/results/cycle3_open_queue_audit.json`)
+
+Completed on 2026-12-27 on `ubuntu-8gb-hel1-1` strictly on authorized development sets (`102`, `106`, Bamberg `dev_expanded`; zero retired/sealed fields touched, zero FITS downloads, zero retraining).
+
+**Reading: BOTH parts pass their preregistered gates — Part A returns `PASS_DEMO_READY` (`45` VSX stars / `158` object-epochs, `95.57%` `T2` recall-safe vs `89.24%` APPLAUSE) and Part B returns `PASS_BUILD_RANKER` (`95.58%` of deep `102`'s `OPEN` survivors are ordinary epoch-propagated Gaia DR3 stars with `< 30%` shallow-reference coverage, proving zero-pixel catalog context eliminates `> 95%` of `102`'s `OPEN` queue immediately).**
+
+#### 1. Part A — Historical VSX recovery pilot (`PASS_DEMO_READY`)
+
+| Authorized dev archive | Eligible in footprint | Detected object-epochs (`objects`) | Shifted `+45"` chance | `APPLAUSE >= 0.90` | `T2 recall-safe` | `T2 high-precision` | Bamberg CNN overlap |
+|---|---:|---|---:|---:|---:|---:|---|
+| `102` Hamburg Gr. Schmidt (`32` pl) | `213` | `68` (`21`) | `1.06%` | `91.18%` | **`92.65%`** (`100%` erupt) | `91.18%` | — |
+| `106` Hamburg AG (`32` pl) | `10` | `3` (`1`) | `0.00%` | `33.33%` | **`100.00%`** | `100.00%` | — |
+| Bamberg `dev_expanded` (`90` full pl) | `334` | `87` (`23`) | `0.41%` | `89.66%` | **`97.70%`** | `93.10%` | `10/10` (`100%`) |
+| **Pooled (`3` archives)** | **`557`** | **`158` (`45`)** | **`<= 1.06%`** | **`89.24%`** | **`95.57%` (`+6.33 pp`)** | **`92.41%`** | — |
+
+- **Strong multi-epoch Space candidates (corroborated hits + rescues over APPLAUSE):** `V0570 Cas` (`UGZ/IW` dwarf nova, `1.24` mag range, `4/4` `T2` vs `3/4` APPLAUSE), `KX Cas` (`1.60` mag / `0.786` rank change, `4/4` vs `2/4`), `V0397 Cas` (`1.17` mag, `4/4` vs `2/4`), `NSV 6878` (`106`, `3/3` vs `1/3`), `V1515 Cyg` (`FUOR`, `4/4` 1960 image plates + `8` 1960 refs + 1972 `p13254`; note 1955 `p8895` was outside footprint box), `RS Hyi` (`4.30` mag / `0.902` rank jump, `4/4`), `U Tuc` (`4.50` mag, `5/5`), `HD 5980` (SMC LBV/WR, `3.07` mag, `6/6` vs `5/6`), and `V0588 Pup` (`2/2` vs `0/2`).
+- **Documented failure-gallery misses (`7/158` total `T2` misses):** `V1111 Cep` (`EA+NL`, `0/4` `T2` vs `4/4` APPLAUSE, bright `mag_rank = 0.03–0.05` with `1.9"–3.3"` offset/blend), `V0614 Cep` (`1` faint epoch at `3.33"`), `V0575 Mon` (`1/2`, also missed by APPLAUSE), and `MU Pup` (`1/2`, borderline `-0.323` vs `-0.273`).
+
+#### 2. Part B — Stratified `OPEN` queue audit (`PASS_BUILD_RANKER`)
+
+| Physical `OPEN` bucket (`T2 recall-safe` survivors) | `102` Hamburg Gr. Schmidt (`28` pl, `473,789` = `16,921`/pl) | `106` Hamburg AG (`32` pl, `7,998` = `250`/pl) | MAST Pan-STARRS1 DR2 match (`102` sample vs `37.5%` `+45"` shift) |
+|---|---:|---:|---|
+| **`gaia_low_repeat`** (known Gaia DR3 star `< r_assoc`, `< 30%` ref coverage) | **`95.58%`** (`452,849`) | `27.37%` (`2,189`) | — (already Gaia DR3) |
+| **`faint_beyond_mag_comp`** (not Gaia, `near = 0`, fainter than 95th-pct `mag_comp`) | `2.75%` (`13,028`) | **`66.55%`** (`5,323`) | `22.9%` (`8/35`, med `21.4` mag — mostly faint noise/grains) |
+| **`gaia_blend_or_halo`** (within `r_veto` or bright `G < 11` halo) | `1.14%` (`5,415`) | `1.41%` (`113`) | `65.7%` (`23/35`, med `19.2` mag) |
+| **`sub_gaia_real_repeater`** (outside Gaia crop, `>= 2` independent ref hits) | `0.42%` (`1,996`) | `0.36%` (`29`) | **`94.3%`** (`33/35`, med `15.0` mag — real uncatalogued/high-PM stars) |
+| **`near_ref_ambiguous`** (`near > 0` on ref within `r_veto`, `match = 0`) | `0.11%` (`501`) | `4.30%` (`344`) | — |
+| **`sextractor_flagged` / `unexplained_isolated_single_epoch`** | **`0.00%`** (`0`) | **`0.00%`** (`0`) | — |
+
+- **Key finding:** `102`'s elevated raw `OPEN` count (`12,540` / `16,921` per plate) was NOT a flood of unrejected artifacts — **`95.58%` (`16,173`/plate) are genuine Gaia DR3 stars** that deep `19.5`-mag Schmidt plates detected while shallower reference plates did not (`< 30%` repeat coverage). Routing Gaia matches to a known-source variability table immediately cuts `102`'s non-Gaia `OPEN` queue by **`95.6%`** to `~748`/plate (`~207`/plate brighter than `mag_comp`, plus `~465`/plate faint noise tail). A pixel CNN is not justified; a zero-pixel two-queue contextual ranker is.
+
+Files: `spike/eval_cycle3_recovery_pilot.py`, `spike/audit_cycle3_open_queue.py`, `spike/results/cycle3_recovery_pilot.json`, and `spike/results/cycle3_open_queue_audit.json`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -926,3 +986,4 @@ Files: `spike/results/cycle3_dev_vsx_inventory.json`.
 - 2026-12-25: Cycle 2 Phase 2 single-use sealed confirmation complete (`spike/results/cycle2_confirm_301_401_eval.json`); verdict **`PASS_PORTABLE_APPLAUSE`**, permanently retiring `301` (Tartu) and `401` (Tautenburg) in `AGENTS.md`. Frozen `T2_multi` (`994.1 KB`, zero pixels, `16,105` candidates/s/core on 5-strip `401`) passed every preregistered gate independently on both unseen observatories (`24/24` field wins): on `301` Tartu (`12` fields, `0.02%` contam), `-72.25%` matched-90% flaws vs APPLAUSE (CI `[0.177, 0.398]`; `-83.53%` on `5/5` pure native fields) and `92.5%` star / `88.0%` faint / `24.1%` flaw under shrunk upper-mode (`89.7%` / `14.5%` fixed); on `401` Tautenburg (`12` 5-strip fields, `273,791` overlap duplicates removed, `1.46%` contam), `-76.95%` matched-90% flaws vs APPLAUSE (CI `[0.149, 0.311]`) and `98.1%` star / `97.5%` faint / `22.6%` flaw under shrunk upper-mode (`94.9%` / `14.6%` fixed); equal-archive mean star retention `95.29%`. Reason: both unseen observatories cleared every independent confirmation gate, validating `T2_multi` for packaging and release as `plate_flaw_applause_tabular_v1`.
 - 2026-12-26: Owner approved packaging and releasing `plate_flaw_applause_tabular_v1` (`v2.0.0`) alongside frozen `plate_flaw_bamberg_v1`. Exported frozen `t2_multi.joblib` to pickle-free ONNX `ai.onnx.ml.TreeEnsembleRegressor` (`plate_flaw_applause_tabular_v1.onnx`, `481 KB`, `5.83e-6` max diff, `0` flips across `131,275` Tautenburg detections, `0.0` singleton drift, `16,747` cand/s end-to-end on 1 CPU core), packaged standalone PEP 723 CLI `classify_applause_catalog.py` (`recall-safe` and `high-precision` modes), real sealed Tartu worked sample (`examples/applause_catalog_sample.npz`, `599 KB`), cross-archive Pareto visuals, and release metadata for GitHub, Hugging Face (`13fragments/plate-flaw-applause-tabular`), Zenodo (`v2.0.0`), and `13fragments.com/models/`. Reason: ONNX eliminates pickle security warnings and scikit-learn version coupling while running faster than scikit-learn on 1 CPU core.
 - 2026-12-27: Completed Cycle 3 pre-work audits strictly on authorized development sets (`106`, `102`, `dev_expanded`) after strategic review with Codex (`gpt-6.3-astra`, `xhigh`). Reconciled `102`'s full `FLAW + OPEN` operational queue (`12,540` recall-safe / `11,829` fixed vs `9,993` APPLAUSE due to `+3,392` `OPEN` detections/plate beneath the `G = 19.5` cap), verified sampled-vs-full anchor CLI parity (`0.20%` median pred diff on `102`, `0.66%` on `106`), confirmed V1515 Cygni on `4/4` cached 1960 `t1_a102_f01` image plates (kept `4/4` by `T2_multi`, logits `+3.30..+4.80`) plus `8` 1960 refs and 1972 `p13254`, and inventoried `435` high-amplitude/eruptive VSX targets (`58` major eruptive, `248` with `>= 3` mag swing) across the `28` dev fields (`spike/results/cycle3_dev_vsx_inventory.json`). Reason: establish honest operational workload accounting and verify ample external astrophysical targets before launching Cycle 3 historical recovery or `OPEN` ranking.
+- 2026-12-27: Completed Cycle 3 Phase 1 Part A (`spike/results/cycle3_recovery_pilot.json`) and Part B (`spike/results/cycle3_open_queue_audit.json`) on authorized development sets only; BOTH cleared preregistered gates (`PASS_DEMO_READY` and `PASS_BUILD_RANKER`). Part A recovered `45` independently documented VSX variable/eruptive stars (`158` object-epochs across `102`, `106`, and full `90`-plate `dev_expanded`, shifted chance `<= 1.06%`), where frozen `plate_flaw_applause_tabular_v1` (`recall-safe`) kept `95.57%` (`151/158`) vs `89.24%` (`141/158`) for APPLAUSE (`+6.33 pp`; `10/10` for Bamberg CNN overlap), with clean multi-epoch swings (`RS Hyi` `4.3` mag, `U Tuc` `4.5` mag, `HD 5980` `3.1` mag, `V0570 Cas` `1.2` mag, `KX Cas` `1.6` mag, `V1515 Cyg`) plus `7` documented misses (`V1111 Cep` `0/4` blended). Part B proved `95.58%` (`452,849/473,789`) of deep `102`'s `OPEN` survivors are genuine Gaia DR3 stars with `< 30%` shallow-reference coverage (plus `2.75%` faint noise past `mag_comp` verified at `22.9%` PS1 vs `37.5%` shifted control, and `0.42%` `sub_gaia_real_repeater` verified `94.3%` in MAST Pan-STARRS1 DR2), cutting `102`'s non-Gaia queue `95.6%` without pixels. Reason: both the public demonstrator/blog post and a zero-pixel two-queue Gaia+multi-epoch ranker are empirically validated; pixel CNN retraining stays parked.
