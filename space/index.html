@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass-Plate Blink Comparator — 13fragments</title>
+<meta name="description" content="Blink real 1957–1974 astronomical glass plates from Bamberg and Hamburg, find the star that changed, and inspect star-vs-flaw calls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker"><span class="dot"></span>13fragments &middot; APPLAUSE DR4 Observatory Instrument</div>
+      <h1>Glass-Plate Blink Comparator</h1>
+      <p class="sub">Real multi-epoch sky plates exposed between 1957 and 1974, aligned North-up to sub-pixel accuracy. Spot what changed between nights, then compare APPLAUSE DR4 against our 481 KB zero-pixel model.</p>
+    </div>
+    <nav class="nav-modes" aria-label="Comparator modes">
+      <button class="tab-btn active" data-mode="quiz">Blink Challenge <span id="scoreBadge">0/8</span></button>
+      <button class="tab-btn fail-tab" data-mode="failures">Failure Gallery (2)</button>
+      <button class="tab-btn" data-mode="all">All 11 Plates</button>
+    </nav>
+  </header>
+
+  <div class="case-strip" id="caseStrip" role="tablist" aria-label="Plate cases"></div>
+
+  <main class="grid">
+    <section class="stage-card">
+      <div class="stage-head">
+        <span class="epoch-badge" id="activeEpochBadge"><span class="led"></span><span id="activeEpochText">Loading...</span></span>
+        <span id="viewHint">Click the object that changed</span>
+      </div>
+
+      <div class="viewport-wrap" id="viewportWrap">
+        <canvas id="plateCanvas" width="480" height="480"></canvas>
+        <div class="compass">N ↑ &middot; E ←</div>
+        <div class="scale-bar"><span class="bar" id="scaleLine" style="width:46px"></span><span id="scaleLabel">60"</span></div>
+        <div class="hover-tip" id="hoverTip"></div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-row">
+          <button class="btn on" id="btnBlink">Pause [Space]</button>
+          <button class="btn" id="btnViewMode">Mode: Blink</button>
+          <button class="btn" id="btnPolarity">Glass Negative</button>
+          <button class="btn" id="btnOverlay">Catalog Overlay</button>
+          <button class="btn primary" id="btnReveal">Reveal</button>
+        </div>
+        <div class="ctrl-row">
+          <label class="slider-lbl">A:
+            <select class="sel" id="selEpochA"></select>
+          </label>
+          <label class="slider-lbl">B:
+            <select class="sel" id="selEpochB"></select>
+          </label>
+          <label class="slider-lbl" id="speedWrap">Blink
+            <input type="range" id="rngSpeed" min="250" max="1600" step="50" value="650">
+            <span id="lblSpeed">0.65s</span>
+          </label>
+          <label class="slider-lbl" id="wipeWrap" style="display:none">Wipe
+            <input type="range" id="rngWipe" min="5" max="95" step="1" value="50">
+            <span id="lblWipe">50%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        Watch the plate blink. Every steady star stays locked in place. Click the star (or artifact) that brightens, fades, or vanishes.
+      </div>
+    </section>
+
+    <section class="info-card">
+      <div class="info-kicker" id="infoKicker">Mystery Field</div>
+      <h2 class="info-title" id="infoTitle">Click the plate to identify the variable object</h2>
+
+      <div id="revealBody">
+        <div class="meta-grid" id="metaGrid"></div>
+        <p class="blurb" id="infoBlurb"></p>
+
+        <div class="section-hdr">
+          <span>Model Calls Across Epochs</span>
+          <span>APPLAUSE &ge; 0.90 vs T2 recall-safe</span>
+        </div>
+        <table class="epoch-table">
+          <thead>
+            <tr><th>Plate &amp; Date</th><th>Mag</th><th>APPLAUSE</th><th>T2 Tabular</th></tr>
+          </thead>
+          <tbody id="epochRows"></tbody>
+        </table>
+
+        <div class="section-hdr">
+          <span>Instrumental Light Curve</span>
+          <span>Brighter = Up</span>
+        </div>
+        <div class="lc-wrap" id="lcWrap"></div>
+
+        <div class="legend-row">
+          <span class="legend-item" style="color:var(--green)"><span class="sw"></span>T2 kept star</span>
+          <span class="legend-item" style="color:var(--red)"><span class="sw"></span>T2 rejected flaw</span>
+          <span class="legend-item" style="color:var(--amber)"><span class="sw" style="border-style:dashed"></span>Target / Model disagreement</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Data: APPLAUSE DR4 (CC0 1.0) &middot; AAVSO VSX &middot; ESA Gaia DR3 (authorized dev sets only)</span>
+    <span>
+      <a href="https://huggingface.co/13fragments/plate-flaw-applause-tabular">Tabular Model (481 KB ONNX)</a> &middot;
+      <a href="https://huggingface.co/13fragments/plate-flaw-classifier">Bamberg CNN</a> &middot;
+      <a href="https://doi.org/10.5281/zenodo.25651874">Zenodo</a> &middot;
+      <a href="https://13fragments.com/blog/glass-plate-flaws/">Research Post</a>
+    </span>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

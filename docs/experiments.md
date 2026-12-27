@@ -952,6 +952,59 @@ Completed on 2026-12-27 on `ubuntu-8gb-hel1-1` strictly on authorized developmen
 
 Files: `spike/eval_cycle3_recovery_pilot.py`, `spike/audit_cycle3_open_queue.py`, `spike/results/cycle3_recovery_pilot.json`, and `spike/results/cycle3_open_queue_audit.json`.
 
+## Cycle 3 phase 2 plan — zero-pixel two-queue contextual candidate ranker (`spike/eval_cycle3_contextual_ranker.py`)
+
+Preregistered on 2026-12-27 before writing or running the ranker evaluation. Frozen `plate_flaw_applause_tabular_v1.onnx` (`recall-safe` mode) stays untouched (zero retraining, zero threshold tuning). Evaluation runs strictly on authorized development sets (`102`, `106`, and Bamberg `dev_expanded`) with zero FITS downloads, zero pixel features, and zero retired or sealed confirmation fields touched.
+
+### Deterministic zero-pixel three-way routing (inference-available signals only)
+
+Every interior detection surviving frozen `T2 recall-safe` (`dist_edge >= edge_px`, finite `mag_auto`, `t2_logit >= tau_rs`) is routed deterministically using only epoch-propagated Gaia DR3, plate completeness `mag_comp` (95th percentile of matched Gaia stars), SExtractor flags, and overlapping catalog epochs:
+
+1. **Queue A (`known_source_variability`):** Survivors matched to an epoch-propagated Gaia DR3 star within `r_assoc` (`g_dist < r_assoc`).
+   - Fit a zero-tuning plate-wise piecewise-median relation `mag_pred(G)` and MAD-scaled scatter `sigma_mag(G)` (12 quantile bins in Gaia `G`, floored at `0.15` mag) on clean (`sextractor_flags == 0`) Queue A stars to obtain plate-zero-point-free residuals `r_i = mag_auto_i - mag_pred(G_i)` and standardized single-plate anomaly `z_gaia_i = |r_i| / sigma_mag(G_i)`.
+   - Evaluate two un-tuned rankings (zero fitting to VSX):
+     - **`A_single` (single-plate rank):** ranks Queue A detections on a plate by `z_gaia` descending (requires only one plate + Gaia DR3).
+     - **`A_multi` (multi-epoch field rank):** groups Queue A detections by Gaia star across overlapping plates of a field. For stars seen on `>= 2` plates, computes calibrated cross-epoch swing `swing_mag = max(r_i) - min(r_i)` normalized by the field's median per-star epoch scatter (`z_swing = swing_mag / max(sigma_pair, 0.25)`), canceling static photographic-to-Gaia color terms across plates of the same archive. Ranks field stars by `z_swing` (using `0.5 * max(z_gaia)` fallback for single-epoch stars).
+2. **Queue B (`uncatalogued_candidates`):** Surviving non-Gaia detections (`g_dist >= r_veto`), outside bright `G < 11` star halos (`d_bright >= r_halo`), brighter than `mag_comp` (`mag_auto <= mag_comp`), and unflagged (`sextractor_flags == 0`), split into **`B1_sub_gaia_repeater`** (`>= 2` independent reference-plate matches, ranked by match count then `t2_logit`) and **`B2_isolated_single_epoch`** (`near == 0`, ranked by `t2_logit` descending). At inference time, `B2` strictly includes surviving labeled flaws alongside any real single-epoch uncatalogued candidates (no ground-truth label leakage).
+3. **Queue C (`suppressed`):** Non-Gaia detections fainter than `mag_comp`, inside `r_veto` Gaia blends or `G < 11` halos, ambiguous near-reference detections (`ref_match < 2` and `ref_near >= 1`), or `sextractor_flags != 0` non-Gaia detections.
+
+### Non-circular metrics and decision rule
+
+- **Workload metric:** Mean and p95 Queue B (`B1 + B2` and `B2` alone) candidates/plate on `102` and `106` compared against raw `T2 recall-safe` and `APPLAUSE >= 0.90` full inference non-STAR operational queues (`FLAW + OPEN`).
+- **Astrophysical ranking metric:** Evaluated on all `45` external VSX variable stars (`158` detected object-epochs from Part A across `102`, `106`, and `dev_expanded`): total retention in `Queue A + Queue B`, plus per-plate and per-field `recall@10`, `recall@50`, `recall@100`, and `recall@500` for `A_single` and `A_multi` versus `T2` logit-only ranking, random ordering, and `APPLAUSE >= 0.90` paired with the identical Queue A ranker.
+- **Decision rule (`PASS_SHIP_RANKER`):** Ship standalone zero-pixel PEP 723 CLI `rank_applause_candidates.py` if:
+  1. Queue B (`B1 + B2`) cuts `102`'s full inference non-STAR operational workload (`FLAW + OPEN`) by `>= 80%` mean and `>= 75%` p95 versus raw `T2 recall-safe`,
+  2. Queue C suppression loses `<= 3.0 pp` of the `158` VSX object-epochs versus raw `T2 recall-safe` (`>= 92.5%` retained in `Queue A + Queue B`), and
+  3. On multi-epoch fields, Queue A (`A_multi`) achieves `>= 5x` enrichment over random ordering at field `recall@50` on the external VSX targets while matching or exceeding `APPLAUSE >= 0.90` with the same ranker.
+
+Cost cap: no cash, Hetzner 4-core CPU server, `<= 2 GB` RAM, zero FITS downloads.
+
+### Cycle 3 phase 2 result (`spike/results/cycle3_contextual_ranker.json`)
+
+Completed on 2026-12-27 on `ubuntu-8gb-hel1-1` strictly on authorized development sets (`102`, `106`, Bamberg `dev_expanded`; zero FITS downloads, zero pixel features, zero retraining, zero retired/sealed fields touched; `10m26s` total at `< 1 GB` RAM).
+
+**Reading: `PASS_SHIP_RANKER` — all `3/3` preregistered gates passed. Deterministic zero-pixel two-queue routing cut deep `102`'s full inference uncatalogued workload (`FLAW + OPEN`) by `97.11%` mean (`17,500.3 -> 505.3`/plate) and `97.32%` p95 (`71,556.5 -> 1,916.4`/plate), lost only `1/158` VSX epochs (`0.63 pp`) to Queue C suppression, and ranked external VSX variables at `92.6x` enrichment over random at field `recall@50` (`152.5x` on Bamberg `dev_expanded`).**
+
+#### 1. Uncatalogued inference workload reduction (Queue B vs raw `FLAW + OPEN`)
+
+| Authorized dev archive (`n` plates) | Raw `T2 recall-safe` (`FLAW + OPEN` mean / p95) | Raw `APPLAUSE >= 0.90` (`FLAW + OPEN` mean) | Queue A Gaia stars/pl | Queue B (`B1` + `B2`) mean / p95 | Queue C suppressed/pl | Queue B drop vs raw `T2` (mean / p95) | Queue B drop vs raw APPLAUSE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `102` Hamburg Gr. Schmidt (`28` pl) | `17,500.3` / `71,556.5` | `13,879.9` | `120,384.1` | **`505.3`** (`2.5`+`502.9`) / **`1,916.4`** | `821.8` | **`-97.11%`** / **`-97.32%`** | **`-96.36%`** |
+| `106` Hamburg AG (`32` pl) | `747.0` / `3,516.6` | `768.6` | `297.4` | **`456.2`** (`0.2`+`456.0`) / **`2,093.0`** | `222.3` | **`-38.92%`** / **`-40.48%`** | **`-40.64%`** |
+| Bamberg `dev_expanded` (`90` pl, non-Gaia) | `2,113.0` (raw non-Gaia) | — | — | **`764.4`** / **`4,207.2`** | — | **`-63.82%`** | — |
+
+#### 2. Non-circular external VSX ranking (`45` unique stars, `158` object-epochs)
+
+- **Queue routing retention:** `150/158` (`94.94%`) of external VSX epochs land in Queue A (`0` in B, `1` in C, `7` rejected by upstream `T2`), a `0.63 pp` loss versus raw `T2 recall-safe` (`151/158` = `95.57%`), clearing Gate 2 (`<= 3.0 pp`).
+- **Per-plate `A_single` (`z_gaia`, `158` epochs):** `T2 + A_single` beats `APPLAUSE + A_single` and `T2 logit` at every threshold above top-10: `recall@50` `3.16%` vs `1.90%` (`APPLAUSE`) / `1.27%` (`logit`) / `0.37%` (`random`); `recall@100` `7.59%` vs `5.06%` / `1.90%` / `0.74%`; `recall@500` `19.62%` vs `14.56%` / `10.76%` / `3.68%`.
+- **Per-field `A_multi` (`z_swing`, `45` unique stars across `2,391–361,949` field stars):**
+  - Pooled `recall@50`: **`11.11%`** (`5/45`) vs `11.11%` (`APPLAUSE + A_multi`), `2.22%` (`T2 logit`), `0.120%` (`random`) -> **`92.6x` enrichment over random** (Gate 3 PASS).
+  - Pooled `recall@100`: **`15.56%`** (`7/45`) vs `13.33%` (`APPLAUSE + A_multi`), `4.44%` (`T2 logit`), `0.240%` (`random`).
+  - Top-ranked multi-epoch variables without any VSX tuning: `SV Vir` (`#11 / 31,174`), `ST Crv` (`#12 / 31,174`), `HD 5980` (`#31 / 22,306`, `5.01` mag calibrated swing), `U Tuc` (`#36 / 22,306`), `NSV 6878` (`#44 / 2,391` on dust-heavy `106`), `RS Hyi` (`#58 / 22,306`), `RY Hyi` (`#89 / 22,306`), and `KX Cas` (`#197 / 205,272` = top `0.096%` on crowded Galactic-plane `102`).
+- **Honest limit:** `recall@10` is `0.0%` because `Queue A` retains `sextractor_flags != 0` blended and saturated epochs whose inconsistent aperture photometry creates large apparent swings in the top ~10–150 slots, and on `102`'s `205k–362k`-star Galactic fields even top-`0.1%` stars (`KX Cas` `#197`) fall outside a fixed top-50 cutoff.
+
+Files: `spike/eval_cycle3_contextual_ranker.py`, `spike/results/cycle3_contextual_ranker.json`, and standalone CLI `rank_applause_candidates.py`.
+
 ## Sources
 
 - [APPLAUSE DR4](https://www.plate-archive.org/): scans and detections, stated as CC0 1.0
@@ -987,3 +1040,4 @@ Files: `spike/eval_cycle3_recovery_pilot.py`, `spike/audit_cycle3_open_queue.py`
 - 2026-12-26: Owner approved packaging and releasing `plate_flaw_applause_tabular_v1` (`v2.0.0`) alongside frozen `plate_flaw_bamberg_v1`. Exported frozen `t2_multi.joblib` to pickle-free ONNX `ai.onnx.ml.TreeEnsembleRegressor` (`plate_flaw_applause_tabular_v1.onnx`, `481 KB`, `5.83e-6` max diff, `0` flips across `131,275` Tautenburg detections, `0.0` singleton drift, `16,747` cand/s end-to-end on 1 CPU core), packaged standalone PEP 723 CLI `classify_applause_catalog.py` (`recall-safe` and `high-precision` modes), real sealed Tartu worked sample (`examples/applause_catalog_sample.npz`, `599 KB`), cross-archive Pareto visuals, and release metadata for GitHub, Hugging Face (`13fragments/plate-flaw-applause-tabular`), Zenodo (`v2.0.0`), and `13fragments.com/models/`. Reason: ONNX eliminates pickle security warnings and scikit-learn version coupling while running faster than scikit-learn on 1 CPU core.
 - 2026-12-27: Completed Cycle 3 pre-work audits strictly on authorized development sets (`106`, `102`, `dev_expanded`) after strategic review with Codex (`gpt-6.3-astra`, `xhigh`). Reconciled `102`'s full `FLAW + OPEN` operational queue (`12,540` recall-safe / `11,829` fixed vs `9,993` APPLAUSE due to `+3,392` `OPEN` detections/plate beneath the `G = 19.5` cap), verified sampled-vs-full anchor CLI parity (`0.20%` median pred diff on `102`, `0.66%` on `106`), confirmed V1515 Cygni on `4/4` cached 1960 `t1_a102_f01` image plates (kept `4/4` by `T2_multi`, logits `+3.30..+4.80`) plus `8` 1960 refs and 1972 `p13254`, and inventoried `435` high-amplitude/eruptive VSX targets (`58` major eruptive, `248` with `>= 3` mag swing) across the `28` dev fields (`spike/results/cycle3_dev_vsx_inventory.json`). Reason: establish honest operational workload accounting and verify ample external astrophysical targets before launching Cycle 3 historical recovery or `OPEN` ranking.
 - 2026-12-27: Completed Cycle 3 Phase 1 Part A (`spike/results/cycle3_recovery_pilot.json`) and Part B (`spike/results/cycle3_open_queue_audit.json`) on authorized development sets only; BOTH cleared preregistered gates (`PASS_DEMO_READY` and `PASS_BUILD_RANKER`). Part A recovered `45` independently documented VSX variable/eruptive stars (`158` object-epochs across `102`, `106`, and full `90`-plate `dev_expanded`, shifted chance `<= 1.06%`), where frozen `plate_flaw_applause_tabular_v1` (`recall-safe`) kept `95.57%` (`151/158`) vs `89.24%` (`141/158`) for APPLAUSE (`+6.33 pp`; `10/10` for Bamberg CNN overlap), with clean multi-epoch swings (`RS Hyi` `4.3` mag, `U Tuc` `4.5` mag, `HD 5980` `3.1` mag, `V0570 Cas` `1.2` mag, `KX Cas` `1.6` mag, `V1515 Cyg`) plus `7` documented misses (`V1111 Cep` `0/4` blended). Part B proved `95.58%` (`452,849/473,789`) of deep `102`'s `OPEN` survivors are genuine Gaia DR3 stars with `< 30%` shallow-reference coverage (plus `2.75%` faint noise past `mag_comp` verified at `22.9%` PS1 vs `37.5%` shifted control, and `0.42%` `sub_gaia_real_repeater` verified `94.3%` in MAST Pan-STARRS1 DR2), cutting `102`'s non-Gaia queue `95.6%` without pixels. Reason: both the public demonstrator/blog post and a zero-pixel two-queue Gaia+multi-epoch ranker are empirically validated; pixel CNN retraining stays parked.
+- 2026-12-27: Completed Cycle 3 Phase 2 (`spike/results/cycle3_contextual_ranker.json`) on authorized development sets (`102`, `106`, Bamberg `dev_expanded`); verdict `PASS_SHIP_RANKER` (`3/3` gates). Deterministic zero-pixel two-queue routing on top of frozen `plate_flaw_applause_tabular_v1.onnx` (`recall-safe`) cut `102`'s full inference non-STAR workload (`FLAW + OPEN`) by `97.11%` mean (`17,500.3 -> 505.3`/plate) and `97.32%` p95 (`71,556.5 -> 1,916.4`/plate), lost only `1/158` VSX epochs (`0.63 pp`) to Queue C, and ranked external VSX variables at `92.6x` enrichment over random at field `recall@50` (`152.5x` on Bamberg `dev_expanded`, `15.56%` vs `13.33%` APPLAUSE at `@100`; `SV Vir` `#11/31,174`, `ST Crv` `#12/31,174`, `HD 5980` `#31/22,306`, `U Tuc` `#36/22,306`, `NSV 6878` `#44/2,391`, `KX Cas` `#197/205,272`). Shipped standalone PEP 723 CLI `rank_applause_candidates.py`. Reason: zero-pixel Gaia + cross-epoch ranking resolves deep-plate `OPEN` workload without pixel retraining or touching retired/sealed fields.
