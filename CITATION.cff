@@ -12,8 +12,6 @@ abstract: >-
   primary slow-asteroid requirement. A one-time outburst can meet the
   flaw definition. Transient completeness remains unknown.
 authors:
-  - name: "13fragments"
-    website: "https://github.com/13fragments"
   - family-names: "Gruber"
     given-names: "Christian"
     affiliation: "13fragments"

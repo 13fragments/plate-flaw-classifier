@@ -140,12 +140,6 @@ def build_payload(hf_commit: str) -> dict:
             "creators": [
                 {
                     "person_or_org": {
-                        "type": "organizational",
-                        "name": "13fragments",
-                    }
-                },
-                {
-                    "person_or_org": {
                         "type": "personal",
                         "given_name": "Christian",
                         "family_name": "Gruber",

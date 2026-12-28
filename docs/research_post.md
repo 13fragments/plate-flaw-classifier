@@ -228,12 +228,12 @@ The [evaluation notes](https://github.com/13fragments/plate-flaw-classifier/blob
 ## A.4 Sources
 
 1. APPLAUSE DR4 (Archives of Photographic PLates for Astronomical USE, Data Release 4), CC0 1.0, Leibniz Institute for Astrophysics Potsdam (AIP), Hamburger Sternwarte, Dr. Karl Remeis Observatory Bamberg, Tartu Observatory, and Thueringer Landessternwarte Tautenburg. https://www.plate-archive.org/
-2. 13fragments (2026). `plate_flaw_bamberg_v1` (v1.0.0), CC BY-NC 4.0. https://doi.org/10.5281/zenodo.25520966
-3. 13fragments (2026). `plate_flaw_applause_tabular_v1` (v2.0.0), CC BY-NC 4.0. https://doi.org/10.5281/zenodo.25651874
+2. Christian Gruber (2026). `plate_flaw_bamberg_v1` (v1.0.0), CC BY-NC 4.0. https://doi.org/10.5281/zenodo.25520966
+3. Christian Gruber (2026). `plate_flaw_applause_tabular_v1` (v2.0.0), CC BY-NC 4.0. https://doi.org/10.5281/zenodo.25651874
 4. ESA Gaia Collaboration (2023). Gaia Data Release 3 (DR3). https://www.cosmos.esa.int/web/gaia/dr3
 5. Jerome Berthier and colleagues (2006). SkyBoT (Sky Body Tracker), IMCCE. https://vo.imcce.fr/webservices/skybot/
 6. Christopher Watson, Arne Henden, and Aaron Price (2006). AAVSO International Variable Star Index (VSX), VizieR catalog `B/vsx/vsx`. https://cdsarc.cds.unistra.fr/viz-bin/cat/B/vsx
 7. Kenneth Chambers and colleagues (2016) and Heather Flewelling and colleagues (2020). Pan-STARRS1 Data Release 2 (DR2), STScI MAST. https://outerspace.stsci.edu/display/PANSTARRS/
-8. 13fragments (2026). Experiment log (`docs/experiments.md`) and evidence ledger (`docs/blog_evidence_ledger.md`). https://github.com/13fragments/plate-flaw-classifier
+8. Christian Gruber (2026). Experiment log (`docs/experiments.md`) and evidence ledger (`docs/blog_evidence_ledger.md`). https://github.com/13fragments/plate-flaw-classifier
 9. The APPLAUSE team. Data Release 4, section 4.4 on artifact classification. https://arxiv.org/html/2404.17355v1
 10. Tang and colleagues (2013). Improved photometry for the Digital Access to a Sky Century at Harvard project. https://arxiv.org/abs/1304.7504
