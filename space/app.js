@@ -217,24 +217,24 @@
       const cx = xOf(p.year).toFixed(1);
       if (p.mag != null) {
         const cy = yOf(p.mag).toFixed(1);
-        const col = p.keepT2 ? "#46b988" : "#e05d59";
-        const ring = p.keepT2 && !p.keepApp ? `<circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="#e2a84b" stroke-width="1.5" stroke-dasharray="2.5 2"/>` : "";
-        dots += `${ring}<circle cx="${cx}" cy="${cy}" r="4.2" fill="${col}" stroke="#0b0e0d" stroke-width="1.2"><title>${p.date}: instr. mag ${p.mag}</title></circle>`;
+        const col = p.keepT2 ? "#25604c" : "#9e3b2c";
+        const ring = p.keepT2 && !p.keepApp ? `<circle cx="${cx}" cy="${cy}" r="7.5" fill="none" stroke="#9c7224" stroke-width="1.5" stroke-dasharray="2.5 2"/>` : "";
+        dots += `${ring}<circle cx="${cx}" cy="${cy}" r="4.2" fill="${col}" stroke="#fdfdfb" stroke-width="1.2"><title>${p.date}: instr. mag ${p.mag}</title></circle>`;
       } else {
         const cy = (H - padB - 4).toFixed(1);
         const lbl = p.refOnly ? "R" : "×";
-        dots += `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${p.refOnly ? "#6aa4d9" : "#7f8a82"}" font-size="11" font-family="IBM Plex Mono,monospace"><title>${p.date}: ${p.refOnly ? "Reference plate (uncalibrated)" : "No catalog match"}</title>${lbl}</text>`;
+        dots += `<text x="${cx}" y="${cy}" text-anchor="middle" fill="${p.refOnly ? "#2c5d8a" : "#5b635c"}" font-size="11" font-family="IBM Plex Mono,monospace"><title>${p.date}: ${p.refOnly ? "Reference plate (uncalibrated)" : "No catalog match"}</title>${lbl}</text>`;
       }
     });
 
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Uncalibrated instrumental magnitude across epochs">
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(255,255,255,0.14)"/>
-      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(255,255,255,0.14)"/>
-      <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#7f8a82" font-size="10" font-family="IBM Plex Mono,monospace">${minM.toFixed(1)}</text>
-      <text x="${padL - 6}" y="${H - padB}" text-anchor="end" fill="#7f8a82" font-size="10" font-family="IBM Plex Mono,monospace">${maxM.toFixed(1)}</text>
-      <text x="${padL}" y="${H - 7}" fill="#7f8a82" font-size="10" font-family="IBM Plex Mono,monospace">${pts[0].date.slice(0, 7)}</text>
-      <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="#7f8a82" font-size="10" font-family="IBM Plex Mono,monospace">${pts[pts.length - 1].date.slice(0, 7)}</text>
-      ${valid.length >= 2 ? `<polyline fill="none" stroke="rgba(226,168,75,0.55)" stroke-width="1.6" points="${linePts}"/>` : ""}
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#cdd1c5"/>
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cdd1c5"/>
+      <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#5b635c" font-size="10" font-family="IBM Plex Mono,monospace">${minM.toFixed(1)}</text>
+      <text x="${padL - 6}" y="${H - padB}" text-anchor="end" fill="#5b635c" font-size="10" font-family="IBM Plex Mono,monospace">${maxM.toFixed(1)}</text>
+      <text x="${padL}" y="${H - 7}" fill="#5b635c" font-size="10" font-family="IBM Plex Mono,monospace">${pts[0].date.slice(0, 7)}</text>
+      <text x="${W - padR}" y="${H - 7}" text-anchor="end" fill="#5b635c" font-size="10" font-family="IBM Plex Mono,monospace">${pts[pts.length - 1].date.slice(0, 7)}</text>
+      ${valid.length >= 2 ? `<polyline fill="none" stroke="#858c85" stroke-width="1.6" points="${linePts}"/>` : ""}
       ${dots}
     </svg>`;
   }

@@ -1,33 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3f4ef">
 <title>Glass-Plate Blink Comparator — 13fragments</title>
 <meta name="description" content="Blink real 1957–1974 astronomical glass plates from Bamberg and Hamburg, spot what changed, and compare star-vs-flaw filter predictions.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/ibm-plex.css">
+<link rel="stylesheet" href="space.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="shell">
-  <header class="topbar">
-    <div>
-      <div class="brand-kicker"><span class="dot"></span>13fragments &middot; APPLAUSE DR4 Observatory Instrument</div>
-      <h1>Glass-Plate Blink Comparator</h1>
-      <p class="sub">Curated demonstration of real multi-epoch sky plates exposed between 1957 and 1974, aligned North-up on a common sky grid. Spot what changed between nights, then compare APPLAUSE DR4 against our 481 KiB zero-pixel model.</p>
+<body class="space-page">
+<main class="space instrument">
+  <header class="masthead">
+    <div class="doc-header">
+      <a class="doc-mark" href="https://huggingface.co/13fragments" target="_blank" rel="noopener noreferrer" aria-label="13fragments on Hugging Face"><svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0h5v5h-5zM7 0h5v5h-5zM21 0h5v5h-5zM7 7h5v5h-5zM14 7h5v5h-5zM21 7h5v5h-5zM0 14h5v5h-5zM7 14h5v5h-5zM14 14h5v5h-5zM0 21h5v5h-5zM7 21h5v5h-5zM14 21h5v5h-5zM21 21h5v5h-5z"/></svg><span class="doc-name">13fragments</span></a>
+      <div><span class="label">Document</span><span>Instrument</span></div>
+      <div><span class="label">Plates</span><span>APPLAUSE DR4, 1957 to 1974</span></div>
+      <div><span class="label">License</span><span>CC BY-NC 4.0</span></div>
     </div>
-    <nav class="nav-modes" aria-label="Comparator modes">
+  </header>
+  <div class="title">
+    <p class="kicker">Observatory instrument</p>
+    <h1>Glass-Plate Blink Comparator</h1>
+    <p class="dek">Curated demonstration of real multi-epoch sky plates exposed between 1957 and 1974, aligned North-up on a common sky grid. Spot what changed between nights, then compare APPLAUSE DR4 against our 481 KiB zero-pixel model.</p>
+    <nav class="links" aria-label="Related pages">
+      <a class="primary" href="https://13fragments.com/blog/glass-plate-flaws/" target="_blank" rel="noopener noreferrer">Research post &rarr;</a>
+      <a href="https://huggingface.co/13fragments/plate-flaw-applause-tabular" target="_blank" rel="noopener noreferrer">Tabular model (481 KiB ONNX)</a>
+      <a href="https://huggingface.co/13fragments/plate-flaw-classifier" target="_blank" rel="noopener noreferrer">Bamberg CNN</a>
+      <a href="https://doi.org/10.5281/zenodo.25651874" target="_blank" rel="noopener noreferrer">Zenodo</a>
+    </nav>
+  </div>
+  <div role="group" class="nav-modes" aria-label="Comparator modes">
       <button class="tab-btn active" data-mode="quiz">Curated Blink Demo <span id="scoreBadge">0/8</span></button>
       <button class="tab-btn fail-tab" data-mode="failures">Failure Gallery (2)</button>
       <button class="tab-btn" data-mode="all">All 11 Cases</button>
-    </nav>
-  </header>
+    </div>
 
   <div class="case-strip" id="caseStrip" role="tablist" aria-label="Plate cases"></div>
 
-  <main class="grid">
+  <div class="grid">
     <section class="stage-card">
       <div class="stage-head">
         <span class="epoch-badge" id="activeEpochBadge"><span class="led"></span><span id="activeEpochText">Loading...</span></span>
@@ -79,18 +94,15 @@
 
       <div id="revealBody"></div>
     </section>
-  </main>
+  </div>
 
-  <footer class="footer">
-    <span>Data: APPLAUSE DR4 (CC0 1.0) &middot; AAVSO VSX &middot; ESA Gaia DR3 (authorized dev sets only)</span>
-    <span>
-      <a href="https://huggingface.co/13fragments/plate-flaw-applause-tabular">Tabular Model (481 KiB ONNX)</a> &middot;
-      <a href="https://huggingface.co/13fragments/plate-flaw-classifier">Bamberg CNN</a> &middot;
-      <a href="https://doi.org/10.5281/zenodo.25651874">Zenodo</a> &middot;
-      <a href="https://13fragments.com/blog/glass-plate-flaws/">Research Post</a>
-    </span>
+  <p class="note">Data: APPLAUSE DR4 (CC0 1.0), AAVSO VSX, ESA Gaia DR3 (authorized dev sets only).</p>
+  <footer>
+    <span><a href="https://13fragments.com/" target="_blank" rel="noopener noreferrer">13fragments</a> &middot; Instrument &middot; <a href="https://13fragments.com/legal/" target="_blank" rel="noopener noreferrer">Legal notice</a></span>
+    <span>&copy; 2026</span>
+    <span>Blink comparator</span>
   </footer>
-</div>
+</main>
 <script src="app.js"></script>
 </body>
 </html>

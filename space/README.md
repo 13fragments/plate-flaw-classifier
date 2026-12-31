@@ -1,8 +1,8 @@
 ---
 title: Glass-Plate Blink Comparator
 emoji: 🔭
-colorFrom: gray
-colorTo: green
+colorFrom: green
+colorTo: gray
 sdk: static
 app_file: index.html
 pinned: false
